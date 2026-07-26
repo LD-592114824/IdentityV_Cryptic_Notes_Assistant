@@ -1,0 +1,12 @@
+raw_boxes=188
+deduplicated_boxes=188
+train_images=70
+val_images=23
+train_player_1=46
+train_player_2=38
+train_player_3=30
+train_player_4=20
+val_player_1=20
+val_player_2=15
+val_player_3=11
+val_player_4=8

@@ -1,0 +1,1617 @@
+{
+  "capture_mode": "fixed_screen_roi",
+  "game_window_title": "",
+  "screen_capture_roi": [
+    1011,
+    241,
+    1026,
+    906
+  ],
+  "window_relative_map_roi": [
+    0,
+    0,
+    1200,
+    800
+  ],
+  "alignment_screen_capture_roi_key": "alignment_screen_capture_roi",
+  "alignment_screen_capture_roi": [
+    830,
+    41,
+    1474,
+    1332
+  ],
+  "alignment_map_roi_key": "alignment_map_roi",
+  "alignment_map_roi": [
+    0,
+    0,
+    1474,
+    1332
+  ],
+  "alignment_fullscreen_transform_enabled": true,
+  "alignment_reference_capture_size": [
+    2560,
+    1440
+  ],
+  "current_map_feature_roi": [
+    0,
+    0,
+    1026,
+    906
+  ],
+  "current_map_feature_roi_version": "user_roi_1026x906",
+  "template_roi_key": "door_1_corridor_roi",
+  "template_roi_fallback_keys": [
+    "door_1_roi",
+    "feature_roi"
+  ],
+  "match_threshold": 0.25,
+  "uncertain_gap": 0.025,
+  "display_top_n": 5,
+  "candidate_top_n": 5,
+  "non_candidate_final_penalty": 0.65,
+  "enable_screenshot_sample_match": false,
+  "enable_cnn_match": true,
+  "cnn_only_mode": true,
+  "cnn_only_threshold": 0.5,
+  "cnn_only_margin": 0.15,
+  "sample_match_threshold": 0.68,
+  "sample_uncertain_gap": 0.025,
+  "sample_color_weight": 0.42,
+  "sample_ssim_weight": 0.34,
+  "sample_template_weight": 0.1,
+  "sample_deep_weight": 0.14,
+  "sample_enable_deep_match": true,
+  "sample_roi_version_mismatch_penalty": 0.82,
+  "sample_structure_rerank_top_n": 5,
+  "sample_structure_candidate_map_top_n": 14,
+  "sample_enable_heavy_structure_match": false,
+  "sample_visual_blend_weight": 0.68,
+  "sample_door_anchor_weight": 0.12,
+  "sample_structure_blend_weight": 0.08,
+  "sample_entrance_blend_weight": 0.06,
+  "sample_corridor_blend_weight": 0.06,
+  "sample_non_reranked_penalty": 0.92,
+  "sample_map_support_top_k": 3,
+  "sample_map_support_bonus_weight": 0.025,
+  "sample_door_shape_weight": 0.34,
+  "sample_door_shape_per_map_top_k": 3,
+  "sample_cnn_blend_weight": 0.22,
+  "sample_cnn_confident_threshold": 0.6,
+  "sample_cnn_confident_margin": 0.25,
+  "sample_cnn_confident_weight": 0.78,
+  "enable_color_match": true,
+  "color_weight": 0.34,
+  "color_match_size": [
+    160,
+    160
+  ],
+  "enable_ssim_match": true,
+  "ssim_weight": 0.24,
+  "ssim_match_size": [
+    160,
+    160
+  ],
+  "enable_deep_match": true,
+  "deep_match_weight": 0.22,
+  "deep_match_backend": "handcrafted",
+  "deep_match_model": "dinov2_vits14",
+  "deep_fallback_to_handcrafted_embedding": true,
+  "candidate_color_weight": 0.45,
+  "candidate_ssim_weight": 0.3,
+  "candidate_template_weight": 0.2,
+  "candidate_feature_weight": 0.05,
+  "template_weight": 0.08,
+  "feature_weight": 0.03,
+  "enable_multiscale": true,
+  "scale_min": 0.8,
+  "scale_max": 1.2,
+  "scale_step": 0.05,
+  "enable_orb": true,
+  "debug_save": true,
+  "debug_auto_cleanup_enabled": false,
+  "debug_auto_cleanup_interval_minutes": 10,
+  "debug_auto_cleanup_max_age_hours": 12,
+  "debug_auto_cleanup_max_size_mb": 300,
+  "debug_auto_cleanup_min_file_age_minutes": 10,
+  "preprocess": {
+    "target_size": [
+      220,
+      220
+    ],
+    "enable_clahe": true,
+    "clahe_clip_limit": 2.0,
+    "clahe_tile_grid_size": [
+      8,
+      8
+    ],
+    "enable_canny": true,
+    "canny_threshold1": 60,
+    "canny_threshold2": 160,
+    "dark_mask_threshold": 12,
+    "enable_binary": false,
+    "binary_threshold": 120,
+    "enable_overlay_mask": true,
+    "overlay_mask_dilate": 3,
+    "overlay_inpaint": true,
+    "yellow_hue_min": 15,
+    "yellow_hue_max": 45,
+    "overlay_saturation_min": 70,
+    "overlay_value_min": 110,
+    "enable_morph_close": true,
+    "morph_kernel_size": 3
+  },
+  "orb": {
+    "nfeatures": 1200,
+    "scaleFactor": 1.2,
+    "nlevels": 8,
+    "ratio_test": 0.75,
+    "min_good_matches": 8
+  },
+  "structure_weight": 0.01,
+  "enable_structure_match": true,
+  "enable_door_anchor": true,
+  "enable_auto_crop_visible_structure": true,
+  "auto_crop_padding": 24,
+  "enable_partial_structure_match": true,
+  "partial_structure_weight": 0.01,
+  "partial_structure_scales": [
+    0.55,
+    0.65,
+    0.75,
+    0.85,
+    0.95,
+    1.05,
+    1.15,
+    1.25
+  ],
+  "enable_entrance_patch_match": true,
+  "entrance_patch_weight": 0.08,
+  "enable_entrance_shape_match": true,
+  "entrance_shape_weight": 0.04,
+  "enable_entrance_direction_match": true,
+  "entrance_direction_weight": 0.03,
+  "enable_entrance_corridor_pair_match": true,
+  "entrance_corridor_pair_weight": 0.05,
+  "enable_anchored_subset_match": true,
+  "anchored_subset_weight": 0.06,
+  "anchored_subset_patch_fraction": 0.86,
+  "anchored_subset_scales": [
+    0.85,
+    0.95,
+    1.0,
+    1.05,
+    1.15
+  ],
+  "entrance_patch_fraction": 0.52,
+  "enable_corridor_component_match": true,
+  "corridor_component_weight": 0.01,
+  "enable_entry_corridor_match": true,
+  "entry_corridor_weight": 0.01,
+  "door_anchor_weight": 0.02,
+  "cheatsheet_alpha": 0.6811320754716981,
+  "cheatsheet_min_confidence": 0.35,
+  "map04_map16_ambiguous_threshold": 0.2,
+  "map04_map16_ambiguous_gap": 0.18,
+  "cheatsheet_width": 805,
+  "cheatsheet_height": 508,
+  "cheatsheet_x": 0,
+  "cheatsheet_y": 387,
+  "recognition_confirm_threshold": 0.7,
+  "map04_map16_confirm_threshold": 0.6,
+  "recognition_loop_interval_ms": 180,
+  "enable_click_anchor_alignment": true,
+  "alignment_known_map_suffix": "1st",
+  "alignment_known_anchors_path": "config/side_door_anchors_1st.json",
+  "alignment_scale_config_path": "config/screenshot_scale_calibration.json",
+  "alignment_default_scale": 1.0,
+  "alignment_overlay_alpha": 0.45,
+  "player_marker_hsv_min": [
+    15,
+    80,
+    80
+  ],
+  "player_marker_hsv_max": [
+    45,
+    255,
+    255
+  ],
+  "player_marker_min_area": 40,
+  "player_marker_max_area": 400,
+  "player_marker_morph": 1,
+  "user_feature_area_configured": true,
+  "user_location_area_configured": true,
+  "hotkeys": {
+    "recognize": "F8",
+    "confirm": "F3",
+    "switch_layout": "F1",
+    "locate_first_floor": "F2",
+    "locate_second_floor": "F5",
+    "reselect_feature_area": "F6",
+    "reselect_location_area": "F7"
+  },
+  "player_location_method": "semantic_cv",
+  "structure_registration_templates_dir": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\一楼",
+  "structure_registration_scales": [
+    0.6,
+    0.63,
+    0.65,
+    0.67,
+    0.7,
+    0.75
+  ],
+  "structure_registration_enable_affine_refine": true,
+  "floor_template_maps_dir": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\一楼",
+  "second_floor_template_maps_dir": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\二楼",
+  "second_floor_structure_templates_dir": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\二楼",
+  "recognition_entry_template_dir": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\入口",
+  "cheatsheet_trim_dark_border": true,
+  "cheatsheet_trim_dark_threshold": 12,
+  "cheatsheet_trim_dark_margin": 8,
+  "second_floor_structure_registration_enable_affine_refine": false,
+  "second_floor_roi_to_template_transform_path": "config/second_floor_roi_to_template_transform.json",
+  "second_floor_player_location_method": "semantic_cv",
+  "second_floor_roi_affine_fallback_map_id": "map_17_2nd",
+  "semantic_cv_project_dir": "../game_map_localizer",
+  "side_door_layout_variants_path": "config/side_door_layout_variants.json",
+  "semantic_cv_config": "config.yaml",
+  "semantic_cv_processed_template_dir": "templates_processed",
+  "semantic_cv_persistent_worker_enabled": true,
+  "semantic_cv_fixed_scale": 0.67,
+  "semantic_cv_enable_particle_filter": false,
+  "semantic_cv_timeout_seconds": 30,
+  "semantic_cv_pf_particle_count": 1600,
+  "semantic_cv_pf_motion_noise": 45.0,
+  "semantic_cv_pf_scale_noise": 0.0005,
+  "semantic_cv_pf_observation_noise": 10.0,
+  "semantic_cv_pf_init_spread": 14.0,
+  "semantic_cv_pf_top_n_observations": 1,
+  "semantic_cv_pf_score_power": 10.0,
+  "semantic_cv_pf_confidence_bias": 2.0,
+  "semantic_cv_pf_relocalize_dt": 0,
+  "semantic_cv_pf_max_predict_dt": 2,
+  "semantic_cv_pf_walkable_constraint_enabled": true,
+  "semantic_cv_pf_walkable_mask": "map_mask",
+  "semantic_cv_pf_walkable_local_radius": 70,
+  "semantic_cv_pf_walkable_attempts": 12,
+  "semantic_cv_pf_walkable_step_size": 3,
+  "semantic_cv_pf_walkable_turn_attempts": 18,
+  "semantic_cv_pf_walkable_liveliness": 2.4,
+  "semantic_cv_pf_walkable_lookahead_steps": 6,
+  "semantic_cv_pf_walkable_direction_jitter_degrees": 8,
+  "semantic_cv_pf_walkable_radius_tolerance": 12,
+  "semantic_cv_pf_walkable_radius_weight": 2.5,
+  "semantic_cv_pf_keyboard_motion_enabled": false,
+  "semantic_cv_pf_keyboard_speed": 25,
+  "semantic_cv_pf_keyboard_noise": 2.0,
+  "floor_transition_links_path": "config/floor_transition_links.json",
+  "semantic_cv_pf_floor_transitions_enabled": false,
+  "semantic_cv_pf_floor_transition_probability": 0.08,
+  "semantic_cv_pf_first_second_floor_transition_probability": 0.5,
+  "semantic_cv_pf_floor_transition_radius": 45,
+  "semantic_cv_pf_floor_transition_noise": 16,
+  "semantic_cv_pf_observation_injection_fraction": 0.03,
+  "semantic_cv_pf_observation_injection_spread": 14.0,
+  "semantic_cv_pf_first_second_floor_prior_enabled": true,
+  "semantic_cv_pf_first_second_floor_top_n_observations": 6,
+  "semantic_cv_pf_first_second_floor_prior_radius": 180,
+  "semantic_cv_pf_first_second_floor_prior_strength": 8,
+  "semantic_cv_pf_first_second_floor_particle_radius": 90,
+  "semantic_cv_pf_first_second_floor_min_particle_weight": 0.002,
+  "semantic_cv_pf_first_second_floor_particle_support_ref": 0.03,
+  "semantic_cv_first_second_floor_match_only_bound_transitions": true,
+  "semantic_cv_first_second_floor_match_radius": 75,
+  "second_floor_location_delay_ms": 0,
+  "route_template_maps_dir": "C:\\Users\\LD\\Desktop\\摸金工具\\maps",
+  "semantic_cv_route_only_all_maps": true,
+  "route_map_coordinate_overrides": "config/route_map_coordinate_overrides.json",
+  "route_map_coordinate_mode": "scale_to_route",
+  "new_layout_route_map_affine_transform": {
+    "map_ids": [
+      "map_23",
+      "map_24",
+      "map_25",
+      "map_26",
+      "map_27",
+      "map_28"
+    ],
+    "source_size": [
+      1280,
+      806
+    ],
+    "route_size": [
+      900,
+      900
+    ],
+    "matrix": [
+      [
+        0.93770340200815,
+        -0.002908915451133716,
+        -142.71471330633284
+      ],
+      [
+        0.00039552751255986576,
+        0.9420743060153631,
+        8.56592741274574
+      ]
+    ]
+  },
+  "new_layout_route_map_affine_overrides": {
+    "map_23_2nd": {
+      "source_size": [
+        1280,
+        806
+      ],
+      "route_size": [
+        900,
+        900
+      ],
+      "matrix": [
+        [
+          0.947444697181701,
+          0.00031108184042324483,
+          -145.04566895358272
+        ],
+        [
+          0.00127374076180168,
+          0.946145954282714,
+          58.68338022910102
+        ]
+      ]
+    },
+    "map_24_2nd": {
+      "source_size": [
+        1280,
+        806
+      ],
+      "route_size": [
+        900,
+        900
+      ],
+      "matrix": [
+        [
+          0.9149809527247065,
+          -0.0002134919112363829,
+          -72.1517102077965
+        ],
+        [
+          0.002405651025805351,
+          0.9106971919665976,
+          30.972961159847188
+        ]
+      ]
+    },
+    "map_25_2nd": {
+      "source_size": [
+        1280,
+        806
+      ],
+      "route_size": [
+        900,
+        900
+      ],
+      "matrix": [
+        [
+          1.0491105515076968,
+          -0.001522624012670061,
+          -222.09478663861412
+        ],
+        [
+          -0.000687882875580177,
+          1.0480701491929731,
+          -5.45400661131018
+        ]
+      ]
+    },
+    "map_26_2nd": {
+      "source_size": [
+        1280,
+        806
+      ],
+      "route_size": [
+        900,
+        900
+      ],
+      "matrix": [
+        [
+          0.7813750874877512,
+          -0.0019494945404617615,
+          -50.32357968383885
+        ],
+        [
+          -0.000334938605312179,
+          0.7789363152942229,
+          116.19627820498569
+        ]
+      ]
+    },
+    "map_27_2nd": {
+      "source_size": [
+        1280,
+        806
+      ],
+      "route_size": [
+        900,
+        900
+      ],
+      "matrix": [
+        [
+          0.7798573532497907,
+          0.005459035666938715,
+          -47.98382021374572
+        ],
+        [
+          -0.003391916303912825,
+          0.7894032497994604,
+          109.48724581970241
+        ]
+      ]
+    },
+    "map_28_2nd": {
+      "source_size": [
+        1280,
+        806
+      ],
+      "route_size": [
+        900,
+        900
+      ],
+      "matrix": [
+        [
+          0.99785155928854,
+          0.003013653864595634,
+          -208.0163641421838
+        ],
+        [
+          -0.0003318941578495028,
+          1.001033194761328,
+          4.93053880224475
+        ]
+      ]
+    },
+    "map_01_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        897,
+        832
+      ],
+      "matrix": [
+        [
+          0.999687248083126,
+          0.0035446862278786526,
+          -3.281137928161537
+        ],
+        [
+          0.0005071744165771228,
+          1.004242580039354,
+          -3.240883936428586
+        ]
+      ]
+    },
+    "map_01_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        866,
+        801
+      ],
+      "matrix": [
+        [
+          0.9599043177614839,
+          -0.00461335175039167,
+          4.077724583655338
+        ],
+        [
+          -0.0003607949962685591,
+          0.9588474388488752,
+          -55.69563212484259
+        ]
+      ]
+    },
+    "map_02_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        899,
+        831
+      ],
+      "matrix": [
+        [
+          0.998539274079168,
+          -0.0014356563338316095,
+          2.1960394135955807
+        ],
+        [
+          -0.00038280043489666,
+          0.9979678157534523,
+          -43.63718936927809
+        ]
+      ]
+    },
+    "map_02_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        900,
+        826
+      ],
+      "matrix": [
+        [
+          1.0007803694620965,
+          0.006160283216472686,
+          -0.8516580422093201
+        ],
+        [
+          -0.005333846946292668,
+          0.995117689808059,
+          5.715090002929223
+        ]
+      ]
+    },
+    "map_03_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        903,
+        837
+      ],
+      "matrix": [
+        [
+          1.0023154613356666,
+          -0.0025550939210277953,
+          -0.945903912431585
+        ],
+        [
+          0.002084508622113445,
+          0.9992487511161087,
+          -56.53178206617627
+        ]
+      ]
+    },
+    "map_03_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        902,
+        839
+      ],
+      "matrix": [
+        [
+          1.0051871158791923,
+          -0.00686592545755621,
+          1.5559738270773966
+        ],
+        [
+          -0.0045832519703641805,
+          1.0040412851645177,
+          2.1611775039946677
+        ]
+      ]
+    },
+    "map_04_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        896,
+        832
+      ],
+      "matrix": [
+        [
+          1.0000119903314229,
+          0.0006950789812899924,
+          -5.224262407302579
+        ],
+        [
+          -0.004281570715493111,
+          1.0005460359021727,
+          -61.49277625774444
+        ]
+      ]
+    },
+    "map_04_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        904,
+        833
+      ],
+      "matrix": [
+        [
+          0.9985712761575913,
+          0.000733878543703138,
+          1.756299742799374
+        ],
+        [
+          0.0006037919346615336,
+          0.995425723760459,
+          -49.956287841763356
+        ]
+      ]
+    },
+    "map_05_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        898,
+        827
+      ],
+      "matrix": [
+        [
+          1.0003140270498454,
+          -0.00011195268248278205,
+          -2.779334830403556
+        ],
+        [
+          0.000316553034362389,
+          1.0013270296862267,
+          -68.74013224695936
+        ]
+      ]
+    },
+    "map_05_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        900,
+        831
+      ],
+      "matrix": [
+        [
+          0.9978048461797248,
+          -0.0030923039602463514,
+          4.333473310697756
+        ],
+        [
+          0.00222313495818821,
+          1.000591319659754,
+          -63.611608354118616
+        ]
+      ]
+    },
+    "map_06_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        905,
+        840
+      ],
+      "matrix": [
+        [
+          1.000386118993279,
+          -0.0026521462631950267,
+          9.295298949921852
+        ],
+        [
+          -0.001372552221899301,
+          0.9991369936606126,
+          -85.36894805190396
+        ]
+      ]
+    },
+    "map_06_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        898,
+        837
+      ],
+      "matrix": [
+        [
+          0.9998835196645539,
+          -0.00047862164573716115,
+          0.2817200941258983
+        ],
+        [
+          -0.0012505766584014833,
+          0.9958680682275941,
+          -89.53803696862639
+        ]
+      ]
+    },
+    "map_07_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        900,
+        828
+      ],
+      "matrix": [
+        [
+          1.0031744740476056,
+          0.002459126966457225,
+          -2.5238445315362688
+        ],
+        [
+          -0.0012927067993812778,
+          0.9978836758248009,
+          -66.10508983513208
+        ]
+      ]
+    },
+    "map_07_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        901,
+        832
+      ],
+      "matrix": [
+        [
+          1.0020104580704614,
+          -0.004909800990026433,
+          2.0018804513608686
+        ],
+        [
+          -0.0009492507619168825,
+          0.9995544552048027,
+          1.9807998349479445
+        ]
+      ]
+    },
+    "map_08_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        904,
+        830
+      ],
+      "matrix": [
+        [
+          0.9912485953151688,
+          -0.002100840482681612,
+          5.2151853633693825
+        ],
+        [
+          0.011450327378532802,
+          1.001777669728706,
+          -72.12023365876748
+        ]
+      ]
+    },
+    "map_08_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        899,
+        831
+      ],
+      "matrix": [
+        [
+          0.9965538330749826,
+          0.006447689676570148,
+          -0.20703165375479338
+        ],
+        [
+          -0.0012240655580063639,
+          1.003103075803927,
+          -67.87257839609586
+        ]
+      ]
+    },
+    "map_09_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        901,
+        845
+      ],
+      "matrix": [
+        [
+          1.0033403885293746,
+          -0.001053499581895552,
+          -0.6961685498651168
+        ],
+        [
+          -0.003633100652919023,
+          0.999260348520356,
+          -32.46046242302823
+        ]
+      ]
+    },
+    "map_09_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        898,
+        838
+      ],
+      "matrix": [
+        [
+          1.0070662695088437,
+          0.007767765762327747,
+          -7.328311470810879
+        ],
+        [
+          -0.005111900051637892,
+          0.9999215885696258,
+          -58.6216645021138
+        ]
+      ]
+    },
+    "map_10_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        900,
+        834
+      ],
+      "matrix": [
+        [
+          1.0012454916966964,
+          -0.00446789748030983,
+          1.274440454323869
+        ],
+        [
+          -0.004694669196391157,
+          0.9988691410411421,
+          -58.24970946546489
+        ]
+      ]
+    },
+    "map_10_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        900,
+        834
+      ],
+      "matrix": [
+        [
+          1.0022047410774844,
+          0.0009687929694852111,
+          -3.065068159822301
+        ],
+        [
+          -0.0014515310584287924,
+          0.9985499153161225,
+          -5.760323648823949
+        ]
+      ]
+    },
+    "map_11_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        901,
+        842
+      ],
+      "matrix": [
+        [
+          0.9985999404607748,
+          -0.0030888319903720684,
+          0.3444128635991475
+        ],
+        [
+          -0.00010524749678215967,
+          0.9998786324872789,
+          -22.102980789595964
+        ]
+      ]
+    },
+    "map_11_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        903,
+        844
+      ],
+      "matrix": [
+        [
+          1.002766958298419,
+          -0.0005555172778186736,
+          0.636132378774111
+        ],
+        [
+          0.0009693581648893731,
+          0.9988859008533385,
+          -18.448390369787138
+        ]
+      ]
+    },
+    "map_12_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        898,
+        848
+      ],
+      "matrix": [
+        [
+          1.0019173446211145,
+          0.0005757931488135364,
+          -4.709391664327587
+        ],
+        [
+          0.0004696835633116617,
+          0.9960369564485497,
+          -46.85233342422674
+        ]
+      ]
+    },
+    "map_12_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        900,
+        849
+      ],
+      "matrix": [
+        [
+          0.9959798900408752,
+          -0.0013405387014887903,
+          2.705849003706586
+        ],
+        [
+          0.002627243869730659,
+          0.9963699626461117,
+          -48.79946536278926
+        ]
+      ]
+    },
+    "map_13_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        898,
+        825
+      ],
+      "matrix": [
+        [
+          1.002752234322317,
+          0.00014891834870185184,
+          -3.9788136871575492
+        ],
+        [
+          -0.0012054909736011568,
+          0.9979943872569184,
+          -72.14866737622529
+        ]
+      ]
+    },
+    "map_13_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        897,
+        827
+      ],
+      "matrix": [
+        [
+          0.9967982461236431,
+          -0.0012629529268617426,
+          -1.4190478805748383
+        ],
+        [
+          0.003927591262826322,
+          0.997087431921583,
+          -66.7637399087201
+        ]
+      ]
+    },
+    "map_14_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        901,
+        841
+      ],
+      "matrix": [
+        [
+          1.0015086095199774,
+          0.002358432367328996,
+          -5.408987810948823
+        ],
+        [
+          0.002425109305784663,
+          0.998237366248065,
+          -26.445520312500157
+        ]
+      ]
+    },
+    "map_14_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        900,
+        844
+      ],
+      "matrix": [
+        [
+          0.9987604513478139,
+          0.0018147090308781155,
+          -1.3276559425386205
+        ],
+        [
+          -0.003842692764184019,
+          0.9992894172814364,
+          -47.212093925578294
+        ]
+      ]
+    },
+    "map_15_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        898,
+        834
+      ],
+      "matrix": [
+        [
+          0.9989716098208286,
+          -0.002811567772599167,
+          1.6131995147755003
+        ],
+        [
+          0.0015843077608383399,
+          0.9966252005534828,
+          -62.43810054126464
+        ]
+      ]
+    },
+    "map_15_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        900,
+        832
+      ],
+      "matrix": [
+        [
+          1.0024438974281757,
+          0.0035943223962150027,
+          -1.9865129966577428
+        ],
+        [
+          -0.003393253357826603,
+          0.9969773855752453,
+          -58.24620378688594
+        ]
+      ]
+    },
+    "map_16_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        896,
+        827
+      ],
+      "matrix": [
+        [
+          1.0012686039237193,
+          -0.0018353944158551758,
+          -2.9952034388631614
+        ],
+        [
+          -0.0009557397477545138,
+          0.9961853802093589,
+          -71.85672253743564
+        ]
+      ]
+    },
+    "map_16_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        903,
+        828
+      ],
+      "matrix": [
+        [
+          0.9997808358876187,
+          0.0004363510330551741,
+          2.5025339539616134
+        ],
+        [
+          0.0041485547856116856,
+          0.998268943347274,
+          -72.72447449102381
+        ]
+      ]
+    },
+    "map_17_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        900,
+        813
+      ],
+      "matrix": [
+        [
+          0.9977670310840794,
+          6.70051780096801e-06,
+          0.7387308156915906
+        ],
+        [
+          0.0014710011885023279,
+          0.9980385219520039,
+          0.7881059954726206
+        ]
+      ]
+    },
+    "map_17_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        898,
+        842
+      ],
+      "matrix": [
+        [
+          0.9995166665492723,
+          -0.007356097721775178,
+          2.965910889001662
+        ],
+        [
+          -0.002311019879578258,
+          0.9988177033283308,
+          -55.400662235926056
+        ]
+      ]
+    },
+    "map_18_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        900,
+        682
+      ],
+      "matrix": [
+        [
+          0.9983334891415682,
+          4.513274615758548e-05,
+          0.37752481376863994
+        ],
+        [
+          0.0007353625331079231,
+          1.0017208826709751,
+          -96.73609341350107
+        ]
+      ]
+    },
+    "map_18_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        865,
+        805
+      ],
+      "matrix": [
+        [
+          0.9569661332753133,
+          0.0017085024091873116,
+          2.3339908156989893
+        ],
+        [
+          -0.005485193393428341,
+          0.9658662140992238,
+          -52.61159998997019
+        ]
+      ]
+    },
+    "map_19_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        900,
+        900
+      ],
+      "matrix": [
+        [
+          0.9988547059402383,
+          -0.0012325829976085603,
+          0.7440326347344015
+        ],
+        [
+          -0.002908449053129292,
+          0.9990566876399479,
+          2.232604899662016
+        ]
+      ]
+    },
+    "map_19_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        900,
+        749
+      ],
+      "matrix": [
+        [
+          1.0013532143569852,
+          0.004256106358164054,
+          -1.6403800581014445
+        ],
+        [
+          -0.0009166731685693728,
+          0.9941031652917249,
+          2.5671387482052976
+        ]
+      ]
+    },
+    "map_20_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        866,
+        807
+      ],
+      "matrix": [
+        [
+          0.9571746291316835,
+          -0.002749167262741021,
+          3.796550434034552
+        ],
+        [
+          -0.0006116883218748852,
+          0.9593385845300644,
+          -45.886308867244104
+        ]
+      ]
+    },
+    "map_20_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        866,
+        808
+      ],
+      "matrix": [
+        [
+          0.9596099318402072,
+          -0.00016227658628530355,
+          14.5076357224366
+        ],
+        [
+          -0.004654807286464726,
+          0.9625702778110843,
+          -94.69837632302784
+        ]
+      ]
+    },
+    "map_21_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        900,
+        900
+      ],
+      "matrix": [
+        [
+          1.0014763872199928,
+          -0.0003022326957156925,
+          -1.208307963120227
+        ],
+        [
+          -0.0026805080475631867,
+          1.0001586143466827,
+          1.7799850554888998
+        ]
+      ]
+    },
+    "map_21_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        900,
+        801
+      ],
+      "matrix": [
+        [
+          0.9991704557109147,
+          -0.0019251345134135964,
+          0.043824953052366104
+        ],
+        [
+          -0.0003197322375748485,
+          0.997548430470132,
+          1.9656669543853966
+        ]
+      ]
+    },
+    "map_22_1st": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        900,
+        900
+      ],
+      "matrix": [
+        [
+          1.0028146266052544,
+          0.0014094700595572282,
+          -1.9686731589110877
+        ],
+        [
+          -0.0011012828222109793,
+          0.9990032113565159,
+          1.7968267582541753
+        ]
+      ]
+    },
+    "map_22_2nd": {
+      "source_size": [
+        900,
+        900
+      ],
+      "route_size": [
+        900,
+        902
+      ],
+      "matrix": [
+        [
+          0.9859527468816709,
+          0.006127353810077656,
+          0.17527886001391754
+        ],
+        [
+          -0.017054724125681424,
+          1.0083446201190327,
+          2.8920271720215345
+        ]
+      ]
+    },
+    "map_23_1st": {
+      "source_size": [
+        1280,
+        806
+      ],
+      "route_size": [
+        900,
+        900
+      ],
+      "matrix": [
+        [
+          1.0099276871737406,
+          0.001055849297866798,
+          -166.71021628806497
+        ],
+        [
+          -0.00348898716822274,
+          1.018059485673598,
+          -11.978626468245496
+        ]
+      ]
+    },
+    "map_24_1st": {
+      "source_size": [
+        1280,
+        806
+      ],
+      "route_size": [
+        900,
+        900
+      ],
+      "matrix": [
+        [
+          0.8185081895412623,
+          -9.171131604756582e-05,
+          -74.09123803551144
+        ],
+        [
+          -0.00046847332128095113,
+          0.8159855885359393,
+          72.82445122774527
+        ]
+      ]
+    },
+    "map_25_1st": {
+      "source_size": [
+        1280,
+        806
+      ],
+      "route_size": [
+        900,
+        900
+      ],
+      "matrix": [
+        [
+          0.9410331235425305,
+          0.0019220691199296307,
+          -146.66929347089436
+        ],
+        [
+          -0.003096399398754136,
+          0.9440634675814449,
+          10.189103686815598
+        ]
+      ]
+    },
+    "map_26_1st": {
+      "source_size": [
+        1280,
+        806
+      ],
+      "route_size": [
+        900,
+        900
+      ],
+      "matrix": [
+        [
+          0.8153255221657485,
+          -0.0012764161958138055,
+          -76.04828467521494
+        ],
+        [
+          -0.0008901380074726151,
+          0.8126891162915056,
+          104.03228103380299
+        ]
+      ]
+    },
+    "map_27_1st": {
+      "source_size": [
+        1280,
+        806
+      ],
+      "route_size": [
+        900,
+        900
+      ],
+      "matrix": [
+        [
+          0.7817698736159403,
+          -0.0022336051004612886,
+          -36.95964250083472
+        ],
+        [
+          0.000693161518308178,
+          0.7907417134353766,
+          120.55020853476582
+        ]
+      ]
+    },
+    "map_28_1st": {
+      "source_size": [
+        1280,
+        806
+      ],
+      "route_size": [
+        900,
+        900
+      ],
+      "matrix": [
+        [
+          0.9770619781019039,
+          -0.002396225166616541,
+          -156.42608910476588
+        ],
+        [
+          -0.0009326344243785233,
+          0.9732797157982174,
+          38.2340852715984
+        ]
+      ]
+    }
+  },
+  "ambiguous_map_entry_dir": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\入口",
+  "ambiguous_map_confirm_threshold": 0.6,
+  "new_layout_route_only_maps": [
+    "map_18",
+    "map_19",
+    "map_20",
+    "map_21",
+    "map_22",
+    "map_23",
+    "map_24",
+    "map_25",
+    "map_26",
+    "map_27",
+    "map_28"
+  ],
+  "new_layout_semantic_cv_scale_min": 0.63,
+  "new_layout_semantic_cv_scale_max": 0.7,
+  "new_layout_semantic_cv_scale_step": 0.01,
+  "semantic_cv_pf_debug_max_particles": 500,
+  "semantic_cv_pf_keyboard_speed_modes": [
+    {
+      "weight": 0.05,
+      "min": 0,
+      "max": 9
+    },
+    {
+      "weight": 0.1,
+      "min": 9,
+      "max": 14
+    },
+    {
+      "weight": 0.3,
+      "min": 17,
+      "max": 22
+    },
+    {
+      "weight": 0.55,
+      "min": 24,
+      "max": 28
+    }
+  ],
+  "semantic_cv_pf_keyboard_direction_bias_strength": 0.0,
+  "side_door_entry_points_path": "config/side_door_entry_points.json",
+  "semantic_cv_first_f1_match_only_side_doors": true,
+  "semantic_cv_first_f1_side_door_match_radius": 110
+}

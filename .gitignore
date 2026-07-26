@@ -1,0 +1,48 @@
+# Python environments and caches
+.venv*/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Build and release outputs
+**/build/
+**/dist/
+**/release/
+*.spec.bak
+
+# Developer and runtime output
+**/assets/debug/
+**/outputs/
+**/samples/
+**/calibration/
+**/calibration_sessions/
+**/calibration_unknown/
+*.log
+
+# Local sample manifests and user-generated state
+game_map_identifier/config/screenshot_samples.json
+game_map_identifier/config/pending_samples.json
+game_map_identifier/config/deleted_samples.json
+game_map_identifier/config/backup/
+game_map_identifier/config/*_before*.json
+
+# Historical and non-runtime models
+game_map_identifier/models/*
+!game_map_identifier/models/map_cnn.onnx
+!game_map_identifier/models/map_cnn_info.json
+game_map_identifier/models_backup*/
+
+# Keep only the deployed player detector ONNX.
+game_map_localizer/player_marker_yolo_runs/*
+!game_map_localizer/player_marker_yolo_runs/yolo11n_player_markers_v4/
+!game_map_localizer/player_marker_yolo_runs/yolo11n_player_markers_v4/weights/
+game_map_localizer/player_marker_yolo_runs/yolo11n_player_markers_v4/weights/*
+!game_map_localizer/player_marker_yolo_runs/yolo11n_player_markers_v4/weights/best_opset12.onnx
+game_map_localizer/*.pt
+
+# Historical processed-template sets and generated files
+game_map_localizer/templates_processed_backup*/
+game_map_localizer/templates_processed_before*/
+game_map_localizer/templates_processed_*/
+!game_map_localizer/templates_processed/
+game_map_localizer/*.zip

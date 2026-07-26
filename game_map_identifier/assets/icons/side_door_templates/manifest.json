@@ -1,0 +1,159 @@
+{
+  "template_size": 48,
+  "description": "Side-door icon templates cropped from full map images. Center point is the white door/arrow icon, not the green start marker.",
+  "templates": {
+    "map_01": {
+      "source_image": "assets/maps/full/map_01.png",
+      "template_image": "assets/icons/side_door_templates/map_01_side_door.png",
+      "center": [
+        816,
+        579
+      ],
+      "crop_size": 48
+    },
+    "map_02": {
+      "source_image": "assets/maps/full/map_02.png",
+      "template_image": "assets/icons/side_door_templates/map_02_side_door.png",
+      "center": [
+        617,
+        460
+      ],
+      "crop_size": 48
+    },
+    "map_03": {
+      "source_image": "assets/maps/full/map_03.png",
+      "template_image": "assets/icons/side_door_templates/map_03_side_door.png",
+      "center": [
+        414,
+        175
+      ],
+      "crop_size": 48
+    },
+    "map_04": {
+      "source_image": "assets/maps/full/map_04.png",
+      "template_image": "assets/icons/side_door_templates/map_04_side_door.png",
+      "center": [
+        103,
+        115
+      ],
+      "crop_size": 48
+    },
+    "map_05": {
+      "source_image": "assets/maps/full/map_05.png",
+      "template_image": "assets/icons/side_door_templates/map_05_side_door.png",
+      "center": [
+        85,
+        502
+      ],
+      "crop_size": 48
+    },
+    "map_06": {
+      "source_image": "assets/maps/full/map_06.png",
+      "template_image": "assets/icons/side_door_templates/map_06_side_door.png",
+      "center": [
+        215,
+        254
+      ],
+      "crop_size": 48
+    },
+    "map_07": {
+      "source_image": "assets/maps/full/map_07.png",
+      "template_image": "assets/icons/side_door_templates/map_07_side_door.png",
+      "center": [
+        602,
+        477
+      ],
+      "crop_size": 48
+    },
+    "map_08": {
+      "source_image": "assets/maps/full/map_08.png",
+      "template_image": "assets/icons/side_door_templates/map_08_side_door.png",
+      "center": [
+        1242,
+        528
+      ],
+      "crop_size": 48
+    },
+    "map_09": {
+      "source_image": "assets/maps/full/map_09.png",
+      "template_image": "assets/icons/side_door_templates/map_09_side_door.png",
+      "center": [
+        474,
+        217
+      ],
+      "crop_size": 48
+    },
+    "map_10": {
+      "source_image": "assets/maps/full/map_10.png",
+      "template_image": "assets/icons/side_door_templates/map_10_side_door.png",
+      "center": [
+        198,
+        101
+      ],
+      "crop_size": 48
+    },
+    "map_11": {
+      "source_image": "assets/maps/full/map_11.png",
+      "template_image": "assets/icons/side_door_templates/map_11_side_door.png",
+      "center": [
+        140,
+        324
+      ],
+      "crop_size": 48
+    },
+    "map_12": {
+      "source_image": "assets/maps/full/map_12.png",
+      "template_image": "assets/icons/side_door_templates/map_12_side_door.png",
+      "center": [
+        523,
+        475
+      ],
+      "crop_size": 48
+    },
+    "map_13": {
+      "source_image": "assets/maps/full/map_13.png",
+      "template_image": "assets/icons/side_door_templates/map_13_side_door.png",
+      "center": [
+        461,
+        61
+      ],
+      "crop_size": 48
+    },
+    "map_14": {
+      "source_image": "assets/maps/full/map_14.png",
+      "template_image": "assets/icons/side_door_templates/map_14_side_door.png",
+      "center": [
+        406,
+        127
+      ],
+      "crop_size": 48
+    },
+    "map_15": {
+      "source_image": "assets/maps/full/map_15.png",
+      "template_image": "assets/icons/side_door_templates/map_15_side_door.png",
+      "center": [
+        821,
+        439
+      ],
+      "crop_size": 48
+    },
+    "map_16": {
+      "source_image": "assets/maps/full/map_16.png",
+      "template_image": "assets/icons/side_door_templates/map_16_side_door.png",
+      "center": [
+        69,
+        461
+      ],
+      "crop_size": 48
+    },
+    "map_17": {
+      "source_image": "assets/maps/full/map_17.png",
+      "template_image": "assets/icons/side_door_templates/map_17_side_door.png",
+      "center": [
+        340,
+        248
+      ],
+      "crop_size": 48
+    }
+  }
+}

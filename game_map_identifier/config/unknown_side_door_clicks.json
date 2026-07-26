@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "description": "Manual side-door anchor clicks in unknown/game screenshot ROI images.",
+  "clicks": {
+    "map_05_1st|full_vision.png": {
+      "map_id": "map_05_1st",
+      "image": "assets/calibration_unknown/full_vision.png",
+      "point": [
+        589.0,
+        1021.0
+      ],
+      "source": "manual_click"
+    }
+  }
+}

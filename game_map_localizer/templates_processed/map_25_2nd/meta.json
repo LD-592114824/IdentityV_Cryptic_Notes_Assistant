@@ -1,0 +1,12 @@
+{
+  "map_id": "map_25_2nd",
+  "raw_path": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_localizer\\templates\\raw\\map_25_2nd.jpg",
+  "crop_offset": [
+    251,
+    48
+  ],
+  "shape": [
+    689,
+    806
+  ]
+}

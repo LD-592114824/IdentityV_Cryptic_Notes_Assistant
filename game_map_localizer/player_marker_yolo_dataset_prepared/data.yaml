@@ -1,0 +1,8 @@
+path: D:\Codex\2026-06-23\python-opencv-16-1-16-16\game_map_localizer\player_marker_yolo_dataset_prepared
+train: images/train
+val: images/val
+names:
+  0: player_1
+  1: player_2
+  2: player_3
+  3: player_4

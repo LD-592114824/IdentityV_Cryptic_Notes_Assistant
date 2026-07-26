@@ -1,0 +1,140 @@
+{
+  "template_dir": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\一楼",
+  "processed_template_dir": "templates_processed",
+  "screenshot_dir": "samples",
+  "output_dir": "outputs",
+  "map_roi": [
+    808,
+    83,
+    1535,
+    1292
+  ],
+  "fixed_scale": 0.67,
+  "static_ignore_rois": [
+    [
+      0.76,
+      0.0,
+      0.24,
+      0.13
+    ],
+    [
+      0.0,
+      0.86,
+      1.0,
+      0.14
+    ]
+  ],
+  "static_ignore_dilate": 5,
+  "scale_min": 0.85,
+  "scale_max": 1.15,
+  "scale_step": 0.05,
+  "top_k": 8,
+  "corridor_weight": 0.45,
+  "room_weight": 0.3,
+  "edge_weight": 0.2,
+  "door_weight": 0.05,
+  "player_is_map_center": false,
+  "enable_particle_filter": true,
+  "particle_count": 800,
+  "motion_noise": 18.0,
+  "scale_noise": 0.006,
+  "observation_noise": 45.0,
+  "confidence_threshold": 0.08,
+  "preprocess": {
+    "crop_padding": 16,
+    "min_map_area": 300,
+    "edge_canny1": 45,
+    "edge_canny2": 135,
+    "morph_kernel": 3
+  },
+  "colors": {
+    "corridor_hsv": [
+      [
+        95,
+        10,
+        72,
+        128,
+        92,
+        215
+      ]
+    ],
+    "room_hsv": [
+      [
+        6,
+        40,
+        45,
+        28,
+        230,
+        190
+      ]
+    ],
+    "yellow_door_hsv": [
+      [
+        18,
+        85,
+        95,
+        38,
+        255,
+        255
+      ]
+    ],
+    "player_hsv": [
+      [
+        15,
+        80,
+        80,
+        45,
+        255,
+        255
+      ]
+    ],
+    "red_icon_hsv": [
+      [
+        0,
+        80,
+        70,
+        10,
+        255,
+        255
+      ],
+      [
+        170,
+        80,
+        70,
+        179,
+        255,
+        255
+      ]
+    ],
+    "purple_white_icon_hsv": [
+      [
+        120,
+        20,
+        100,
+        165,
+        255,
+        255
+      ],
+      [
+        0,
+        0,
+        165,
+        179,
+        75,
+        255
+      ]
+    ],
+    "dark_background_v_max": 45,
+    "visible_s_min": 12,
+    "visible_v_min": 48
+  },
+  "icon_filter": {
+    "min_area": 18,
+    "max_area": 700,
+    "dilate": 5,
+    "player_min_area": 35,
+    "player_max_area": 450,
+    "player_preferred_saturation": 125,
+    "player_preferred_value": 180
+  }
+}

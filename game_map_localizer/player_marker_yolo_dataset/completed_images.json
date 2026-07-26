@@ -1,0 +1,1876 @@
+{
+  "20260714_112653_646_map_14_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_112653_646_map_14_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:18:26",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 674,
+        "y": 649,
+        "width": 24,
+        "height": 28
+      },
+      {
+        "class_id": 2,
+        "x": 308,
+        "y": 403,
+        "width": 27,
+        "height": 29
+      }
+    ]
+  },
+  "20260714_112649_320_map_14_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_112649_320_map_14_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:18:31",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 668,
+        "y": 651,
+        "width": 27,
+        "height": 25
+      },
+      {
+        "class_id": 2,
+        "x": 324,
+        "y": 439,
+        "width": 27,
+        "height": 27
+      }
+    ]
+  },
+  "20260714_112646_175_map_14_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_112646_175_map_14_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:18:36",
+    "boxes": [
+      {
+        "class_id": 2,
+        "x": 241,
+        "y": 825,
+        "width": 19,
+        "height": 22
+      },
+      {
+        "class_id": 0,
+        "x": 581,
+        "y": 1011,
+        "width": 22,
+        "height": 26
+      }
+    ]
+  },
+  "20260714_112551_087_map_14_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_112551_087_map_14_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:19:19",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 825,
+        "y": 457,
+        "width": 26,
+        "height": 29
+      },
+      {
+        "class_id": 3,
+        "x": 816,
+        "y": 330,
+        "width": 24,
+        "height": 26
+      },
+      {
+        "class_id": 2,
+        "x": 328,
+        "y": 825,
+        "width": 25,
+        "height": 30
+      }
+    ]
+  },
+  "20260714_112545_111_map_14_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_112545_111_map_14_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:19:39",
+    "boxes": [
+      {
+        "class_id": 3,
+        "x": 812,
+        "y": 389,
+        "width": 21,
+        "height": 30
+      },
+      {
+        "class_id": 0,
+        "x": 843,
+        "y": 525,
+        "width": 28,
+        "height": 30
+      },
+      {
+        "class_id": 2,
+        "x": 332,
+        "y": 898,
+        "width": 26,
+        "height": 28
+      }
+    ]
+  },
+  "20260714_112526_907_map_14_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_112526_907_map_14_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:20:13",
+    "boxes": [
+      {
+        "class_id": 3,
+        "x": 846,
+        "y": 560,
+        "width": 23,
+        "height": 26
+      },
+      {
+        "class_id": 0,
+        "x": 833,
+        "y": 658,
+        "width": 20,
+        "height": 28
+      },
+      {
+        "class_id": 2,
+        "x": 548,
+        "y": 990,
+        "width": 26,
+        "height": 28
+      }
+    ]
+  },
+  "20260714_112506_653_map_14_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_112506_653_map_14_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:21:02",
+    "boxes": [
+      {
+        "class_id": 2,
+        "x": 488,
+        "y": 663,
+        "width": 34,
+        "height": 28
+      },
+      {
+        "class_id": 0,
+        "x": 880,
+        "y": 862,
+        "width": 23,
+        "height": 25
+      },
+      {
+        "class_id": 3,
+        "x": 1010,
+        "y": 807,
+        "width": 27,
+        "height": 24
+      }
+    ]
+  },
+  "20260714_112456_818_map_14_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_112456_818_map_14_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:21:21",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 831,
+        "y": 949,
+        "width": 28,
+        "height": 28
+      },
+      {
+        "class_id": 2,
+        "x": 507,
+        "y": 622,
+        "width": 28,
+        "height": 26
+      },
+      {
+        "class_id": 3,
+        "x": 1196,
+        "y": 736,
+        "width": 26,
+        "height": 27
+      }
+    ]
+  },
+  "20260714_112401_385_map_14_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_112401_385_map_14_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:22:22",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 677,
+        "y": 651,
+        "width": 28,
+        "height": 28
+      },
+      {
+        "class_id": 2,
+        "x": 646,
+        "y": 1001,
+        "width": 28,
+        "height": 27
+      },
+      {
+        "class_id": 1,
+        "x": 232,
+        "y": 815,
+        "width": 20,
+        "height": 29
+      }
+    ]
+  },
+  "20260714_112342_449_map_14_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_112342_449_map_14_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:22:59",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 627,
+        "y": 403,
+        "width": 26,
+        "height": 26
+      },
+      {
+        "class_id": 2,
+        "x": 702,
+        "y": 875,
+        "width": 28,
+        "height": 27
+      },
+      {
+        "class_id": 3,
+        "x": 1193,
+        "y": 962,
+        "width": 23,
+        "height": 31
+      },
+      {
+        "class_id": 1,
+        "x": 357,
+        "y": 522,
+        "width": 26,
+        "height": 28
+      }
+    ]
+  },
+  "20260714_112352_955_map_14_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_112352_955_map_14_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:23:12",
+    "boxes": [
+      {
+        "class_id": 1,
+        "x": 293,
+        "y": 486,
+        "width": 29,
+        "height": 28
+      },
+      {
+        "class_id": 0,
+        "x": 623,
+        "y": 227,
+        "width": 22,
+        "height": 32
+      },
+      {
+        "class_id": 2,
+        "x": 645,
+        "y": 753,
+        "width": 29,
+        "height": 36
+      },
+      {
+        "class_id": 3,
+        "x": 1024,
+        "y": 1095,
+        "width": 25,
+        "height": 31
+      }
+    ]
+  },
+  "20260714_112308_951_map_14_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_112308_951_map_14_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:23:45",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 615,
+        "y": 205,
+        "width": 26,
+        "height": 31
+      },
+      {
+        "class_id": 1,
+        "x": 231,
+        "y": 697,
+        "width": 31,
+        "height": 34
+      },
+      {
+        "class_id": 3,
+        "x": 882,
+        "y": 856,
+        "width": 26,
+        "height": 29
+      }
+    ]
+  },
+  "20260714_030206_610_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_030206_610_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:23:54",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 674,
+        "y": 650,
+        "width": 26,
+        "height": 26
+      }
+    ]
+  },
+  "20260714_030202_265_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_030202_265_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:24:03",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 677,
+        "y": 648,
+        "width": 22,
+        "height": 26
+      }
+    ]
+  },
+  "20260714_030158_989_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_030158_989_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:24:18",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 1188,
+        "y": 746,
+        "width": 26,
+        "height": 26
+      },
+      {
+        "class_id": 1,
+        "x": 635,
+        "y": 761,
+        "width": 24,
+        "height": 24
+      }
+    ]
+  },
+  "20260714_030110_349_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_030110_349_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:25:25",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 673,
+        "y": 646,
+        "width": 27,
+        "height": 31
+      },
+      {
+        "class_id": 1,
+        "x": 277,
+        "y": 569,
+        "width": 19,
+        "height": 27
+      }
+    ]
+  },
+  "20260714_030136_251_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_030136_251_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:25:31",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 1234,
+        "y": 702,
+        "width": 26,
+        "height": 29
+      },
+      {
+        "class_id": 1,
+        "x": 242,
+        "y": 784,
+        "width": 25,
+        "height": 24
+      }
+    ]
+  },
+  "20260714_030107_716_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_030107_716_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:25:47",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 673,
+        "y": 646,
+        "width": 26,
+        "height": 30
+      },
+      {
+        "class_id": 1,
+        "x": 345,
+        "y": 538,
+        "width": 23,
+        "height": 25
+      }
+    ]
+  },
+  "20260714_030105_038_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_030105_038_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:26:12",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 673,
+        "y": 646,
+        "width": 26,
+        "height": 28
+      },
+      {
+        "class_id": 1,
+        "x": 409,
+        "y": 497,
+        "width": 25,
+        "height": 25
+      },
+      {
+        "class_id": 3,
+        "x": 295,
+        "y": 450,
+        "width": 22,
+        "height": 25
+      }
+    ]
+  },
+  "20260714_030055_822_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_030055_822_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:26:43",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 671,
+        "y": 648,
+        "width": 26,
+        "height": 26
+      },
+      {
+        "class_id": 1,
+        "x": 463,
+        "y": 502,
+        "width": 28,
+        "height": 30
+      },
+      {
+        "class_id": 3,
+        "x": 231,
+        "y": 609,
+        "width": 26,
+        "height": 23
+      }
+    ]
+  },
+  "20260714_030059_776_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_030059_776_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:26:47",
+    "boxes": [
+      {
+        "class_id": 3,
+        "x": 232,
+        "y": 499,
+        "width": 18,
+        "height": 28
+      },
+      {
+        "class_id": 1,
+        "x": 488,
+        "y": 450,
+        "width": 27,
+        "height": 26
+      },
+      {
+        "class_id": 0,
+        "x": 671,
+        "y": 648,
+        "width": 29,
+        "height": 25
+      }
+    ]
+  },
+  "20260714_030051_343_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_030051_343_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:27:10",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 669,
+        "y": 650,
+        "width": 28,
+        "height": 27
+      },
+      {
+        "class_id": 1,
+        "x": 545,
+        "y": 496,
+        "width": 23,
+        "height": 23
+      }
+    ]
+  },
+  "20260714_030030_504_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_030030_504_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:27:44",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 673,
+        "y": 651,
+        "width": 27,
+        "height": 28
+      },
+      {
+        "class_id": 1,
+        "x": 353,
+        "y": 767,
+        "width": 27,
+        "height": 32
+      }
+    ]
+  },
+  "20260714_030048_319_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_030048_319_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:27:48",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 671,
+        "y": 653,
+        "width": 28,
+        "height": 21
+      },
+      {
+        "class_id": 1,
+        "x": 509,
+        "y": 519,
+        "width": 24,
+        "height": 29
+      }
+    ]
+  },
+  "20260714_030027_962_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_030027_962_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:28:09",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 674,
+        "y": 655,
+        "width": 20,
+        "height": 27
+      },
+      {
+        "class_id": 1,
+        "x": 357,
+        "y": 790,
+        "width": 24,
+        "height": 23
+      }
+    ]
+  },
+  "20260714_030024_596_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_030024_596_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:28:27",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 674,
+        "y": 651,
+        "width": 21,
+        "height": 26
+      },
+      {
+        "class_id": 1,
+        "x": 349,
+        "y": 792,
+        "width": 22,
+        "height": 23
+      }
+    ]
+  },
+  "20260714_025916_061_map_04_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_025916_061_map_04_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:28:37",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 676,
+        "y": 659,
+        "width": 23,
+        "height": 30
+      }
+    ]
+  },
+  "20260714_025848_269_map_04_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_025848_269_map_04_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:28:53",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 669,
+        "y": 651,
+        "width": 30,
+        "height": 23
+      },
+      {
+        "class_id": 3,
+        "x": 790,
+        "y": 532,
+        "width": 27,
+        "height": 19
+      }
+    ]
+  },
+  "20260714_025825_658_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_025825_658_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:29:15",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 1124,
+        "y": 1016,
+        "width": 25,
+        "height": 31
+      },
+      {
+        "class_id": 1,
+        "x": 203,
+        "y": 468,
+        "width": 16,
+        "height": 28
+      },
+      {
+        "class_id": 2,
+        "x": 267,
+        "y": 416,
+        "width": 26,
+        "height": 21
+      }
+    ]
+  },
+  "20260714_025818_937_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_025818_937_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:30:06",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 1127,
+        "y": 1018,
+        "width": 20,
+        "height": 26
+      },
+      {
+        "class_id": 2,
+        "x": 249,
+        "y": 416,
+        "width": 21,
+        "height": 19
+      },
+      {
+        "class_id": 1,
+        "x": 267,
+        "y": 424,
+        "width": 18,
+        "height": 19
+      }
+    ]
+  },
+  "20260714_025713_960_map_04_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_025713_960_map_04_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:30:26",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 674,
+        "y": 651,
+        "width": 31,
+        "height": 26
+      },
+      {
+        "class_id": 3,
+        "x": 1060,
+        "y": 219,
+        "width": 27,
+        "height": 26
+      },
+      {
+        "class_id": 1,
+        "x": 272,
+        "y": 640,
+        "width": 19,
+        "height": 26
+      }
+    ]
+  },
+  "20260714_025709_742_map_04_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_025709_742_map_04_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:30:47",
+    "boxes": [
+      {
+        "class_id": 1,
+        "x": 357,
+        "y": 717,
+        "width": 18,
+        "height": 31
+      },
+      {
+        "class_id": 0,
+        "x": 651,
+        "y": 723,
+        "width": 31,
+        "height": 25
+      },
+      {
+        "class_id": 3,
+        "x": 1072,
+        "y": 281,
+        "width": 24,
+        "height": 25
+      }
+    ]
+  },
+  "20260714_025704_676_map_04_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_025704_676_map_04_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:31:05",
+    "boxes": [
+      {
+        "class_id": 3,
+        "x": 1078,
+        "y": 306,
+        "width": 23,
+        "height": 26
+      },
+      {
+        "class_id": 0,
+        "x": 676,
+        "y": 648,
+        "width": 29,
+        "height": 28
+      },
+      {
+        "class_id": 1,
+        "x": 398,
+        "y": 854,
+        "width": 26,
+        "height": 28
+      }
+    ]
+  },
+  "20260714_025701_359_map_04_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_025701_359_map_04_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:31:21",
+    "boxes": [
+      {
+        "class_id": 1,
+        "x": 371,
+        "y": 961,
+        "width": 32,
+        "height": 24
+      },
+      {
+        "class_id": 0,
+        "x": 673,
+        "y": 650,
+        "width": 32,
+        "height": 34
+      },
+      {
+        "class_id": 3,
+        "x": 1075,
+        "y": 308,
+        "width": 28,
+        "height": 26
+      }
+    ]
+  },
+  "20260714_025624_699_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_025624_699_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:31:29",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 676,
+        "y": 653,
+        "width": 23,
+        "height": 24
+      }
+    ]
+  },
+  "20260714_025327_038_map_02_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_025327_038_map_02_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:31:37",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 679,
+        "y": 651,
+        "width": 25,
+        "height": 23
+      }
+    ]
+  },
+  "20260714_025324_034_map_02_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_025324_034_map_02_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:31:43",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 677,
+        "y": 651,
+        "width": 28,
+        "height": 26
+      }
+    ]
+  },
+  "20260714_025323_064_map_02_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_025323_064_map_02_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:31:50",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 674,
+        "y": 651,
+        "width": 31,
+        "height": 26
+      }
+    ]
+  },
+  "20260714_025321_360_map_02_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_025321_360_map_02_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:31:55",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 676,
+        "y": 653,
+        "width": 29,
+        "height": 20
+      }
+    ]
+  },
+  "20260714_025319_058_map_02_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_025319_058_map_02_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:32:03",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 676,
+        "y": 653,
+        "width": 31,
+        "height": 23
+      }
+    ]
+  },
+  "20260714_025210_900_map_02_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_025210_900_map_02_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:32:10",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 676,
+        "y": 646,
+        "width": 29,
+        "height": 31
+      }
+    ]
+  },
+  "20260714_025203_635_map_02_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_025203_635_map_02_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:32:18",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 679,
+        "y": 650,
+        "width": 20,
+        "height": 24
+      }
+    ]
+  },
+  "20260714_025112_849_map_02_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_025112_849_map_02_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:32:24",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 676,
+        "y": 650,
+        "width": 23,
+        "height": 24
+      }
+    ]
+  },
+  "20260714_025109_972_map_02_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_025109_972_map_02_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:32:29",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 972,
+        "y": 730,
+        "width": 29,
+        "height": 19
+      }
+    ]
+  },
+  "20260714_024931_304_map_02_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_024931_304_map_02_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:32:38",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 679,
+        "y": 648,
+        "width": 21,
+        "height": 26
+      }
+    ]
+  },
+  "20260714_024845_783_map_02_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_024845_783_map_02_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:32:44",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 676,
+        "y": 653,
+        "width": 23,
+        "height": 26
+      }
+    ]
+  },
+  "20260714_024824_459_map_02_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_024824_459_map_02_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:32:50",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 676,
+        "y": 651,
+        "width": 28,
+        "height": 26
+      }
+    ]
+  },
+  "20260714_024735_347_map_02_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_024735_347_map_02_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:32:56",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 673,
+        "y": 653,
+        "width": 22,
+        "height": 18
+      }
+    ]
+  },
+  "20260714_024731_582_map_02_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_024731_582_map_02_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:33:03",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 673,
+        "y": 651,
+        "width": 26,
+        "height": 25
+      }
+    ]
+  },
+  "20260714_024620_233_map_02_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_024620_233_map_02_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:33:09",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 677,
+        "y": 650,
+        "width": 25,
+        "height": 24
+      }
+    ]
+  },
+  "20260714_024539_532_map_02_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_024539_532_map_02_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:33:15",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 679,
+        "y": 650,
+        "width": 18,
+        "height": 24
+      }
+    ]
+  },
+  "20260714_021540_485_map_22_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_021540_485_map_22_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:33:21",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 674,
+        "y": 650,
+        "width": 20,
+        "height": 21
+      }
+    ]
+  },
+  "20260714_021514_452_map_22_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_021514_452_map_22_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:33:26",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 677,
+        "y": 648,
+        "width": 22,
+        "height": 25
+      }
+    ]
+  },
+  "20260714_021441_847_map_22_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_021441_847_map_22_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:33:31",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 676,
+        "y": 650,
+        "width": 21,
+        "height": 23
+      }
+    ]
+  },
+  "20260714_021430_225_map_22_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_021430_225_map_22_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:33:37",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 673,
+        "y": 653,
+        "width": 24,
+        "height": 20
+      }
+    ]
+  },
+  "20260714_021405_154_map_22_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_021405_154_map_22_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:33:44",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 674,
+        "y": 653,
+        "width": 28,
+        "height": 23
+      }
+    ]
+  },
+  "20260714_021211_734_map_22_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_021211_734_map_22_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:33:52",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 677,
+        "y": 648,
+        "width": 22,
+        "height": 28
+      }
+    ]
+  },
+  "20260714_112532_933_map_14_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_112532_933_map_14_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:41:56",
+    "boxes": [
+      {
+        "class_id": 3,
+        "x": 825,
+        "y": 494,
+        "width": 26,
+        "height": 28
+      },
+      {
+        "class_id": 0,
+        "x": 849,
+        "y": 587,
+        "width": 25,
+        "height": 27
+      },
+      {
+        "class_id": 2,
+        "x": 422,
+        "y": 1033,
+        "width": 28,
+        "height": 24
+      }
+    ]
+  },
+  "20260714_112520_008_map_14_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_112520_008_map_14_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:42:07",
+    "boxes": [
+      {
+        "class_id": 3,
+        "x": 839,
+        "y": 720,
+        "width": 23,
+        "height": 29
+      },
+      {
+        "class_id": 0,
+        "x": 839,
+        "y": 754,
+        "width": 28,
+        "height": 28
+      },
+      {
+        "class_id": 2,
+        "x": 583,
+        "y": 898,
+        "width": 22,
+        "height": 30
+      }
+    ]
+  },
+  "20260714_112434_764_map_14_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_112434_764_map_14_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:42:14",
+    "boxes": [
+      {
+        "class_id": 3,
+        "x": 1055,
+        "y": 807,
+        "width": 27,
+        "height": 26
+      },
+      {
+        "class_id": 0,
+        "x": 867,
+        "y": 702,
+        "width": 28,
+        "height": 29
+      },
+      {
+        "class_id": 2,
+        "x": 543,
+        "y": 232,
+        "width": 22,
+        "height": 28
+      }
+    ]
+  },
+  "20260714_112425_345_map_14_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_112425_345_map_14_1st\\original_roi.png",
+    "completed_at": "2026-07-14T12:42:18",
+    "boxes": [
+      {
+        "class_id": 2,
+        "x": 378,
+        "y": 327,
+        "width": 26,
+        "height": 30
+      },
+      {
+        "class_id": 0,
+        "x": 671,
+        "y": 648,
+        "width": 24,
+        "height": 25
+      },
+      {
+        "class_id": 3,
+        "x": 885,
+        "y": 810,
+        "width": 31,
+        "height": 23
+      }
+    ]
+  },
+  "20260714_030154_632_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_030154_632_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:42:26",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 1188,
+        "y": 746,
+        "width": 25,
+        "height": 28
+      },
+      {
+        "class_id": 1,
+        "x": 619,
+        "y": 758,
+        "width": 32,
+        "height": 31
+      }
+    ]
+  },
+  "20260714_030149_012_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_030149_012_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:42:30",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 1186,
+        "y": 745,
+        "width": 27,
+        "height": 29
+      },
+      {
+        "class_id": 1,
+        "x": 447,
+        "y": 764,
+        "width": 31,
+        "height": 23
+      }
+    ]
+  },
+  "20260714_030144_183_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_030144_183_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:42:34",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 676,
+        "y": 646,
+        "width": 23,
+        "height": 30
+      }
+    ]
+  },
+  "20260714_030141_004_map_04_2nd": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_030141_004_map_04_2nd\\original_roi.png",
+    "completed_at": "2026-07-14T12:42:38",
+    "boxes": [
+      {
+        "class_id": 0,
+        "x": 1188,
+        "y": 745,
+        "width": 21,
+        "height": 29
+      },
+      {
+        "class_id": 1,
+        "x": 273,
+        "y": 835,
+        "width": 26,
+        "height": 24
+      }
+    ]
+  },
+  "20260714_164505_068_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164505_068_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:12:43",
+    "boxes": [
+      {
+        "class_id": 1,
+        "x": 250,
+        "y": 417,
+        "width": 27,
+        "height": 23
+      },
+      {
+        "class_id": 2,
+        "x": 947,
+        "y": 853,
+        "width": 25,
+        "height": 19
+      }
+    ]
+  },
+  "20260714_164452_112_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164452_112_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:13:24",
+    "boxes": [
+      {
+        "class_id": 1,
+        "x": 236,
+        "y": 452,
+        "width": 29,
+        "height": 24
+      },
+      {
+        "class_id": 2,
+        "x": 965,
+        "y": 851,
+        "width": 20,
+        "height": 26
+      }
+    ]
+  },
+  "20260714_164426_941_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164426_941_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:14:47",
+    "boxes": [
+      {
+        "class_id": 1,
+        "x": 223,
+        "y": 558,
+        "width": 29,
+        "height": 21
+      },
+      {
+        "class_id": 2,
+        "x": 792,
+        "y": 936,
+        "width": 28,
+        "height": 23
+      }
+    ]
+  },
+  "20260714_164428_719_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164428_719_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:14:50",
+    "boxes": [
+      {
+        "class_id": 1,
+        "x": 219,
+        "y": 555,
+        "width": 33,
+        "height": 26
+      },
+      {
+        "class_id": 2,
+        "x": 817,
+        "y": 916,
+        "width": 24,
+        "height": 25
+      }
+    ]
+  },
+  "20260714_164429_773_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164429_773_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:14:54",
+    "boxes": [
+      {
+        "class_id": 1,
+        "x": 221,
+        "y": 555,
+        "width": 33,
+        "height": 28
+      },
+      {
+        "class_id": 2,
+        "x": 826,
+        "y": 897,
+        "width": 30,
+        "height": 19
+      }
+    ]
+  },
+  "20260714_164438_128_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164438_128_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:14:57",
+    "boxes": [
+      {
+        "class_id": 1,
+        "x": 201,
+        "y": 509,
+        "width": 22,
+        "height": 23
+      },
+      {
+        "class_id": 2,
+        "x": 795,
+        "y": 941,
+        "width": 23,
+        "height": 23
+      }
+    ]
+  },
+  "20260714_164439_184_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164439_184_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:15:00",
+    "boxes": [
+      {
+        "class_id": 2,
+        "x": 789,
+        "y": 933,
+        "width": 21,
+        "height": 26
+      },
+      {
+        "class_id": 1,
+        "x": 203,
+        "y": 511,
+        "width": 20,
+        "height": 22
+      }
+    ]
+  },
+  "20260714_164448_670_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164448_670_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:15:04",
+    "boxes": [
+      {
+        "class_id": 1,
+        "x": 236,
+        "y": 450,
+        "width": 32,
+        "height": 28
+      },
+      {
+        "class_id": 2,
+        "x": 933,
+        "y": 853,
+        "width": 24,
+        "height": 19
+      }
+    ]
+  },
+  "20260714_164454_336_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164454_336_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:15:10",
+    "boxes": [
+      {
+        "class_id": 1,
+        "x": 234,
+        "y": 452,
+        "width": 33,
+        "height": 24
+      },
+      {
+        "class_id": 2,
+        "x": 964,
+        "y": 853,
+        "width": 24,
+        "height": 22
+      }
+    ]
+  },
+  "20260714_164455_796_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164455_796_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:15:13",
+    "boxes": [
+      {
+        "class_id": 1,
+        "x": 236,
+        "y": 452,
+        "width": 27,
+        "height": 23
+      },
+      {
+        "class_id": 2,
+        "x": 964,
+        "y": 851,
+        "width": 23,
+        "height": 24
+      }
+    ]
+  },
+  "20260714_164425_711_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164425_711_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:15:37",
+    "boxes": [
+      {
+        "class_id": 1,
+        "x": 221,
+        "y": 555,
+        "width": 31,
+        "height": 24
+      },
+      {
+        "class_id": 2,
+        "x": 769,
+        "y": 933,
+        "width": 31,
+        "height": 24
+      }
+    ]
+  },
+  "20260714_164424_292_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164424_292_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:15:50",
+    "boxes": [
+      {
+        "class_id": 1,
+        "x": 223,
+        "y": 556,
+        "width": 34,
+        "height": 27
+      },
+      {
+        "class_id": 2,
+        "x": 754,
+        "y": 931,
+        "width": 28,
+        "height": 25
+      }
+    ]
+  },
+  "20260714_164422_713_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164422_713_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:16:03",
+    "boxes": [
+      {
+        "class_id": 2,
+        "x": 712,
+        "y": 916,
+        "width": 28,
+        "height": 22
+      },
+      {
+        "class_id": 1,
+        "x": 224,
+        "y": 555,
+        "width": 28,
+        "height": 26
+      }
+    ]
+  },
+  "20260714_164419_518_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164419_518_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:16:17",
+    "boxes": [
+      {
+        "class_id": 2,
+        "x": 723,
+        "y": 915,
+        "width": 31,
+        "height": 19
+      },
+      {
+        "class_id": 1,
+        "x": 223,
+        "y": 558,
+        "width": 29,
+        "height": 23
+      }
+    ]
+  },
+  "20260714_164404_924_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164404_924_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:16:32",
+    "boxes": [
+      {
+        "class_id": 2,
+        "x": 512,
+        "y": 830,
+        "width": 33,
+        "height": 23
+      },
+      {
+        "class_id": 1,
+        "x": 241,
+        "y": 599,
+        "width": 24,
+        "height": 28
+      }
+    ]
+  },
+  "20260714_164401_544_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164401_544_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:16:45",
+    "boxes": [
+      {
+        "class_id": 2,
+        "x": 568,
+        "y": 776,
+        "width": 33,
+        "height": 24
+      },
+      {
+        "class_id": 1,
+        "x": 241,
+        "y": 610,
+        "width": 24,
+        "height": 25
+      }
+    ]
+  },
+  "20260714_164400_026_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164400_026_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:17:06",
+    "boxes": [
+      {
+        "class_id": 2,
+        "x": 592,
+        "y": 754,
+        "width": 25,
+        "height": 23
+      },
+      {
+        "class_id": 1,
+        "x": 244,
+        "y": 609,
+        "width": 21,
+        "height": 26
+      }
+    ]
+  },
+  "20260714_164358_417_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164358_417_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:17:22",
+    "boxes": [
+      {
+        "class_id": 2,
+        "x": 637,
+        "y": 743,
+        "width": 29,
+        "height": 21
+      },
+      {
+        "class_id": 1,
+        "x": 241,
+        "y": 610,
+        "width": 26,
+        "height": 27
+      }
+    ]
+  },
+  "20260714_164338_124_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164338_124_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:17:46",
+    "boxes": [
+      {
+        "class_id": 2,
+        "x": 843,
+        "y": 633,
+        "width": 28,
+        "height": 25
+      },
+      {
+        "class_id": 1,
+        "x": 165,
+        "y": 767,
+        "width": 28,
+        "height": 30
+      },
+      {
+        "class_id": 3,
+        "x": 1175,
+        "y": 707,
+        "width": 33,
+        "height": 23
+      }
+    ]
+  },
+  "20260714_164336_275_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164336_275_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:18:03",
+    "boxes": [
+      {
+        "class_id": 3,
+        "x": 1109,
+        "y": 705,
+        "width": 30,
+        "height": 25
+      },
+      {
+        "class_id": 2,
+        "x": 849,
+        "y": 632,
+        "width": 26,
+        "height": 27
+      },
+      {
+        "class_id": 1,
+        "x": 169,
+        "y": 767,
+        "width": 22,
+        "height": 28
+      }
+    ]
+  },
+  "20260714_164334_142_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164334_142_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:18:19",
+    "boxes": [
+      {
+        "class_id": 3,
+        "x": 1039,
+        "y": 709,
+        "width": 33,
+        "height": 27
+      },
+      {
+        "class_id": 2,
+        "x": 902,
+        "y": 633,
+        "width": 31,
+        "height": 25
+      },
+      {
+        "class_id": 1,
+        "x": 169,
+        "y": 769,
+        "width": 21,
+        "height": 25
+      }
+    ]
+  },
+  "20260714_164331_407_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164331_407_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:18:36",
+    "boxes": [
+      {
+        "class_id": 3,
+        "x": 956,
+        "y": 679,
+        "width": 26,
+        "height": 25
+      },
+      {
+        "class_id": 2,
+        "x": 928,
+        "y": 645,
+        "width": 19,
+        "height": 28
+      },
+      {
+        "class_id": 1,
+        "x": 165,
+        "y": 767,
+        "width": 28,
+        "height": 28
+      }
+    ]
+  },
+  "20260714_164325_687_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164325_687_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:18:50",
+    "boxes": [
+      {
+        "class_id": 3,
+        "x": 799,
+        "y": 663,
+        "width": 27,
+        "height": 28
+      },
+      {
+        "class_id": 1,
+        "x": 167,
+        "y": 777,
+        "width": 28,
+        "height": 23
+      }
+    ]
+  },
+  "20260714_164303_436_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164303_436_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:19:07",
+    "boxes": [
+      {
+        "class_id": 1,
+        "x": 280,
+        "y": 857,
+        "width": 33,
+        "height": 28
+      },
+      {
+        "class_id": 3,
+        "x": 689,
+        "y": 267,
+        "width": 29,
+        "height": 28
+      }
+    ]
+  },
+  "20260714_164234_591_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164234_591_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:19:19",
+    "boxes": [
+      {
+        "class_id": 1,
+        "x": 882,
+        "y": 658,
+        "width": 34,
+        "height": 28
+      },
+      {
+        "class_id": 3,
+        "x": 740,
+        "y": 298,
+        "width": 29,
+        "height": 28
+      }
+    ]
+  },
+  "20260714_164149_199_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164149_199_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:19:37",
+    "boxes": [
+      {
+        "class_id": 3,
+        "x": 730,
+        "y": 651,
+        "width": 29,
+        "height": 26
+      },
+      {
+        "class_id": 1,
+        "x": 1072,
+        "y": 697,
+        "width": 23,
+        "height": 30
+      },
+      {
+        "class_id": 0,
+        "x": 1067,
+        "y": 892,
+        "width": 26,
+        "height": 26
+      }
+    ]
+  },
+  "20260714_164343_581_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164343_581_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:20:00",
+    "boxes": [
+      {
+        "class_id": 2,
+        "x": 838,
+        "y": 633,
+        "width": 26,
+        "height": 25
+      },
+      {
+        "class_id": 1,
+        "x": 180,
+        "y": 712,
+        "width": 29,
+        "height": 23
+      }
+    ]
+  },
+  "20260714_164354_593_map_15_1st": {
+    "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_164354_593_map_15_1st\\original_roi.png",
+    "completed_at": "2026-07-14T17:20:16",
+    "boxes": [
+      {
+        "class_id": 2,
+        "x": 686,
+        "y": 671,
+        "width": 27,
+        "height": 21
+      },
+      {
+        "class_id": 1,
+        "x": 249,
+        "y": 617,
+        "width": 23,
+        "height": 26
+      }
+    ]
+  }
+}

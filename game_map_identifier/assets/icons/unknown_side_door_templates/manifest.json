@@ -1,0 +1,1825 @@
+{
+  "template_size": 48,
+  "description": "Unknown set: reviewed side-door icon templates cropped from real game ROI screenshots.",
+  "templates": {
+    "map_01": [
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_01_unknown_01.png",
+        "source": "assets/samples/game_roi/map_01_20260627_020535_298.png",
+        "center": [
+          977.5,
+          477.0
+        ],
+        "bbox": [
+          949,
+          446,
+          57,
+          62
+        ],
+        "confidence": 0.4558,
+        "score": 0.4559,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 3,
+        "final_review_status": "kept",
+        "clean_source_index": 1
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_01_unknown_02.png",
+        "source": "assets/samples/game_roi/map_01_20260625_184556_447.png",
+        "center": [
+          470.0,
+          416.5
+        ],
+        "bbox": [
+          450,
+          395,
+          40,
+          43
+        ],
+        "confidence": 0.4517,
+        "score": 0.4414,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 4,
+        "final_review_status": "kept",
+        "clean_source_index": 2
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_01_unknown_03.png",
+        "source": "assets/samples/game_roi/map_01_20260626_002958_536.png",
+        "center": [
+          646.5,
+          443.0
+        ],
+        "bbox": [
+          608,
+          401,
+          77,
+          84
+        ],
+        "confidence": 0.4447,
+        "score": 0.4669,
+        "scale": 0.75,
+        "review_status": "kept",
+        "source_probe_index": 5,
+        "final_review_status": "kept",
+        "clean_source_index": 3
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_01_unknown_04.png",
+        "source": "assets/samples/game_roi/map_01_20260627_020538_598.png",
+        "center": [
+          948.5,
+          481.0
+        ],
+        "bbox": [
+          920,
+          450,
+          57,
+          62
+        ],
+        "confidence": 0.4417,
+        "score": 0.4544,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 6,
+        "final_review_status": "kept",
+        "clean_source_index": 4
+      }
+    ],
+    "map_02": [
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_02_unknown_01.png",
+        "source": "assets/samples/game_roi/map_02_20260625_165828_250.png",
+        "center": [
+          480.0,
+          423.5
+        ],
+        "bbox": [
+          460,
+          402,
+          40,
+          43
+        ],
+        "confidence": 0.4607,
+        "score": 0.4461,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 1,
+        "final_review_status": "kept",
+        "clean_source_index": 1
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_02_unknown_02.png",
+        "source": "assets/samples/game_roi/map_02_20260627_005909_671.png",
+        "center": [
+          814.5,
+          546.0
+        ],
+        "bbox": [
+          786,
+          515,
+          57,
+          62
+        ],
+        "confidence": 0.423,
+        "score": 0.4529,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 2,
+        "final_review_status": "kept",
+        "clean_source_index": 2
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_02_unknown_03.png",
+        "source": "assets/samples/game_roi/map_02_20260627_005914_898.png",
+        "center": [
+          773.5,
+          519.0
+        ],
+        "bbox": [
+          745,
+          488,
+          57,
+          62
+        ],
+        "confidence": 0.3974,
+        "score": 0.4285,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 3,
+        "final_review_status": "kept",
+        "clean_source_index": 3
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_02_unknown_04.png",
+        "source": "assets/samples/game_roi/map_02_20260626_181459_654.png",
+        "center": [
+          851.5,
+          465.0
+        ],
+        "bbox": [
+          823,
+          434,
+          57,
+          62
+        ],
+        "confidence": 0.3959,
+        "score": 0.4222,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 4,
+        "final_review_status": "kept",
+        "clean_source_index": 4
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_02_unknown_05.png",
+        "source": "assets/samples/game_roi/map_02_20260626_181507_031.png",
+        "center": [
+          803.5,
+          497.0
+        ],
+        "bbox": [
+          775,
+          466,
+          57,
+          62
+        ],
+        "confidence": 0.3956,
+        "score": 0.4281,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 5,
+        "final_review_status": "kept",
+        "clean_source_index": 5
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_02_unknown_06.png",
+        "source": "assets/samples/game_roi/map_02_20260626_181503_218.png",
+        "center": [
+          828.5,
+          478.0
+        ],
+        "bbox": [
+          800,
+          447,
+          57,
+          62
+        ],
+        "confidence": 0.3917,
+        "score": 0.4212,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 6,
+        "final_review_status": "kept",
+        "clean_source_index": 6
+      }
+    ],
+    "map_03": [
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_03_unknown_01.png",
+        "source": "assets/samples/game_roi/map_03_20260626_004130_656.png",
+        "center": [
+          633.5,
+          159.0
+        ],
+        "bbox": [
+          595,
+          117,
+          77,
+          84
+        ],
+        "confidence": 0.6457,
+        "score": 0.5682,
+        "scale": 0.75,
+        "review_status": "kept",
+        "source_probe_index": 1,
+        "final_review_status": "kept",
+        "clean_source_index": 1
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_03_unknown_02.png",
+        "source": "assets/samples/game_roi/map_03_20260626_004108_339.png",
+        "center": [
+          336.5,
+          280.0
+        ],
+        "bbox": [
+          298,
+          238,
+          77,
+          84
+        ],
+        "confidence": 0.6168,
+        "score": 0.5789,
+        "scale": 0.75,
+        "review_status": "kept",
+        "source_probe_index": 2,
+        "final_review_status": "kept",
+        "clean_source_index": 2
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_03_unknown_03.png",
+        "source": "assets/samples/game_roi/map_03_20260627_014853_372.png",
+        "center": [
+          254.5,
+          312.0
+        ],
+        "bbox": [
+          216,
+          270,
+          77,
+          84
+        ],
+        "confidence": 0.6135,
+        "score": 0.5667,
+        "scale": 0.75,
+        "review_status": "kept",
+        "source_probe_index": 3,
+        "final_review_status": "kept",
+        "clean_source_index": 3
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_03_unknown_04.png",
+        "source": "assets/samples/game_roi/map_03_20260627_014855_989.png",
+        "center": [
+          254.5,
+          312.0
+        ],
+        "bbox": [
+          216,
+          270,
+          77,
+          84
+        ],
+        "confidence": 0.6135,
+        "score": 0.5667,
+        "scale": 0.75,
+        "review_status": "kept",
+        "source_probe_index": 4,
+        "final_review_status": "kept",
+        "clean_source_index": 4
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_03_unknown_05.png",
+        "source": "assets/samples/game_roi/map_03_20260627_014858_599.png",
+        "center": [
+          254.5,
+          312.0
+        ],
+        "bbox": [
+          216,
+          270,
+          77,
+          84
+        ],
+        "confidence": 0.6135,
+        "score": 0.5667,
+        "scale": 0.75,
+        "review_status": "kept",
+        "source_probe_index": 5,
+        "final_review_status": "kept",
+        "clean_source_index": 5
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_03_unknown_06.png",
+        "source": "assets/samples/game_roi/map_03_20260627_014901_206.png",
+        "center": [
+          254.5,
+          312.0
+        ],
+        "bbox": [
+          216,
+          270,
+          77,
+          84
+        ],
+        "confidence": 0.6135,
+        "score": 0.5667,
+        "scale": 0.75,
+        "review_status": "kept",
+        "source_probe_index": 6,
+        "final_review_status": "kept",
+        "clean_source_index": 6
+      }
+    ],
+    "map_04": [
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_04_unknown_01.png",
+        "source": "assets/samples/game_roi/map_04_20260627_010630_256.png",
+        "center": [
+          1062.5,
+          464.0
+        ],
+        "bbox": [
+          1034,
+          433,
+          57,
+          62
+        ],
+        "confidence": 0.535,
+        "score": 0.4932,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 1,
+        "final_review_status": "kept",
+        "clean_source_index": 1
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_04_unknown_02.png",
+        "source": "assets/samples/game_roi/map_04_20260627_003352_260.png",
+        "center": [
+          303.5,
+          509.0
+        ],
+        "bbox": [
+          275,
+          478,
+          57,
+          62
+        ],
+        "confidence": 0.5132,
+        "score": 0.5017,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 2,
+        "final_review_status": "kept",
+        "clean_source_index": 2
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_04_unknown_03.png",
+        "source": "assets/samples/game_roi/map_04_20260626_182712_670.png",
+        "center": [
+          311.5,
+          472.0
+        ],
+        "bbox": [
+          283,
+          441,
+          57,
+          62
+        ],
+        "confidence": 0.512,
+        "score": 0.5001,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 3,
+        "final_review_status": "kept",
+        "clean_source_index": 3
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_04_unknown_04.png",
+        "source": "assets/samples/game_roi/map_04_20260626_182718_767.png",
+        "center": [
+          298.5,
+          491.0
+        ],
+        "bbox": [
+          270,
+          460,
+          57,
+          62
+        ],
+        "confidence": 0.506,
+        "score": 0.4787,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 4,
+        "final_review_status": "kept",
+        "clean_source_index": 4
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_04_unknown_05.png",
+        "source": "assets/samples/game_roi/map_04_20260625_200359_291.png",
+        "center": [
+          304.5,
+          514.0
+        ],
+        "bbox": [
+          276,
+          483,
+          57,
+          62
+        ],
+        "confidence": 0.5042,
+        "score": 0.4912,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 5,
+        "final_review_status": "kept",
+        "clean_source_index": 5
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_04_unknown_06.png",
+        "source": "assets/samples/game_roi/map_04_20260626_182709_437.png",
+        "center": [
+          311.5,
+          462.0
+        ],
+        "bbox": [
+          283,
+          431,
+          57,
+          62
+        ],
+        "confidence": 0.4999,
+        "score": 0.4785,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 6,
+        "final_review_status": "kept",
+        "clean_source_index": 6
+      }
+    ],
+    "map_05": [
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_05_unknown_01.png",
+        "source": "assets/samples/game_roi/map_05_20260627_010044_530.png",
+        "center": [
+          288.5,
+          479.0
+        ],
+        "bbox": [
+          260,
+          448,
+          57,
+          62
+        ],
+        "confidence": 0.5202,
+        "score": 0.4881,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 1,
+        "final_review_status": "kept",
+        "clean_source_index": 1
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_05_unknown_02.png",
+        "source": "assets/samples/game_roi/map_05_20260625_200611_164.png",
+        "center": [
+          306.5,
+          468.0
+        ],
+        "bbox": [
+          278,
+          437,
+          57,
+          62
+        ],
+        "confidence": 0.5107,
+        "score": 0.4864,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 2,
+        "final_review_status": "kept",
+        "clean_source_index": 2
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_05_unknown_03.png",
+        "source": "assets/samples/game_roi/map_05_20260627_010047_967.png",
+        "center": [
+          312.5,
+          476.0
+        ],
+        "bbox": [
+          284,
+          445,
+          57,
+          62
+        ],
+        "confidence": 0.5078,
+        "score": 0.4901,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 3,
+        "final_review_status": "kept",
+        "clean_source_index": 3
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_05_unknown_04.png",
+        "source": "assets/samples/game_roi/map_05_20260627_010050_771.png",
+        "center": [
+          331.5,
+          457.0
+        ],
+        "bbox": [
+          303,
+          426,
+          57,
+          62
+        ],
+        "confidence": 0.5037,
+        "score": 0.4939,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 4,
+        "final_review_status": "kept",
+        "clean_source_index": 4
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_05_unknown_05.png",
+        "source": "assets/samples/game_roi/map_05_20260626_003832_261.png",
+        "center": [
+          322.5,
+          469.0
+        ],
+        "bbox": [
+          294,
+          438,
+          57,
+          62
+        ],
+        "confidence": 0.4995,
+        "score": 0.4788,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 5,
+        "final_review_status": "kept",
+        "clean_source_index": 5
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_05_unknown_06.png",
+        "source": "assets/samples/game_roi/map_05_20260626_003919_023.png",
+        "center": [
+          322.5,
+          469.0
+        ],
+        "bbox": [
+          294,
+          438,
+          57,
+          62
+        ],
+        "confidence": 0.4995,
+        "score": 0.4788,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 6,
+        "final_review_status": "kept",
+        "clean_source_index": 6
+      }
+    ],
+    "map_06": [
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_06_unknown_01.png",
+        "source": "assets/samples/game_roi/map_06_20260625_202451_063.png",
+        "center": [
+          279.5,
+          470.0
+        ],
+        "bbox": [
+          251,
+          439,
+          57,
+          62
+        ],
+        "confidence": 0.5266,
+        "score": 0.492,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 1,
+        "final_review_status": "kept",
+        "clean_source_index": 1
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_06_unknown_02.png",
+        "source": "assets/samples/game_roi/map_06_20260627_010229_259.png",
+        "center": [
+          292.5,
+          470.0
+        ],
+        "bbox": [
+          264,
+          439,
+          57,
+          62
+        ],
+        "confidence": 0.526,
+        "score": 0.5032,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 2,
+        "final_review_status": "kept",
+        "clean_source_index": 2
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_06_unknown_03.png",
+        "source": "assets/samples/game_roi/map_06_20260626_001720_444.png",
+        "center": [
+          298.5,
+          467.0
+        ],
+        "bbox": [
+          270,
+          436,
+          57,
+          62
+        ],
+        "confidence": 0.522,
+        "score": 0.495,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 3,
+        "final_review_status": "kept",
+        "clean_source_index": 3
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_06_unknown_04.png",
+        "source": "assets/samples/game_roi/map_06_20260626_180257_746.png",
+        "center": [
+          358.5,
+          474.0
+        ],
+        "bbox": [
+          330,
+          443,
+          57,
+          62
+        ],
+        "confidence": 0.4777,
+        "score": 0.4813,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 4,
+        "final_review_status": "kept",
+        "clean_source_index": 4
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_06_unknown_05.png",
+        "source": "assets/samples/game_roi/map_06_20260626_180254_378.png",
+        "center": [
+          379.5,
+          461.0
+        ],
+        "bbox": [
+          351,
+          430,
+          57,
+          62
+        ],
+        "confidence": 0.4708,
+        "score": 0.4817,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 5,
+        "final_review_status": "kept",
+        "clean_source_index": 5
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_06_unknown_06.png",
+        "source": "assets/samples/game_roi/map_06_20260626_001705_067.png",
+        "center": [
+          372.5,
+          466.0
+        ],
+        "bbox": [
+          344,
+          435,
+          57,
+          62
+        ],
+        "confidence": 0.4704,
+        "score": 0.478,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 6,
+        "final_review_status": "kept",
+        "clean_source_index": 6
+      }
+    ],
+    "map_07": [
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_07_unknown_01.png",
+        "source": "assets/samples/game_roi/map_07_20260627_031329_890.png",
+        "center": [
+          683.5,
+          682.0
+        ],
+        "bbox": [
+          655,
+          651,
+          57,
+          62
+        ],
+        "confidence": 0.5462,
+        "score": 0.4945,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 1,
+        "final_review_status": "kept",
+        "clean_source_index": 1
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_07_unknown_02.png",
+        "source": "assets/samples/game_roi/map_07_20260627_031424_835.png",
+        "center": [
+          692.5,
+          660.0
+        ],
+        "bbox": [
+          664,
+          629,
+          57,
+          62
+        ],
+        "confidence": 0.5386,
+        "score": 0.501,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 2,
+        "final_review_status": "kept",
+        "clean_source_index": 2
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_07_unknown_03.png",
+        "source": "assets/samples/game_roi/map_07_20260626_002740_206.png",
+        "center": [
+          684.5,
+          673.0
+        ],
+        "bbox": [
+          656,
+          642,
+          57,
+          62
+        ],
+        "confidence": 0.5377,
+        "score": 0.4898,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 3,
+        "final_review_status": "kept",
+        "clean_source_index": 3
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_07_unknown_04.png",
+        "source": "assets/samples/game_roi/map_07_20260627_031327_073.png",
+        "center": [
+          679.5,
+          662.0
+        ],
+        "bbox": [
+          651,
+          631,
+          57,
+          62
+        ],
+        "confidence": 0.5333,
+        "score": 0.4964,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 4,
+        "final_review_status": "kept",
+        "clean_source_index": 4
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_07_unknown_05.png",
+        "source": "assets/samples/game_roi/map_07_20260627_031332_851.png",
+        "center": [
+          683.5,
+          660.0
+        ],
+        "bbox": [
+          655,
+          629,
+          57,
+          62
+        ],
+        "confidence": 0.5264,
+        "score": 0.489,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 5,
+        "final_review_status": "kept",
+        "clean_source_index": 5
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_07_unknown_06.png",
+        "source": "assets/samples/game_roi/map_07_20260627_031421_879.png",
+        "center": [
+          683.5,
+          642.0
+        ],
+        "bbox": [
+          655,
+          611,
+          57,
+          62
+        ],
+        "confidence": 0.5189,
+        "score": 0.4967,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 6,
+        "final_review_status": "kept",
+        "clean_source_index": 6
+      }
+    ],
+    "map_08": [
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_08_unknown_01.png",
+        "source": "assets/samples/game_roi/map_08_20260625_201910_521.png",
+        "center": [
+          680.5,
+          665.0
+        ],
+        "bbox": [
+          652,
+          634,
+          57,
+          62
+        ],
+        "confidence": 0.5378,
+        "score": 0.4997,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 1,
+        "final_review_status": "kept",
+        "clean_source_index": 1
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_08_unknown_02.png",
+        "source": "assets/samples/game_roi/map_08_20260625_201958_752.png",
+        "center": [
+          680.5,
+          665.0
+        ],
+        "bbox": [
+          652,
+          634,
+          57,
+          62
+        ],
+        "confidence": 0.5378,
+        "score": 0.4997,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 2,
+        "final_review_status": "kept",
+        "clean_source_index": 2
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_08_unknown_03.png",
+        "source": "assets/samples/game_roi/map_08_20260627_015307_898.png",
+        "center": [
+          676.5,
+          593.0
+        ],
+        "bbox": [
+          648,
+          562,
+          57,
+          62
+        ],
+        "confidence": 0.4486,
+        "score": 0.4568,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 3,
+        "final_review_status": "kept",
+        "clean_source_index": 3
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_08_unknown_04.png",
+        "source": "assets/samples/game_roi/map_08_20260627_004144_779.png",
+        "center": [
+          688.5,
+          578.0
+        ],
+        "bbox": [
+          660,
+          547,
+          57,
+          62
+        ],
+        "confidence": 0.4304,
+        "score": 0.4503,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 4,
+        "final_review_status": "kept",
+        "clean_source_index": 4
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_08_unknown_05.png",
+        "source": "assets/samples/game_roi/map_08_20260627_004046_591.png",
+        "center": [
+          668.5,
+          565.0
+        ],
+        "bbox": [
+          640,
+          534,
+          57,
+          62
+        ],
+        "confidence": 0.4222,
+        "score": 0.446,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 5,
+        "final_review_status": "kept",
+        "clean_source_index": 5
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_08_unknown_06.png",
+        "source": "assets/samples/game_roi/map_08_20260627_015300_056.png",
+        "center": [
+          445.5,
+          547.0
+        ],
+        "bbox": [
+          417,
+          516,
+          57,
+          62
+        ],
+        "confidence": 0.4219,
+        "score": 0.446,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 6,
+        "final_review_status": "kept",
+        "clean_source_index": 6
+      }
+    ],
+    "map_09": [
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_09_unknown_01.png",
+        "source": "assets/samples/game_roi/map_09_20260626_001202_238.png",
+        "center": [
+          773.5,
+          585.0
+        ],
+        "bbox": [
+          745,
+          554,
+          57,
+          62
+        ],
+        "confidence": 0.4755,
+        "score": 0.4821,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 2,
+        "final_review_status": "kept",
+        "clean_source_index": 2
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_09_unknown_02.png",
+        "source": "assets/samples/game_roi/map_09_20260627_002936_530.png",
+        "center": [
+          789.5,
+          553.0
+        ],
+        "bbox": [
+          761,
+          522,
+          57,
+          62
+        ],
+        "confidence": 0.4374,
+        "score": 0.4579,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 4,
+        "final_review_status": "kept",
+        "clean_source_index": 4
+      }
+    ],
+    "map_10": [
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_10_unknown_01.png",
+        "source": "assets/samples/game_roi/map_10_20260626_002508_214.png",
+        "center": [
+          663.5,
+          244.0
+        ],
+        "bbox": [
+          612,
+          188,
+          103,
+          112
+        ],
+        "confidence": 0.5012,
+        "score": 0.4489,
+        "scale": 1.0,
+        "review_status": "kept",
+        "source_probe_index": 1,
+        "final_review_status": "kept",
+        "clean_source_index": 1
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_10_unknown_02.png",
+        "source": "assets/samples/game_roi/map_10_20260626_181852_680.png",
+        "center": [
+          659.5,
+          268.0
+        ],
+        "bbox": [
+          608,
+          212,
+          103,
+          112
+        ],
+        "confidence": 0.487,
+        "score": 0.4463,
+        "scale": 1.0,
+        "review_status": "kept",
+        "source_probe_index": 2,
+        "final_review_status": "kept",
+        "clean_source_index": 2
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_10_unknown_03.png",
+        "source": "assets/samples/game_roi/map_10_20260626_181855_645.png",
+        "center": [
+          654.5,
+          277.0
+        ],
+        "bbox": [
+          603,
+          221,
+          103,
+          112
+        ],
+        "confidence": 0.4821,
+        "score": 0.4393,
+        "scale": 1.0,
+        "review_status": "kept",
+        "source_probe_index": 3,
+        "final_review_status": "kept",
+        "clean_source_index": 3
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_10_unknown_04.png",
+        "source": "assets/samples/game_roi/map_10_20260626_181858_463.png",
+        "center": [
+          668.5,
+          284.0
+        ],
+        "bbox": [
+          617,
+          228,
+          103,
+          112
+        ],
+        "confidence": 0.4746,
+        "score": 0.4403,
+        "scale": 1.0,
+        "review_status": "kept",
+        "source_probe_index": 4,
+        "final_review_status": "kept",
+        "clean_source_index": 4
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_10_unknown_05.png",
+        "source": "assets/samples/game_roi/map_10_20260626_181901_193.png",
+        "center": [
+          662.5,
+          293.0
+        ],
+        "bbox": [
+          611,
+          237,
+          103,
+          112
+        ],
+        "confidence": 0.4698,
+        "score": 0.4376,
+        "scale": 1.0,
+        "review_status": "kept",
+        "source_probe_index": 5,
+        "final_review_status": "kept",
+        "clean_source_index": 5
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_10_unknown_06.png",
+        "source": "assets/samples/game_roi/map_10_20260626_002453_987.png",
+        "center": [
+          667.5,
+          315.0
+        ],
+        "bbox": [
+          616,
+          259,
+          103,
+          112
+        ],
+        "confidence": 0.4601,
+        "score": 0.4372,
+        "scale": 1.0,
+        "review_status": "kept",
+        "source_probe_index": 6,
+        "final_review_status": "kept",
+        "clean_source_index": 6
+      }
+    ],
+    "map_11": [
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_11_unknown_01.png",
+        "source": "assets/samples/game_roi/map_11_20260626_175935_942.png",
+        "center": [
+          487.5,
+          360.0
+        ],
+        "bbox": [
+          436,
+          304,
+          103,
+          112
+        ],
+        "confidence": 0.4596,
+        "score": 0.4404,
+        "scale": 1.0,
+        "review_status": "kept",
+        "source_probe_index": 1,
+        "final_review_status": "kept",
+        "clean_source_index": 1
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_11_unknown_02.png",
+        "source": "assets/samples/game_roi/map_11_20260626_005328_962.png",
+        "center": [
+          666.5,
+          410.0
+        ],
+        "bbox": [
+          615,
+          354,
+          103,
+          112
+        ],
+        "confidence": 0.4579,
+        "score": 0.4578,
+        "scale": 1.0,
+        "review_status": "kept",
+        "source_probe_index": 2,
+        "final_review_status": "kept",
+        "clean_source_index": 2
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_11_unknown_03.png",
+        "source": "assets/samples/game_roi/map_11_20260626_175940_554.png",
+        "center": [
+          535.5,
+          347.0
+        ],
+        "bbox": [
+          484,
+          291,
+          103,
+          112
+        ],
+        "confidence": 0.457,
+        "score": 0.4414,
+        "scale": 1.0,
+        "review_status": "kept",
+        "source_probe_index": 3,
+        "final_review_status": "kept",
+        "clean_source_index": 3
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_11_unknown_04.png",
+        "source": "assets/samples/game_roi/map_11_20260626_005435_352.png",
+        "center": [
+          538.5,
+          360.0
+        ],
+        "bbox": [
+          487,
+          304,
+          103,
+          112
+        ],
+        "confidence": 0.4438,
+        "score": 0.4339,
+        "scale": 1.0,
+        "review_status": "kept",
+        "source_probe_index": 6,
+        "final_review_status": "kept",
+        "clean_source_index": 4
+      }
+    ],
+    "map_12": [
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_12_unknown_01.png",
+        "source": "assets/samples/game_roi/map_12_20260626_182944_443.png",
+        "center": [
+          679.5,
+          68.0
+        ],
+        "bbox": [
+          641,
+          26,
+          77,
+          84
+        ],
+        "confidence": 0.6466,
+        "score": 0.5475,
+        "scale": 0.75,
+        "review_status": "kept",
+        "source_probe_index": 1,
+        "final_review_status": "kept",
+        "clean_source_index": 1
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_12_unknown_02.png",
+        "source": "assets/samples/game_roi/map_12_20260625_202203_615.png",
+        "center": [
+          685.5,
+          102.0
+        ],
+        "bbox": [
+          647,
+          60,
+          77,
+          84
+        ],
+        "confidence": 0.64,
+        "score": 0.5538,
+        "scale": 0.75,
+        "review_status": "kept",
+        "source_probe_index": 2,
+        "final_review_status": "kept",
+        "clean_source_index": 2
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_12_unknown_03.png",
+        "source": "assets/samples/game_roi/map_12_20260625_181954_988.png",
+        "center": [
+          329.0,
+          81.0
+        ],
+        "bbox": [
+          293,
+          42,
+          72,
+          78
+        ],
+        "confidence": 0.5763,
+        "score": 0.5255,
+        "scale": 1.0,
+        "review_status": "kept",
+        "source_probe_index": 3,
+        "final_review_status": "kept",
+        "clean_source_index": 3
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_12_unknown_04.png",
+        "source": "assets/samples/game_roi/map_12_20260626_182934_081.png",
+        "center": [
+          655.5,
+          191.0
+        ],
+        "bbox": [
+          627,
+          160,
+          57,
+          62
+        ],
+        "confidence": 0.5528,
+        "score": 0.485,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 6,
+        "final_review_status": "kept",
+        "clean_source_index": 6
+      }
+    ],
+    "map_13": [
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_13_unknown_01.png",
+        "source": "assets/samples/game_roi/map_13_20260625_220926_440.png",
+        "center": [
+          684.5,
+          174.0
+        ],
+        "bbox": [
+          656,
+          143,
+          57,
+          62
+        ],
+        "confidence": 0.557,
+        "score": 0.4842,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 3,
+        "final_review_status": "kept",
+        "clean_source_index": 2
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_13_unknown_02.png",
+        "source": "assets/samples/game_roi/map_13_20260626_000953_323.png",
+        "center": [
+          682.5,
+          172.0
+        ],
+        "bbox": [
+          654,
+          141,
+          57,
+          62
+        ],
+        "confidence": 0.5535,
+        "score": 0.4817,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 4,
+        "final_review_status": "kept",
+        "clean_source_index": 3
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_13_unknown_03.png",
+        "source": "assets/samples/game_roi/map_13_20260627_003841_107.png",
+        "center": [
+          687.5,
+          183.0
+        ],
+        "bbox": [
+          659,
+          152,
+          57,
+          62
+        ],
+        "confidence": 0.5304,
+        "score": 0.4646,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 5,
+        "final_review_status": "kept",
+        "clean_source_index": 4
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_13_unknown_04.png",
+        "source": "assets/samples/game_roi/map_13_20260627_003844_074.png",
+        "center": [
+          684.5,
+          199.0
+        ],
+        "bbox": [
+          656,
+          168,
+          57,
+          62
+        ],
+        "confidence": 0.5287,
+        "score": 0.4725,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 6,
+        "final_review_status": "kept",
+        "clean_source_index": 5
+      }
+    ],
+    "map_14": [
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_14_unknown_01.png",
+        "source": "assets/samples/game_roi/map_14_20260626_002234_326.png",
+        "center": [
+          685.5,
+          369.0
+        ],
+        "bbox": [
+          657,
+          338,
+          57,
+          62
+        ],
+        "confidence": 0.433,
+        "score": 0.4417,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 1,
+        "final_review_status": "kept",
+        "clean_source_index": 1
+      }
+    ],
+    "map_15": [
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_15_unknown_01.png",
+        "source": "assets/samples/game_roi/map_15_20260626_123617_556.png",
+        "center": [
+          1143.5,
+          511.0
+        ],
+        "bbox": [
+          1105,
+          469,
+          77,
+          84
+        ],
+        "confidence": 0.5941,
+        "score": 0.5146,
+        "scale": 0.75,
+        "review_status": "kept",
+        "source_probe_index": 1,
+        "final_review_status": "kept",
+        "clean_source_index": 1
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_15_unknown_02.png",
+        "source": "assets/samples/game_roi/map_15_20260626_123800_622.png",
+        "center": [
+          1141.5,
+          456.0
+        ],
+        "bbox": [
+          1113,
+          425,
+          57,
+          62
+        ],
+        "confidence": 0.5793,
+        "score": 0.5004,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 2,
+        "final_review_status": "kept",
+        "clean_source_index": 2
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_15_unknown_03.png",
+        "source": "assets/samples/game_roi/map_15_20260626_123527_840.png",
+        "center": [
+          1076.5,
+          461.0
+        ],
+        "bbox": [
+          1048,
+          430,
+          57,
+          62
+        ],
+        "confidence": 0.5458,
+        "score": 0.5068,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 3,
+        "final_review_status": "kept",
+        "clean_source_index": 3
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_15_unknown_04.png",
+        "source": "assets/samples/game_roi/map_15_20260627_010350_735.png",
+        "center": [
+          1062.5,
+          456.0
+        ],
+        "bbox": [
+          1034,
+          425,
+          57,
+          62
+        ],
+        "confidence": 0.5375,
+        "score": 0.5054,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 4,
+        "final_review_status": "kept",
+        "clean_source_index": 4
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_15_unknown_05.png",
+        "source": "assets/samples/game_roi/map_15_20260626_021642_533.png",
+        "center": [
+          1060.5,
+          461.0
+        ],
+        "bbox": [
+          1032,
+          430,
+          57,
+          62
+        ],
+        "confidence": 0.5372,
+        "score": 0.492,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 5,
+        "final_review_status": "kept",
+        "clean_source_index": 5
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_15_unknown_06.png",
+        "source": "assets/samples/game_roi/map_15_20260627_010427_561.png",
+        "center": [
+          1062.5,
+          464.0
+        ],
+        "bbox": [
+          1034,
+          433,
+          57,
+          62
+        ],
+        "confidence": 0.535,
+        "score": 0.4932,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 6,
+        "final_review_status": "kept",
+        "clean_source_index": 6
+      }
+    ],
+    "map_16": [
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_16_unknown_01.png",
+        "source": "assets/samples/game_roi/map_16_20260625_201729_335.png",
+        "center": [
+          221.5,
+          555.0
+        ],
+        "bbox": [
+          193,
+          524,
+          57,
+          62
+        ],
+        "confidence": 0.568,
+        "score": 0.5097,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 1,
+        "final_review_status": "kept",
+        "clean_source_index": 1
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_16_unknown_02.png",
+        "source": "assets/samples/game_roi/map_16_20260625_201230_834.png",
+        "center": [
+          257.5,
+          559.0
+        ],
+        "bbox": [
+          229,
+          528,
+          57,
+          62
+        ],
+        "confidence": 0.5544,
+        "score": 0.5175,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 2,
+        "final_review_status": "kept",
+        "clean_source_index": 2
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_16_unknown_03.png",
+        "source": "assets/samples/game_roi/map_16_20260625_201253_817.png",
+        "center": [
+          318.5,
+          381.0
+        ],
+        "bbox": [
+          290,
+          350,
+          57,
+          62
+        ],
+        "confidence": 0.5188,
+        "score": 0.4905,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 3,
+        "final_review_status": "kept",
+        "clean_source_index": 3
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_16_unknown_04.png",
+        "source": "assets/samples/game_roi/map_16_20260625_201213_895.png",
+        "center": [
+          292.5,
+          472.0
+        ],
+        "bbox": [
+          264,
+          441,
+          57,
+          62
+        ],
+        "confidence": 0.5134,
+        "score": 0.4847,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 4,
+        "final_review_status": "kept",
+        "clean_source_index": 4
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_16_unknown_05.png",
+        "source": "assets/samples/game_roi/map_16_20260627_004950_319.png",
+        "center": [
+          312.5,
+          507.0
+        ],
+        "bbox": [
+          284,
+          476,
+          57,
+          62
+        ],
+        "confidence": 0.5104,
+        "score": 0.5009,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 5,
+        "final_review_status": "kept",
+        "clean_source_index": 5
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_16_unknown_06.png",
+        "source": "assets/samples/game_roi/map_16_20260625_201715_719.png",
+        "center": [
+          312.5,
+          465.0
+        ],
+        "bbox": [
+          284,
+          434,
+          57,
+          62
+        ],
+        "confidence": 0.5071,
+        "score": 0.4909,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 6,
+        "final_review_status": "kept",
+        "clean_source_index": 6
+      }
+    ],
+    "map_17": [
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_17_unknown_01.png",
+        "source": "assets/samples/game_roi/map_17_20260626_122519_064.png",
+        "center": [
+          577.5,
+          270.0
+        ],
+        "bbox": [
+          549,
+          239,
+          57,
+          62
+        ],
+        "confidence": 0.4893,
+        "score": 0.4608,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 1,
+        "final_review_status": "kept",
+        "clean_source_index": 1
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_17_unknown_02.png",
+        "source": "assets/samples/game_roi/map_17_20260627_011738_878.png",
+        "center": [
+          592.5,
+          269.0
+        ],
+        "bbox": [
+          564,
+          238,
+          57,
+          62
+        ],
+        "confidence": 0.4831,
+        "score": 0.4629,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 2,
+        "final_review_status": "kept",
+        "clean_source_index": 2
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_17_unknown_03.png",
+        "source": "assets/samples/game_roi/map_17_20260626_122428_446.png",
+        "center": [
+          676.5,
+          258.0
+        ],
+        "bbox": [
+          648,
+          227,
+          57,
+          62
+        ],
+        "confidence": 0.4736,
+        "score": 0.4473,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 3,
+        "final_review_status": "kept",
+        "clean_source_index": 3
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_17_unknown_04.png",
+        "source": "assets/samples/game_roi/map_17_20260627_004405_957.png",
+        "center": [
+          600.5,
+          274.0
+        ],
+        "bbox": [
+          572,
+          243,
+          57,
+          62
+        ],
+        "confidence": 0.4726,
+        "score": 0.4541,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 4,
+        "final_review_status": "kept",
+        "clean_source_index": 4
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_17_unknown_05.png",
+        "source": "assets/samples/game_roi/map_17_20260627_011735_543.png",
+        "center": [
+          581.5,
+          279.0
+        ],
+        "bbox": [
+          553,
+          248,
+          57,
+          62
+        ],
+        "confidence": 0.4726,
+        "score": 0.4529,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 5,
+        "final_review_status": "kept",
+        "clean_source_index": 5
+      },
+      {
+        "template_image": "assets/icons/unknown_side_door_templates/map_17_unknown_06.png",
+        "source": "assets/samples/game_roi/map_17_20260627_004402_894.png",
+        "center": [
+          612.5,
+          277.0
+        ],
+        "bbox": [
+          584,
+          246,
+          57,
+          62
+        ],
+        "confidence": 0.4687,
+        "score": 0.4522,
+        "scale": 0.55,
+        "review_status": "kept",
+        "source_probe_index": 6,
+        "final_review_status": "kept",
+        "clean_source_index": 6
+      }
+    ]
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "description": "Affine transform from fixed full-view game ROI coordinates to template map coordinates.",
+  "transforms": {
+    "map_17_2nd": {
+      "type": "affine_2x3",
+      "matrix": [
+        [
+          0.5464349984255464,
+          -0.010923537439293229,
+          34.270609279485925
+        ],
+        [
+          0.11093781887230067,
+          0.6510402640739704,
+          34.79220962946874
+        ]
+      ],
+      "source_map_id": "map_17_2nd",
+      "unknown_points": [
+        [
+          428.521,
+          377.366
+        ],
+        [
+          466.896,
+          187.617
+        ],
+        [
+          255.833,
+          300.614
+        ]
+      ],
+      "template_points": [
+        [
+          264.307,
+          328.012
+        ],
+        [
+          287.349,
+          208.735
+        ],
+        [
+          170.783,
+          258.886
+        ]
+      ],
+      "unknown_image": "assets\\debug\\second_floor_structure_registration\\20260702_125200_460_map_17_2nd_raw_roi.png",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\二楼\\map_17_2nd.png",
+      "app_config": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\config\\config.json",
+      "created_at": "20260702_131905_966"
+    },
+    "map_16_2nd": {
+      "type": "affine_2x3",
+      "matrix": [
+        [
+          0.6863431808855328,
+          -0.019084624877574324,
+          -101.38657968269072
+        ],
+        [
+          -0.027911539324080106,
+          0.6822652311965882,
+          -15.55106650415527
+        ]
+      ],
+      "source_map_id": "map_16_2nd",
+      "unknown_points": [
+        [
+          643.847,
+          370.97
+        ],
+        [
+          782.424,
+          454.119
+        ],
+        [
+          825.062,
+          567.116
+        ]
+      ],
+      "template_points": [
+        [
+          333.434,
+          219.578
+        ],
+        [
+          426.958,
+          272.44
+        ],
+        [
+          454.066,
+          348.343
+        ]
+      ],
+      "unknown_image": "assets\\debug\\second_floor_roi_affine_location\\20260702_133521_775_map_16_2nd_raw_roi.png",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\二楼\\map_16_2nd.png",
+      "app_config": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\config\\config.json",
+      "created_at": "20260702_134058_813"
+    },
+    "map_05_2nd": {
+      "type": "affine_2x3",
+      "matrix": [
+        [
+          0.6665307949683374,
+          0.024353016806977365,
+          -76.57031728193624
+        ],
+        [
+          -0.005127107569750725,
+          0.6752068640880461,
+          83.9697336824738
+        ]
+      ],
+      "source_map_id": "map_05_2nd",
+      "unknown_points": [
+        [
+          1080.896,
+          554.323
+        ],
+        [
+          955.111,
+          434.931
+        ],
+        [
+          690.75,
+          434.931
+        ]
+      ],
+      "template_points": [
+        [
+          657.38,
+          452.711
+        ],
+        [
+          570.633,
+          372.741
+        ],
+        [
+          394.428,
+          374.096
+        ]
+      ],
+      "unknown_image": "assets\\debug\\second_floor_roi_affine_location\\20260702_134922_677_map_05_2nd_raw_roi.png",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\二楼\\map_05_2nd.png",
+      "app_config": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\config\\config.json",
+      "created_at": "20260702_135330_776"
+    }
+  }
+}

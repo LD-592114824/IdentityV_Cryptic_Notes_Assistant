@@ -1,0 +1,176 @@
+from __future__ import annotations
+
+import argparse
+import json
+import traceback
+
+from src.color_segmenter import SegmentationResult
+from src.color_segmenter import segment_map
+from src.coordinate_mapper import map_roi_point_to_template
+from src.icon_detector import build_dynamic_ignore_mask, detect_player_icon, preload_opencv_dnn
+from src.ignore_regions import build_static_ignore_mask
+from src.masked_matcher import match_single_frame
+from src.roi_extractor import component_content_bbox, extract_map_roi
+from src.template_preprocessor import load_processed_template
+from src.utils import ensure_dir, imread_unicode, load_yaml, project_root, resolve_path, save_json, timestamp
+from src.visualization import save_debug_images
+
+
+def _crop_segmentation(segmentation: SegmentationResult, bbox: tuple[int, int, int, int]) -> SegmentationResult:
+    x, y, w, h = bbox
+    return SegmentationResult(
+        corridor_mask=segmentation.corridor_mask[y : y + h, x : x + w].copy(),
+        room_mask=segmentation.room_mask[y : y + h, x : x + w].copy(),
+        map_mask=segmentation.map_mask[y : y + h, x : x + w].copy(),
+        edge_mask=segmentation.edge_mask[y : y + h, x : x + w].copy(),
+        yellow_door_mask=segmentation.yellow_door_mask[y : y + h, x : x + w].copy(),
+        stair_mask=segmentation.stair_mask[y : y + h, x : x + w].copy(),
+        visible_mask=segmentation.visible_mask[y : y + h, x : x + w].copy(),
+    )
+
+
+def _map_detected_players(player_detection, result, obs_bbox: tuple[int, int, int, int], template) -> list[dict]:
+    ox, oy, ow, oh = obs_bbox
+    players: list[dict] = []
+    for player_id, marker in player_detection.markers.items():
+        if marker.center is None:
+            continue
+        px, py = marker.center
+        if not (ox <= px < ox + ow and oy <= py < oy + oh):
+            continue
+        item = {
+            "player_id": str(player_id),
+            "roi_original": [float(px), float(py)],
+            "color_bgr": [int(channel) for channel in marker.color_bgr],
+            "score": float(marker.candidates[0][4]) if marker.candidates else None,
+            "roi": None,
+            "template": None,
+            "template_crop": None,
+        }
+        if result.best_position is not None and result.best_scale is not None:
+            roi_point = (float(px - ox), float(py - oy))
+            item["roi"] = [roi_point[0], roi_point[1]]
+            crop_point = map_roi_point_to_template(
+                roi_point,
+                top_left=result.best_position,
+                scale=result.best_scale,
+                template_crop_offset=(0, 0),
+            )
+            full_point = map_roi_point_to_template(
+                roi_point,
+                top_left=result.best_position,
+                scale=result.best_scale,
+                template_crop_offset=template.crop_offset,
+            )
+            item["template_crop"] = [crop_point[0], crop_point[1]]
+            item["template"] = [full_point[0], full_point[1]]
+        players.append(item)
+    return players
+
+
+def localize_image(config_path: str, image_path: str, map_id: str, *, emit_console: bool = True) -> dict:
+    root = project_root()
+    cfg = load_yaml(resolve_path(root, config_path))
+    screenshot = imread_unicode(resolve_path(root, image_path))
+    if screenshot is None:
+        raise RuntimeError(f"无法读取截图: {image_path}")
+    roi, roi_rect = extract_map_roi(screenshot, cfg)
+    player = detect_player_icon(roi, cfg)
+    ignore_mask = build_dynamic_ignore_mask(roi, cfg, player_detection=player)
+    static_ignore_mask = build_static_ignore_mask(roi.shape, cfg)
+    ignore_mask = ignore_mask | static_ignore_mask
+    segmentation = segment_map(roi, cfg, ignore_mask=ignore_mask)
+    padding = int(cfg.get("preprocess", {}).get("crop_padding", 16))
+    min_area = int(cfg.get("preprocess", {}).get("min_map_area", 300))
+    obs_bbox = component_content_bbox(segmentation.map_mask, padding=padding, min_area=min_area)
+    ox, oy, ow, oh = obs_bbox
+    match_roi = roi[oy : oy + oh, ox : ox + ow].copy()
+    match_ignore_mask = ignore_mask[oy : oy + oh, ox : ox + ow].copy()
+    match_segmentation = _crop_segmentation(segmentation, obs_bbox)
+    match_player_center = None
+    if player.center is not None:
+        px, py = player.center
+        if ox <= px < ox + ow and oy <= py < oy + oh:
+            match_player_center = (float(px - ox), float(py - oy))
+    template = load_processed_template(resolve_path(root, cfg["processed_template_dir"]), map_id)
+    result = match_single_frame(template=template, observation=match_segmentation, cfg=cfg, player_roi=match_player_center)
+    output_base = ensure_dir(resolve_path(root, cfg.get("output_dir", "outputs")))
+    if bool(cfg.get("output_dir_direct", False)):
+        out_dir = output_base
+    else:
+        out_dir = ensure_dir(output_base / f"{timestamp()}_{map_id}")
+    debug_paths = save_debug_images(
+        out_dir,
+        roi=match_roi,
+        original_roi=roi,
+        segmentation=match_segmentation,
+        ignore_mask=match_ignore_mask,
+        player_detection=player,
+        template_image=template.image,
+        result=result,
+    )
+    payload = result.to_dict()
+    payload["players"] = _map_detected_players(player, result, obs_bbox, template)
+    payload["roi_rect"] = list(roi_rect)
+    payload["observation_bbox"] = [int(v) for v in obs_bbox]
+    payload["player_roi_original"] = list(player.center) if player.center is not None else None
+    payload["debug_paths"] = debug_paths
+    save_json(out_dir / "result.json", payload)
+    if emit_console:
+        print(f"saved: {out_dir}")
+        print(payload)
+    return payload
+
+
+def run_worker() -> int:
+    root = project_root()
+    while True:
+        try:
+            raw_line = input()
+        except EOFError:
+            return 0
+        try:
+            request = json.loads(raw_line)
+            operation = str(request.get("operation", "localize"))
+            if operation == "shutdown":
+                print(json.dumps({"ok": True, "shutdown": True}, ensure_ascii=False), flush=True)
+                return 0
+            if operation == "warmup":
+                config_path = resolve_path(root, str(request.get("config", "config.yaml")))
+                preload_opencv_dnn(load_yaml(config_path))
+                print(json.dumps({"ok": True, "warmed": True}, ensure_ascii=False), flush=True)
+                continue
+            if operation != "localize":
+                raise ValueError(f"unsupported operation: {operation}")
+            result = localize_image(
+                str(request["config"]),
+                str(request["image"]),
+                str(request["map_id"]),
+                emit_console=False,
+            )
+            print(json.dumps({"ok": True, "result": result}, ensure_ascii=False), flush=True)
+        except Exception as exc:
+            print(
+                json.dumps({"ok": False, "error": str(exc), "traceback": traceback.format_exc()}, ensure_ascii=False),
+                flush=True,
+            )
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="对单张游戏地图截图进行定位。")
+    parser.add_argument("--config", default="config.yaml")
+    parser.add_argument("--image")
+    parser.add_argument("--map-id")
+    parser.add_argument("--worker", action="store_true")
+    args = parser.parse_args()
+    if args.worker:
+        return run_worker()
+    if not args.image or not args.map_id:
+        parser.error("--image and --map-id are required unless --worker is used")
+    localize_image(args.config, args.image, args.map_id)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

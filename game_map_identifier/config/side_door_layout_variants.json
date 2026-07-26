@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "structure_map_id": "map_02",
+      "layouts": ["map_02", "map_27"]
+    },
+    {
+      "structure_map_id": "map_03",
+      "layouts": ["map_03", "map_23"]
+    },
+    {
+      "structure_map_id": "map_04",
+      "layouts": ["map_04", "map_28"]
+    },
+    {
+      "structure_map_id": "map_07",
+      "layouts": ["map_07", "map_26"]
+    },
+    {
+      "structure_map_id": "map_10",
+      "layouts": ["map_10", "map_25"]
+    },
+    {
+      "structure_map_id": "map_11",
+      "layouts": ["map_11", "map_24"]
+    }
+  ]
+}

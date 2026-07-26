@@ -1,0 +1,29 @@
+{
+  "source_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_112520_008_map_14_1st\\original_roi.png",
+  "source_id": "20260714_112520_008_map_14_1st",
+  "updated_at": "2026-07-14T12:42:07",
+  "completed": true,
+  "boxes": [
+    {
+      "class_id": 3,
+      "x": 839,
+      "y": 720,
+      "width": 23,
+      "height": 29
+    },
+    {
+      "class_id": 0,
+      "x": 839,
+      "y": 754,
+      "width": 28,
+      "height": 28
+    },
+    {
+      "class_id": 2,
+      "x": 583,
+      "y": 898,
+      "width": 22,
+      "height": 30
+    }
+  ]
+}

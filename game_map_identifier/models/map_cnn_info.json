@@ -1,0 +1,45 @@
+{
+  "labels": [
+    "map_01",
+    "map_02",
+    "map_03",
+    "map_04",
+    "map_05",
+    "map_06",
+    "map_07",
+    "map_08",
+    "map_09",
+    "map_10",
+    "map_11",
+    "map_12",
+    "map_13",
+    "map_14",
+    "map_15",
+    "map_16",
+    "map_17",
+    "map_18",
+    "map_19",
+    "map_20",
+    "map_21",
+    "map_22"
+  ],
+  "image_size": [
+    192,
+    128
+  ],
+  "mean": [
+    0.15423324704170227,
+    0.18849040567874908,
+    0.23275764286518097
+  ],
+  "std": [
+    0.06737857311964035,
+    0.06308639794588089,
+    0.06479203701019287
+  ],
+  "architecture": "resnet18",
+  "best_val_accuracy": 1.0,
+  "best_val_top3_accuracy": 1.0,
+  "checkpoint_epoch": 1,
+  "pretrained": true
+}
