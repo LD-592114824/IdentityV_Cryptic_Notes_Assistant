@@ -172,6 +172,17 @@ def test_initial_capture_failure_restores_normal_cheatsheet() -> None:
     assert cheatsheet.restored == [{"visible": True, "value": 7}]
 
 
+def test_initial_not_visible_result_also_restores_normal_cheatsheet() -> None:
+    controller, context, _tracker, overlay, cheatsheet = _controller([_bad("not_visible")])
+
+    controller.start(context)
+    controller.process_once()
+
+    assert controller.state == OverlayState.NORMAL
+    assert overlay.destroyed == 1
+    assert cheatsheet.restored
+
+
 def test_three_bad_frames_hide_and_pause_then_two_good_frames_resume() -> None:
     controller, context, _tracker, overlay, cheatsheet = _controller(
         [_good(status="acquired"), _good(), _bad(), _bad(), _bad("not_visible"), _good(status="acquired"), _good()]

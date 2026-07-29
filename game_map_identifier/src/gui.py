@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import ctypes
+from dataclasses import dataclass
 import importlib.util
 import json
 import queue
@@ -22,16 +23,20 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageTk
 
 from .alignment import align_unknown_to_known, load_known_anchor, resolve_config_path
-from .capture import CaptureError, CaptureInfo, capture_from_config
+from .capture import CaptureError, CaptureInfo, capture_from_config, primary_screen_bounds
 from .cnn_sample_capture import capture_scaled_cnn_recognition_roi
 from .config import ProjectConfig, roi_from_app, save_app_config
-from .location_capture import capture_location_roi
+from .location_capture import capture_location_roi, capture_location_roi_with_geometry
 from .map_database import MapDatabase
 from .matcher import MatchSummary
 from .matcher import MatchResult
 from .preprocess import PreprocessConfig
 from .sample_database import ScreenshotSampleDatabase
+from .realtime_overlay_controller import OverlayState, RealtimeOverlayController, TrackingContext
+from .realtime_tracking_client import RealtimeTrackingClient
+from .route_transform import build_template_from_route_matrix
 from .structure_registration import StructureRegistrationResult, align_structure_to_known, parse_scales, resolve_template_path
+from .tracked_map_overlay import TrackedMapOverlay
 from .utils import crop_roi, ensure_dir, imread_unicode, imwrite_unicode, make_side_by_side, timestamp
 
 LOGGER = logging.getLogger(__name__)
@@ -42,6 +47,7 @@ HOTKEY_DEFAULTS = {
     "switch_layout": "F1",
     "locate_first_floor": "F2",
     "locate_second_floor": "F5",
+    "toggle_realtime_overlay": "F7",
 }
 HOTKEY_LABELS = {
     "recognize": "开始识别",
@@ -49,8 +55,55 @@ HOTKEY_LABELS = {
     "switch_layout": "切换同结构布局",
     "locate_first_floor": "一楼定位",
     "locate_second_floor": "二楼切换并定位",
+    "toggle_realtime_overlay": "实时同比覆盖",
 }
 HOTKEY_KEYS = tuple(f"F{index}" for index in range(1, 13))
+
+
+class _TkScheduler:
+    def __init__(self, root: tk.Misc) -> None:
+        self.root = root
+
+    def call_later(self, delay_ms: int, callback):
+        return self.root.after(delay_ms, callback)
+
+    def cancel(self, token) -> None:
+        self.root.after_cancel(token)
+
+
+@dataclass(frozen=True)
+class _CheatsheetSnapshot:
+    visible: bool
+    collapsed: bool
+    content: Optional[tuple[str, tuple]]
+
+
+class _CheatsheetAdapter:
+    def __init__(self, cheatsheet: "CheatSheetWindow") -> None:
+        self.cheatsheet = cheatsheet
+
+    def snapshot(self) -> _CheatsheetSnapshot:
+        visible = (
+            str(self.cheatsheet.window.state()) != "withdrawn"
+            or str(self.cheatsheet.anchor.state()) != "withdrawn"
+        )
+        return _CheatsheetSnapshot(
+            visible=visible,
+            collapsed=bool(self.cheatsheet.is_collapsed),
+            content=self.cheatsheet._last_content,
+        )
+
+    def hide(self) -> None:
+        self.cheatsheet.hide()
+
+    def restore(self, snapshot: _CheatsheetSnapshot) -> None:
+        self.cheatsheet._last_content = snapshot.content
+        if not snapshot.visible:
+            self.cheatsheet.hide()
+            return
+        if snapshot.content is not None:
+            self.cheatsheet._rerender_last_content()
+        self.cheatsheet.set_collapsed(snapshot.collapsed)
 
 
 class ImagePanel(ttk.Frame):
@@ -803,6 +856,7 @@ class GameMapIdentifierGUI(tk.Tk):
         self._hotkey_down = False
         self._player_relocate_key_down = False
         self._second_floor_key_down = False
+        self._realtime_overlay_key_down = False
         self._second_floor_location_pending = False
         self._second_floor_transition_constraint_active = False
         self._first_floor_side_door_constraint_active = False
@@ -877,6 +931,10 @@ class GameMapIdentifierGUI(tk.Tk):
         current_width = float(project_config.app.get("cheatsheet_width", self.cheatsheet_base_width))
         self.cheatsheet_size_var = tk.DoubleVar(value=max(0.5, min(1.6, current_width / self.cheatsheet_base_width)))
         self.cheatsheet = CheatSheetWindow(self, project_config)
+        realtime_key = self._hotkeys.get("toggle_realtime_overlay", "F7")
+        self.realtime_overlay_button_var = tk.StringVar(value=f"开启实时同比覆盖 ({realtime_key})")
+        self._last_realtime_overlay_state = OverlayState.NORMAL
+        self._realtime_overlay_controller = self._create_realtime_overlay_controller()
 
         self._build_widgets()
         self._bind_keys()
@@ -884,6 +942,7 @@ class GameMapIdentifierGUI(tk.Tk):
         self.after(80, self._poll_global_hotkey)
         self.after(1000, self._prewarm_yolo_player_server)
         self.after(1200, self._prewarm_semantic_cv_worker)
+        self.after(160, self._poll_realtime_overlay_status)
 
     def _load_cnn_classifier(self):
         if not bool(self.project_config.app.get("enable_cnn_match", True)):
@@ -914,6 +973,11 @@ class GameMapIdentifierGUI(tk.Tk):
         toolbar.pack(fill="x")
         ttk.Button(toolbar, text="截取当前地图并识别", command=self.request_recognition_start).pack(side="left")
         ttk.Button(toolbar, text="重新定位玩家", command=self.relocate_player_marker).pack(side="left", padx=8)
+        ttk.Button(
+            toolbar,
+            textvariable=self.realtime_overlay_button_var,
+            command=self.toggle_realtime_overlay,
+        ).pack(side="left", padx=(0, 8))
         ttk.Button(toolbar, text="自定义热键", command=self.open_hotkey_settings).pack(side="left", padx=(0, 8))
         ttk.Button(toolbar, text="清理识别缓存", command=self.clear_recognition_cache).pack(side="left", padx=(0, 8))
         # Debug/development controls intentionally hidden for the runtime workflow:
@@ -943,7 +1007,7 @@ class GameMapIdentifierGUI(tk.Tk):
             length=140,
         ).pack(side="left")
         ttk.Button(toolbar, text="保存小抄设置", command=self.save_cheatsheet_settings).pack(side="left", padx=6)
-        ttk.Button(toolbar, text="退出 (Esc)", command=self.destroy).pack(side="right")
+        ttk.Button(toolbar, text="退出 (Esc)", command=self._shutdown_application).pack(side="right")
 
         ttk.Label(root, textvariable=self.result_var, font=("Microsoft YaHei UI", 18, "bold")).pack(fill="x", pady=(12, 6))
 
@@ -1008,7 +1072,7 @@ class GameMapIdentifierGUI(tk.Tk):
         values = dict(HOTKEY_DEFAULTS)
         used: set[str] = set()
         for action, default_key in HOTKEY_DEFAULTS.items():
-            candidate = configured.get(action) if isinstance(configured, dict) else default_key
+            candidate = configured.get(action, default_key) if isinstance(configured, dict) else default_key
             key = str(candidate).upper()
             if key not in HOTKEY_KEYS or key in used:
                 key = next((item for item in HOTKEY_KEYS if item not in used), default_key)
@@ -1053,6 +1117,8 @@ class GameMapIdentifierGUI(tk.Tk):
             self.relocate_player_marker()
         elif action == "locate_second_floor":
             self._request_second_floor_location()
+        elif action == "toggle_realtime_overlay":
+            self.toggle_realtime_overlay()
 
     def _build_ambiguous_choice_panel(self, parent: ttk.Frame) -> None:
         self.ambiguous_choice_frame = ttk.LabelFrame(parent, text="易混淆地图人工锁定")
@@ -1482,6 +1548,7 @@ class GameMapIdentifierGUI(tk.Tk):
             self._poll_layout_switch_key()
             self._poll_player_relocate_key()
             self._poll_second_floor_key()
+            self._poll_realtime_overlay_key()
             self._poll_confirm_keys()
             self._poll_pf_motion_keys()
         finally:
@@ -1522,6 +1589,12 @@ class GameMapIdentifierGUI(tk.Tk):
         if pressed and not self._second_floor_key_down:
             self._trigger_hotkey_action("locate_second_floor")
         self._second_floor_key_down = pressed
+
+    def _poll_realtime_overlay_key(self) -> None:
+        pressed = self._is_global_key_down(self._hotkey_virtual_key("toggle_realtime_overlay"))
+        if pressed and not self._realtime_overlay_key_down:
+            self._trigger_hotkey_action("toggle_realtime_overlay")
+        self._realtime_overlay_key_down = pressed
 
     def _poll_pf_motion_keys(self) -> None:
         if not bool(self.project_config.app.get("semantic_cv_enable_particle_filter", True)):
@@ -1829,6 +1902,11 @@ class GameMapIdentifierGUI(tk.Tk):
             return
         self._active_route_layout_index = (self._active_route_layout_index + 1) % len(self._active_route_layouts)
         layout_id = self._active_route_layout_id()
+        if self._realtime_overlay_controller.active:
+            self._refresh_realtime_overlay_context()
+            if layout_id is not None:
+                self.status_var.set(f"已切换实时路线布局：{layout_id}_{self._active_floor_suffix}")
+            return
         if self._show_active_route_layout() and layout_id is not None:
             self.status_var.set(f"已切换路线布局：{layout_id}_{self._active_floor_suffix}")
 
@@ -2028,6 +2106,8 @@ class GameMapIdentifierGUI(tk.Tk):
         self.run_recognition(from_hotkey=from_hotkey, loop_mode=False)
 
     def request_recognition_start(self, from_hotkey: bool = False) -> None:
+        if self._realtime_overlay_controller.active:
+            self._realtime_overlay_controller.stop()
         self._confirmed_alignment_map_id = None
         self._last_unknown_anchor = None
         self._first_floor_side_door_constraint_active = False
@@ -2209,6 +2289,10 @@ class GameMapIdentifierGUI(tk.Tk):
             self.cheatsheet.show_message("请先完成 CNN 地图确认，再按 F5 切换二楼定位", title="二楼定位")
             self.status_var.set("已请求二楼定位，但尚未完成 CNN 地图确认。")
             return
+        if self._realtime_overlay_controller.active:
+            self._refresh_realtime_overlay_context()
+            self.status_var.set("实时同比覆盖已切换到二楼并重新全局匹配。")
+            return
         self._show_active_route_layout()
         if self._second_floor_location_pending:
             return
@@ -2369,6 +2453,10 @@ class GameMapIdentifierGUI(tk.Tk):
     def relocate_player_marker(self) -> None:
         self.status_var.set("收到 F2，正在重新定位玩家。")
         self._active_floor_suffix = "1st"
+        if self._realtime_overlay_controller.active:
+            self._refresh_realtime_overlay_context()
+            self.status_var.set("实时同比覆盖已切换到一楼并重新全局匹配。")
+            return
         if self._awaiting_unknown_anchor:
             self.confirm_side_door_cursor()
             return
@@ -2462,6 +2550,177 @@ class GameMapIdentifierGUI(tk.Tk):
         if configured:
             return resolve_config_path(self.project_config.root_dir, str(configured))
         return self.project_config.root_dir.parent / "game_map_localizer"
+
+    def _create_realtime_overlay_controller(self) -> RealtimeOverlayController:
+        localizer_root = self._semantic_cv_project_root()
+        try:
+            worker_command = self._semantic_cv_worker_command(localizer_root)
+        except RuntimeError:
+            # Keep startup compatible with old configurations. The actionable
+            # missing-worker error is surfaced only if the new feature is used.
+            worker_command = [str(localizer_root / "GameMapLocalizer.exe"), "--worker"]
+        tracker = RealtimeTrackingClient(
+            worker_command,
+            cwd=localizer_root,
+            timeout_seconds=float(
+                self.project_config.app.get("realtime_overlay_worker_timeout_seconds", 4.0)
+            ),
+        )
+        return RealtimeOverlayController(
+            scheduler=_TkScheduler(self),
+            tracker=tracker,
+            overlay_factory=lambda route_image: TrackedMapOverlay(
+                route_image,
+                screen_bounds=primary_screen_bounds(),
+            ),
+            cheatsheet=_CheatsheetAdapter(self.cheatsheet),
+            interval_ms=int(self.project_config.app.get("realtime_overlay_interval_ms", 180)),
+            bad_frames_to_hide=int(
+                self.project_config.app.get("realtime_overlay_bad_frames_to_hide", 3)
+            ),
+            good_frames_to_show=int(
+                self.project_config.app.get("realtime_overlay_good_frames_to_show", 2)
+            ),
+            max_worker_failures=int(
+                self.project_config.app.get("realtime_overlay_max_worker_failures", 6)
+            ),
+        )
+
+    def _realtime_tracker_config(self, localizer_root: Path) -> dict:
+        cfg = self._load_semantic_cv_config(localizer_root)
+        cfg.pop("fixed_scale", None)
+        # The capture callback already returns the map ROI, so the worker must
+        # not apply the standalone localizer's screenshot-level crop again.
+        cfg["map_roi"] = None
+        app = self.project_config.app
+        cfg["realtime_tracking"] = {
+            "global_scale_min": float(app.get("realtime_overlay_scale_min", 0.48)),
+            "global_scale_max": float(app.get("realtime_overlay_scale_max", 0.95)),
+            "global_scale_step": float(app.get("realtime_overlay_global_scale_step", 0.02)),
+            "position_radius": int(app.get("realtime_overlay_position_radius", 100)),
+            "scale_radius": float(app.get("realtime_overlay_scale_radius", 0.04)),
+            "scale_step": float(app.get("realtime_overlay_local_scale_step", 0.01)),
+            "max_position_jump": float(app.get("realtime_overlay_max_position_jump", 180)),
+            "max_scale_jump_ratio": float(
+                app.get("realtime_overlay_max_scale_jump_ratio", 0.24)
+            ),
+            "min_visible_pixels": int(
+                app.get("realtime_overlay_min_visible_pixels", 300)
+            ),
+            "min_score": float(app.get("realtime_overlay_min_score", 0.30)),
+            "min_score_gap": float(app.get("realtime_overlay_min_score_gap", 0.01)),
+        }
+        return cfg
+
+    def _build_realtime_tracking_context(self) -> TrackingContext:
+        if self._manual_map_select_active or self._recognition_confirm_pending:
+            raise RuntimeError("人工选图或地图确认期间不能开启实时覆盖")
+        if self._confirmed_alignment_map_id is None:
+            raise RuntimeError("请先完成地图识别与确认，再开启实时同比覆盖")
+        map_id = self._semantic_cv_map_id(self._active_floor_suffix)
+        route_path = self._resolve_route_template_path(map_id)
+        if route_path is None:
+            raise RuntimeError(f"缺少路线图：{map_id}")
+        route_image = imread_unicode(route_path)
+        if route_image is None:
+            raise RuntimeError(f"无法读取路线图：{route_path}")
+
+        localizer_root = self._semantic_cv_project_root()
+        cfg = self._realtime_tracker_config(localizer_root)
+        processed_dir = resolve_config_path(
+            localizer_root,
+            str(cfg.get("processed_template_dir", "templates_processed")),
+        )
+        locate_image = imread_unicode(processed_dir / map_id / "image.png")
+        if locate_image is None:
+            raise RuntimeError(f"缺少实时定位模板：{processed_dir / map_id / 'image.png'}")
+        route_h, route_w = route_image.shape[:2]
+        locate_h, locate_w = locate_image.shape[:2]
+        affine = self._new_layout_route_affine_matrix(map_id, (route_w, route_h))
+        template_from_route = build_template_from_route_matrix(
+            locate_size=(locate_w, locate_h),
+            route_size=(route_w, route_h),
+            coordinate_mode=str(
+                self.project_config.app.get("route_map_coordinate_mode", "scale_to_route")
+            ),
+            coordinate_override=self._route_map_coordinate_override(map_id),
+            clean_to_route_affine=affine,
+        )
+        app = self.project_config.app
+        capture_key = str(
+            app.get("alignment_screen_capture_roi_key", "alignment_screen_capture_roi")
+        )
+        map_roi_key = str(app.get("alignment_map_roi_key", "alignment_map_roi"))
+
+        def capture_frame():
+            capture, alignment_roi, geometry = capture_location_roi_with_geometry(
+                app,
+                capture_key=capture_key,
+                map_roi_key=map_roi_key,
+                message="实时地图跟踪截图成功",
+            )
+            return alignment_roi, geometry
+
+        return TrackingContext(
+            map_id=map_id,
+            tracker_config=cfg,
+            route_image=route_image,
+            template_from_route=template_from_route,
+            capture=capture_frame,
+            opacity=float(app.get("realtime_overlay_alpha", 0.62)),
+            revision=f"{map_id}|{route_path}|{route_w}x{route_h}",
+        )
+
+    def toggle_realtime_overlay(self) -> None:
+        if self._realtime_overlay_controller.active:
+            self._realtime_overlay_controller.stop()
+            self.status_var.set("已关闭实时同比覆盖，恢复常态悬浮窗。")
+            return
+        try:
+            context = self._build_realtime_tracking_context()
+            self._realtime_overlay_controller.start(context)
+            self.status_var.set("实时同比覆盖已开启，正在全局匹配当前地图画面。")
+        except Exception as exc:
+            LOGGER.exception("failed to start realtime map overlay")
+            self.status_var.set(f"无法开启实时同比覆盖：{exc}")
+            self.cheatsheet.show_message(
+                f"无法开启实时同比覆盖\n{exc}",
+                title="实时覆盖",
+            )
+
+    def _refresh_realtime_overlay_context(self) -> None:
+        if not self._realtime_overlay_controller.active:
+            return
+        try:
+            self._realtime_overlay_controller.update_context(
+                self._build_realtime_tracking_context()
+            )
+        except Exception as exc:
+            LOGGER.exception("failed to refresh realtime overlay context")
+            self.status_var.set(f"实时覆盖上下文更新失败：{exc}")
+            self.cheatsheet.show_message(
+                f"实时覆盖已停止\n{exc}",
+                title="实时覆盖",
+            )
+
+    def _poll_realtime_overlay_status(self) -> None:
+        state = self._realtime_overlay_controller.state
+        key = self._hotkeys.get("toggle_realtime_overlay", "F7")
+        labels = {
+            OverlayState.NORMAL: f"开启实时同比覆盖 ({key})",
+            OverlayState.ACQUIRING: f"实时匹配中 ({key}关闭)",
+            OverlayState.TRACKING: f"实时覆盖中 ({key}关闭)",
+            OverlayState.PAUSED_NOT_VISIBLE: f"等待地图恢复 ({key}关闭)",
+            OverlayState.STOPPING: "正在关闭实时覆盖",
+        }
+        self.realtime_overlay_button_var.set(labels[state])
+        if state != self._last_realtime_overlay_state:
+            if state == OverlayState.TRACKING:
+                self.status_var.set("实时同比覆盖正在跟踪地图平移与缩放。")
+            elif state == OverlayState.PAUSED_NOT_VISIBLE:
+                self.status_var.set("未检测到游戏地图，覆盖已隐藏；地图重开后会自动恢复。")
+            self._last_realtime_overlay_state = state
+        self.after(160, self._poll_realtime_overlay_status)
 
     def _semantic_cv_python(self, localizer_root: Path) -> Path:
         configured = self.project_config.app.get("semantic_cv_python")
@@ -2627,6 +2886,7 @@ class GameMapIdentifierGUI(tk.Tk):
             LOGGER.debug("failed to prewarm persistent CV localizer", exc_info=True)
 
     def _shutdown_application(self) -> None:
+        self._realtime_overlay_controller.shutdown()
         self._stop_semantic_cv_worker()
         self.destroy()
 

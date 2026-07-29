@@ -240,12 +240,12 @@ class RealtimeOverlayController:
         position = self._tuple(result.get("position"), 2)
         scale_value = result.get("scale")
         if status not in {"acquired", "tracked"} or position is None or scale_value is None:
-            self._apply_bad_frame()
+            self._apply_untrusted_frame()
             return
         bbox = self._tuple(result.get("observation_bbox"), 4, int)
         crop_offset = self._tuple(result.get("template_crop_offset"), 2, int)
         if bbox is None or crop_offset is None:
-            self._apply_bad_frame()
+            self._apply_untrusted_frame()
             return
         stabilized = self._stabilizer.update(
             position,
@@ -255,7 +255,7 @@ class RealtimeOverlayController:
             acquired=status == "acquired",
         )
         if stabilized.reacquire:
-            self._apply_bad_frame()
+            self._apply_untrusted_frame()
             return
         self._ever_good = True
         self._bad_frames = 0
@@ -287,6 +287,12 @@ class RealtimeOverlayController:
             if self._overlay is not None:
                 self._overlay.hide()
             self._state = OverlayState.PAUSED_NOT_VISIBLE
+
+    def _apply_untrusted_frame(self) -> None:
+        if not self._ever_good:
+            self.stop()
+            return
+        self._apply_bad_frame()
 
     def _apply_failure(self, generation: int, _error: Exception) -> None:
         if generation != self._generation or not self.active:

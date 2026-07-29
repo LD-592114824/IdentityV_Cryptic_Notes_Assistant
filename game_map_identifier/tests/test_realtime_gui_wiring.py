@@ -1,0 +1,65 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+from src.gui import GameMapIdentifierGUI, HOTKEY_DEFAULTS, HOTKEY_LABELS
+
+
+def test_realtime_hotkey_has_default_and_label() -> None:
+    assert HOTKEY_DEFAULTS["toggle_realtime_overlay"] == "F7"
+    assert HOTKEY_LABELS["toggle_realtime_overlay"] == "实时同比覆盖"
+
+
+def test_old_config_without_new_hotkey_loads_default() -> None:
+    dummy = SimpleNamespace(
+        project_config=SimpleNamespace(
+            app={"hotkeys": {"recognize": "F8", "confirm": "F3"}}
+        )
+    )
+
+    hotkeys = GameMapIdentifierGUI._load_hotkeys(dummy)
+
+    assert hotkeys["toggle_realtime_overlay"] == "F7"
+    assert len(set(hotkeys.values())) == len(hotkeys)
+
+
+def test_realtime_hotkey_dispatches_toggle_once_per_debounce_window(monkeypatch) -> None:
+    calls = []
+    dummy = SimpleNamespace(
+        _hotkey_configuring=False,
+        _hotkey_action_times={},
+        toggle_realtime_overlay=lambda: calls.append("toggle"),
+    )
+    monkeypatch.setattr("src.gui.time.monotonic", lambda: 10.0)
+
+    GameMapIdentifierGUI._trigger_hotkey_action(dummy, "toggle_realtime_overlay")
+    GameMapIdentifierGUI._trigger_hotkey_action(dummy, "toggle_realtime_overlay")
+
+    assert calls == ["toggle"]
+
+
+def test_shutdown_closes_realtime_controller_before_legacy_worker() -> None:
+    calls = []
+    dummy = SimpleNamespace(
+        _realtime_overlay_controller=SimpleNamespace(
+            shutdown=lambda: calls.append("realtime")
+        ),
+        _stop_semantic_cv_worker=lambda: calls.append("legacy"),
+        destroy=lambda: calls.append("tk"),
+    )
+
+    GameMapIdentifierGUI._shutdown_application(dummy)
+
+    assert calls == ["realtime", "legacy", "tk"]
+
+
+def test_checked_in_config_contains_independent_realtime_defaults() -> None:
+    config_path = Path(__file__).parents[1] / "config" / "config.json"
+    config = json.loads(config_path.read_text(encoding="utf-8-sig"))
+
+    assert config["hotkeys"]["toggle_realtime_overlay"] == "F7"
+    assert config["realtime_overlay_bad_frames_to_hide"] == 3
+    assert config["realtime_overlay_good_frames_to_show"] == 2
+    assert config["semantic_cv_fixed_scale"] == 0.67
