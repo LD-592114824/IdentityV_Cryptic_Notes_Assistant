@@ -111,6 +111,29 @@ def test_client_sends_session_and_monotonic_frame_ids(tmp_path: Path) -> None:
         "track_frame",
         "track_stop",
     ]
+    assert "image_shared_memory" in process.requests[1]
+
+
+def test_client_forwards_fast_tracking_hint(tmp_path: Path) -> None:
+    process = _FakeProcess(_handler)
+    client = RealtimeTrackingClient(
+        ["worker.exe", "--worker"],
+        cwd=tmp_path,
+        timeout_seconds=0.2,
+        process_factory=lambda **_kwargs: process,
+    )
+    client.start_session("map_01_1st", {})
+
+    client.track_frame(
+        np.zeros((4, 4, 3), dtype=np.uint8),
+        tracking_hint={"position": [10, 20], "scale": 0.72},
+        search_mode="micro",
+    )
+    client.close()
+
+    request = next(item for item in process.requests if item["operation"] == "track_frame")
+    assert request["tracking_hint"]["position"] == [10, 20]
+    assert request["search_mode"] == "micro"
 
 
 def test_client_restarts_once_after_timeout_and_restores_session(tmp_path: Path) -> None:

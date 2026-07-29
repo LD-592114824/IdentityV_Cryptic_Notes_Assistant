@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from threading import get_ident
 from typing import Any, Mapping
 
+import cv2
+import mss
 import numpy as np
 
 from .capture import CaptureInfo, capture_fixed_roi, grab_screen_roi, primary_screen_bounds
@@ -33,6 +36,51 @@ class CaptureGeometry:
     def map_screen_rect(self) -> tuple[int, int, int, int]:
         left, top = self.map_screen_origin
         return left, top, int(self.map_roi[2]), int(self.map_roi[3])
+
+
+class PersistentRealtimeCapture:
+    """Capture one fixed screen ROI while reusing the thread-local MSS session."""
+
+    def __init__(
+        self,
+        roi: tuple[int, int, int, int],
+        *,
+        reference_size: tuple[int, int] = (2560, 1600),
+    ) -> None:
+        x, y, width, height = (int(value) for value in roi)
+        if x < 0 or y < 0 or width <= 0 or height <= 0:
+            raise ValueError(f"invalid realtime capture ROI: {roi}")
+        self.roi = (x, y, width, height)
+        self.reference_size = (int(reference_size[0]), int(reference_size[1]))
+        self._session = None
+        self._owner_thread: int | None = None
+
+    def __call__(self) -> tuple[np.ndarray, CaptureGeometry]:
+        thread_id = get_ident()
+        if self._owner_thread is not None and self._owner_thread != thread_id:
+            raise RuntimeError("realtime capture must stay on its owner thread")
+        if self._session is None:
+            self._session = mss.mss()
+            self._owner_thread = thread_id
+        x, y, width, height = self.roi
+        shot = self._session.grab(
+            {"left": x, "top": y, "width": width, "height": height}
+        )
+        bgra = np.asarray(shot, dtype=np.uint8)
+        frame = cv2.cvtColor(bgra, cv2.COLOR_BGRA2BGR)
+        geometry = CaptureGeometry(
+            capture_rect=self.roi,
+            map_roi=(0, 0, width, height),
+            reference_size=self.reference_size,
+            target_size=self.reference_size,
+        )
+        return frame, geometry
+
+    def close(self) -> None:
+        if self._session is not None:
+            self._session.close()
+            self._session = None
+        self._owner_thread = None
 
 
 def _reference_size(app_config: Mapping[str, Any]) -> tuple[int, int]:

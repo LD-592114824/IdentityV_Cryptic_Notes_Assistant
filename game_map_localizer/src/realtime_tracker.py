@@ -114,7 +114,48 @@ class RealtimeTrackerSession:
             float(cfg.get("global_scale_step", self._config.get("scale_step", 0.02))),
         )
 
-    def _hint(self) -> TrackingHint | None:
+    def _hint(self, override: Mapping | None = None) -> TrackingHint | None:
+        if override is not None:
+            if not isinstance(override, Mapping):
+                return None
+            position = self._tuple_or_none(override.get("position"), 2, float)
+            try:
+                scale = float(override.get("scale"))
+            except (TypeError, ValueError):
+                scale = 0.0
+            if position is None or scale <= 0 or not np.isfinite([*position, scale]).all():
+                return None
+            return TrackingHint(
+                position=position,
+                scale=scale,
+                position_radius=max(
+                    1,
+                    int(
+                        override.get(
+                            "position_radius",
+                            self._tracking_config.get("micro_position_radius", 44),
+                        )
+                    ),
+                ),
+                scale_radius=max(
+                    0.0,
+                    float(
+                        override.get(
+                            "scale_radius",
+                            self._tracking_config.get("scale_radius", 0.02),
+                        )
+                    ),
+                ),
+                scale_step=max(
+                    0.001,
+                    float(
+                        override.get(
+                            "scale_step",
+                            self._tracking_config.get("scale_step", 0.02),
+                        )
+                    ),
+                ),
+            )
         if self._needs_global or self._last_result is None:
             return None
         return TrackingHint(
@@ -148,7 +189,13 @@ class RealtimeTrackerSession:
             template_crop_offset=self._tuple_or_none(data.get("template_crop_offset"), 2, int),
         )
 
-    def track(self, screenshot: np.ndarray) -> TrackingResult:
+    def track(
+        self,
+        screenshot: np.ndarray,
+        *,
+        hint_override: Mapping | None = None,
+        search_mode: str = "auto",
+    ) -> TrackingResult:
         if self._localize_fn is None:
             # Delayed import avoids a module cycle when localize_frame imports this
             # class for the persistent worker.
@@ -158,16 +205,22 @@ class RealtimeTrackerSession:
         else:
             localize_fn = self._localize_fn
 
-        hint = self._hint()
+        mode = str(search_mode).strip().lower()
+        if mode not in {"auto", "micro", "wide", "global"}:
+            raise ValueError(f"unsupported realtime search mode: {search_mode}")
+        hint = None if mode == "global" else self._hint(hint_override)
         if hint is None:
             scale_candidates: Sequence[float] = self._global_scales()
             search_window = None
         else:
-            scale_candidates = _float_range(
-                max(0.01, hint.scale - hint.scale_radius),
-                hint.scale + hint.scale_radius,
-                hint.scale_step,
-            )
+            if mode == "micro":
+                scale_candidates = [hint.scale]
+            else:
+                scale_candidates = _float_range(
+                    max(0.01, hint.scale - hint.scale_radius),
+                    hint.scale + hint.scale_radius,
+                    hint.scale_step,
+                )
             x, y = hint.position
             radius = hint.position_radius
             search_window = (
@@ -221,7 +274,7 @@ class RealtimeTrackerSession:
                 return self._lost(status="lost", payload=payload)
 
         result = TrackingResult(
-            status="acquired" if self._last_result is None else "tracked",
+            status="acquired" if self._last_result is None or mode == "global" else "tracked",
             position=position,
             scale=scale,
             score=score,

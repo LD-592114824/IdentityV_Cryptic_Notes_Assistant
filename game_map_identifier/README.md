@@ -350,25 +350,31 @@ ORB 参数：
 完成地图识别和确认后，可按默认热键 `F7`（可在“自定义热键”中修改）开启实时同比覆盖：
 
 1. 首帧在配置的缩放范围内做全局匹配；
-2. 后续帧只在上一位置和缩放附近跟踪；
-3. 路线图按相同平移与缩放覆盖到游戏地图上；
-4. 再按一次热键关闭，恢复开启前的常态小抄。
+2. 后续以 40 FPS 为目标运行无旋转光流跟踪；
+3. 后台以约 10 FPS 做单尺度小窗口结构纠偏，并周期性执行宽范围校正；
+4. 路线图按相同平移与缩放覆盖到游戏地图上；
+5. 再按一次热键关闭，恢复开启前的常态小抄。
 
 覆盖窗为 Windows 原生分层窗口，置顶但不激活，鼠标点击和滚轮完全穿透，并使用
 `WDA_EXCLUDEFROMCAPTURE` 排除自身截图。若系统不支持安全的截图排除，实时模式会明确失败，
 不会使用可能产生自捕获的降级窗口。
 
-运行中连续三帧未检测到地图时，覆盖会自动隐藏；游戏地图重新打开并重新匹配成功后自动恢复。
-一两帧临时失败会保留最后可信位置。F1、F2、F5 切换布局或楼层时会清空旧变换并重新全局匹配。
+实时模式只截取 2560×1600 屏幕上的 `[800, 240, 1340, 1110]` 区域；该范围独立于旧识别
+和定位截图配置。运行中短暂失败时保留最后可信位置，超过 0.5 秒仍未恢复才隐藏；游戏地图
+重新打开并匹配成功后自动恢复。F1、F2、F5 切换布局或楼层时会清空旧变换并重新全局匹配。
 
 主要独立配置项：
 
 ```json
 {
   "realtime_overlay_alpha": 0.62,
-  "realtime_overlay_interval_ms": 180,
+  "realtime_overlay_reference_screen_size": [2560, 1600],
+  "realtime_overlay_capture_roi": [800, 240, 1340, 1110],
+  "realtime_overlay_target_fps": 40,
+  "realtime_overlay_structure_fps": 10,
+  "realtime_overlay_fast_downscale": 0.4,
+  "realtime_overlay_freeze_timeout_ms": 500,
   "realtime_overlay_good_frames_to_show": 2,
-  "realtime_overlay_bad_frames_to_hide": 3,
   "realtime_overlay_scale_min": 0.48,
   "realtime_overlay_scale_max": 0.95
 }

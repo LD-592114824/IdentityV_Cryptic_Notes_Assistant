@@ -154,13 +154,14 @@ src/particle_filter.py
 
 ```json
 {"operation":"track_start","session_id":"...","map_id":"map_01_1st","config":{}}
-{"operation":"track_frame","session_id":"...","frame_id":1,"image_png_base64":"..."}
+{"operation":"track_frame","session_id":"...","frame_id":1,"image_shared_memory":{"name":"...","shape":[1110,1340,3],"dtype":"|u1","nbytes":4462200},"tracking_hint":{"position":[10,46],"scale":0.54},"search_mode":"micro"}
 {"operation":"track_stop","session_id":"..."}
 ```
 
-实时帧使用低压缩 PNG 和 Base64 通过标准输入传输，不写入磁盘。会话会缓存预处理模板；
-首帧进行全局比例搜索，可信后仅搜索上一位置和比例附近。返回状态为
-`acquired`、`tracked`、`lost` 或 `not_visible`，上层负责三帧隐藏、恢复显示和 UI 迟滞。
+实时帧优先使用 Windows 共享内存传输；标准输入只传递共享内存元数据、帧号和搜索提示，
+旧 PNG/Base64 字段保留为兼容回退，不写入磁盘。会话会缓存预处理模板；首帧进行全局比例
+搜索，正常纠偏使用光流预测位置执行单尺度 `micro` 搜索，周期性执行多尺度 `wide` 搜索。
+返回状态为 `acquired`、`tracked`、`lost` 或 `not_visible`，上层负责冻结、隐藏和自动恢复。
 
 也可在 Python 内直接调用 `localize_array(cfg, screenshot, map_id, save_debug=False)`。
 传入缓存的 `ProcessedTemplate` 时不会重复读取模板，`save_debug=False` 时不会创建输出目录。

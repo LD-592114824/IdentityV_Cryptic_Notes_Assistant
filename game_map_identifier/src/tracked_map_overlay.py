@@ -89,6 +89,8 @@ class OverlayFrameComposer:
 class OverlayBackend(Protocol):
     def update(self, frame: OverlayFrame) -> None: ...
 
+    def move(self, origin: tuple[int, int]) -> None: ...
+
     def hide(self) -> None: ...
 
     def destroy(self) -> None: ...
@@ -108,6 +110,11 @@ class Win32LayeredOverlay:
         self._class_name = f"GameMapTrackedOverlay_{id(self):x}"
         self._wndproc = None
         self._instance = None
+        self._memory_dc = None
+        self._bitmap = None
+        self._old_bitmap = None
+        self._bits = ctypes.c_void_p()
+        self._bitmap_size = (0, 0)
         self._create_window()
 
     def _create_window(self) -> None:
@@ -307,26 +314,27 @@ class Win32LayeredOverlay:
         info.bmiHeader.biPlanes = 1
         info.bmiHeader.biBitCount = 32
         info.bmiHeader.biCompression = 0
-        bits = ctypes.c_void_p()
         screen_dc = user32.GetDC(None)
-        memory_dc = gdi32.CreateCompatibleDC(screen_dc)
-        bitmap = gdi32.CreateDIBSection(
-            memory_dc,
-            ctypes.byref(info),
-            0,
-            ctypes.byref(bits),
-            None,
-            0,
-        )
-        if not bitmap or not bits.value:
-            if memory_dc:
-                gdi32.DeleteDC(memory_dc)
-            if screen_dc:
-                user32.ReleaseDC(None, screen_dc)
-            raise OverlayCompatibilityError("unable to allocate overlay bitmap")
-        old_bitmap = gdi32.SelectObject(memory_dc, bitmap)
+        if self._bitmap_size != (width, height) or not self._bitmap or not self._memory_dc:
+            self._release_bitmap()
+            self._memory_dc = gdi32.CreateCompatibleDC(screen_dc)
+            self._bitmap = gdi32.CreateDIBSection(
+                self._memory_dc,
+                ctypes.byref(info),
+                0,
+                ctypes.byref(self._bits),
+                None,
+                0,
+            )
+            if not self._bitmap or not self._bits.value:
+                self._release_bitmap()
+                if screen_dc:
+                    user32.ReleaseDC(None, screen_dc)
+                raise OverlayCompatibilityError("unable to allocate overlay bitmap")
+            self._old_bitmap = gdi32.SelectObject(self._memory_dc, self._bitmap)
+            self._bitmap_size = (width, height)
         try:
-            ctypes.memmove(bits.value, image.ctypes.data, image.nbytes)
+            ctypes.memmove(self._bits.value, image.ctypes.data, image.nbytes)
             destination = POINT(*frame.origin)
             size = SIZE(width, height)
             source = POINT(0, 0)
@@ -336,7 +344,7 @@ class Win32LayeredOverlay:
                 screen_dc,
                 ctypes.byref(destination),
                 ctypes.byref(size),
-                memory_dc,
+                self._memory_dc,
                 ctypes.byref(source),
                 0,
                 ctypes.byref(blend),
@@ -354,16 +362,42 @@ class Win32LayeredOverlay:
             )
             user32.ShowWindow(self._hwnd, 4)  # SW_SHOWNOACTIVATE
         finally:
-            gdi32.SelectObject(memory_dc, old_bitmap)
-            gdi32.DeleteObject(bitmap)
-            gdi32.DeleteDC(memory_dc)
             user32.ReleaseDC(None, screen_dc)
+
+    def move(self, origin: tuple[int, int]) -> None:
+        if self._hwnd is None:
+            raise OverlayCompatibilityError("overlay window has been destroyed")
+        user32 = ctypes.windll.user32  # type: ignore[attr-defined]
+        user32.SetWindowPos(
+            self._hwnd,
+            ctypes.c_void_p(-1),
+            int(origin[0]),
+            int(origin[1]),
+            0,
+            0,
+            0x0001 | 0x0010 | 0x0040,  # SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW
+        )
+
+    def _release_bitmap(self) -> None:
+        if self._memory_dc:
+            gdi32 = ctypes.windll.gdi32  # type: ignore[attr-defined]
+            if self._old_bitmap:
+                gdi32.SelectObject(self._memory_dc, self._old_bitmap)
+            if self._bitmap:
+                gdi32.DeleteObject(self._bitmap)
+            gdi32.DeleteDC(self._memory_dc)
+        self._memory_dc = None
+        self._bitmap = None
+        self._old_bitmap = None
+        self._bits = ctypes.c_void_p()
+        self._bitmap_size = (0, 0)
 
     def hide(self) -> None:
         if self._hwnd is not None:
             ctypes.windll.user32.ShowWindow(self._hwnd, 0)  # type: ignore[attr-defined]
 
     def destroy(self) -> None:
+        self._release_bitmap()
         hwnd, self._hwnd = self._hwnd, None
         if hwnd is not None:
             user32 = ctypes.windll.user32  # type: ignore[attr-defined]
@@ -389,20 +423,142 @@ class TrackedMapOverlay:
         self._composer = composer or OverlayFrameComposer()
         self._screen_bounds = screen_bounds
         self._destroyed = False
+        self._base_matrix: np.ndarray | None = None
+        self._base_frame: OverlayFrame | None = None
+        self._base_opacity: float | None = None
+        self._cached_scale_key: int | None = None
+        self._cached_scaled: np.ndarray | None = None
+        self._last_content_token: tuple | None = None
+        self._base_revision = 0
+
+    @staticmethod
+    def _similarity_ratio(
+        current: np.ndarray,
+        base: np.ndarray,
+    ) -> np.ndarray | None:
+        try:
+            ratio = current @ np.linalg.inv(base)
+        except np.linalg.LinAlgError:
+            return None
+        if (
+            not np.isfinite(ratio).all()
+            or abs(float(ratio[2, 0])) > 1e-8
+            or abs(float(ratio[2, 1])) > 1e-8
+            or abs(float(ratio[2, 2] - 1.0)) > 1e-8
+            or abs(float(ratio[0, 1])) > 1e-5
+            or abs(float(ratio[1, 0])) > 1e-5
+            or abs(float(ratio[0, 0] - ratio[1, 1])) > 1e-5
+            or float(ratio[0, 0]) <= 0
+        ):
+            return None
+        return ratio
+
+    def _clip_cached_frame(
+        self,
+        origin: tuple[int, int],
+        image: np.ndarray,
+        *,
+        scale_key: int,
+    ) -> tuple[OverlayFrame | None, tuple]:
+        left, top = int(origin[0]), int(origin[1])
+        height, width = image.shape[:2]
+        crop_left = crop_top = 0
+        crop_right, crop_bottom = width, height
+        if self._screen_bounds is not None:
+            bound_left, bound_top, bound_width, bound_height = self._screen_bounds
+            crop_left = max(0, int(bound_left) - left)
+            crop_top = max(0, int(bound_top) - top)
+            crop_right = min(width, int(bound_left + bound_width) - left)
+            crop_bottom = min(height, int(bound_top + bound_height) - top)
+        token = (
+            self._base_revision,
+            scale_key,
+            crop_left,
+            crop_top,
+            crop_right,
+            crop_bottom,
+        )
+        if crop_right <= crop_left or crop_bottom <= crop_top:
+            return None, token
+        clipped = image[crop_top:crop_bottom, crop_left:crop_right]
+        return (
+            OverlayFrame(
+                (left + crop_left, top + crop_top),
+                np.ascontiguousarray(clipped),
+            ),
+            token,
+        )
+
+    def _compose_fast(
+        self,
+        matrix: np.ndarray,
+        opacity: float,
+    ) -> tuple[OverlayFrame | None, tuple | None]:
+        if (
+            self._base_matrix is None
+            or self._base_frame is None
+            or self._base_opacity is None
+            or abs(self._base_opacity - opacity) > 1e-6
+        ):
+            self._base_matrix = matrix.copy()
+            self._base_opacity = opacity
+            self._base_frame = self._composer.compose(
+                self._route_image,
+                matrix,
+                opacity=opacity,
+                screen_bounds=None,
+            )
+            self._base_revision += 1
+            self._cached_scale_key = None
+            self._cached_scaled = None
+        if self._base_frame is None or self._base_matrix is None:
+            return None, None
+        ratio = self._similarity_ratio(matrix, self._base_matrix)
+        if ratio is None:
+            self._base_matrix = None
+            return self._compose_fast(matrix, opacity)
+        scale = float(ratio[0, 0])
+        scale_key = max(1, int(round(scale * 2048.0)))
+        quantized_scale = scale_key / 2048.0
+        if self._cached_scale_key != scale_key or self._cached_scaled is None:
+            base_image = self._base_frame.bgra
+            width = max(1, int(round(base_image.shape[1] * quantized_scale)))
+            height = max(1, int(round(base_image.shape[0] * quantized_scale)))
+            if width == base_image.shape[1] and height == base_image.shape[0]:
+                self._cached_scaled = base_image
+            else:
+                self._cached_scaled = cv2.resize(
+                    base_image,
+                    (width, height),
+                    interpolation=cv2.INTER_LINEAR,
+                )
+            self._cached_scale_key = scale_key
+        base_x, base_y = self._base_frame.origin
+        origin = (
+            int(round(quantized_scale * base_x + float(ratio[0, 2]))),
+            int(round(quantized_scale * base_y + float(ratio[1, 2]))),
+        )
+        return self._clip_cached_frame(
+            origin,
+            self._cached_scaled,
+            scale_key=scale_key,
+        )
 
     def update(self, screen_from_route: np.ndarray, *, opacity: float = 0.62) -> bool:
         if self._destroyed:
             return False
-        frame = self._composer.compose(
-            self._route_image,
-            screen_from_route,
-            opacity=opacity,
-            screen_bounds=self._screen_bounds,
-        )
+        matrix = validate_invertible_matrix(screen_from_route)
+        opacity = min(1.0, max(0.0, float(opacity)))
+        frame, content_token = self._compose_fast(matrix, opacity)
         if frame is None:
             self.hide()
             return False
-        self._backend.update(frame)
+        mover = getattr(self._backend, "move", None)
+        if content_token == self._last_content_token and callable(mover):
+            mover(frame.origin)
+        else:
+            self._backend.update(frame)
+            self._last_content_token = content_token
         return True
 
     def hide(self) -> None:
@@ -413,4 +569,6 @@ class TrackedMapOverlay:
         if self._destroyed:
             return
         self._destroyed = True
+        self._base_frame = None
+        self._cached_scaled = None
         self._backend.destroy()

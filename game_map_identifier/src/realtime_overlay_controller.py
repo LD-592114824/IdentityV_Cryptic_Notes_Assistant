@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+from collections import deque
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from enum import Enum
@@ -9,6 +10,13 @@ from typing import Any, Callable, Protocol
 import numpy as np
 
 from .location_capture import CaptureGeometry
+from .fast_motion_tracker import FastMotionTracker
+from .realtime_frame_loop import (
+    FastFrame,
+    RealtimeFrameLoop,
+    propagate_localizer_hint,
+    relative_motion,
+)
 from .route_transform import compose_screen_from_route_matrix
 from .transform_stabilizer import TransformStabilizer
 
@@ -65,6 +73,12 @@ class RealtimeOverlayController:
         bad_frames_to_hide: int = 3,
         good_frames_to_show: int = 2,
         max_worker_failures: int = 6,
+        target_fps: float = 0.0,
+        structure_fps: float = 10.0,
+        fast_downscale: float = 0.40,
+        freeze_timeout_seconds: float = 0.5,
+        wide_correction_seconds: float = 1.0,
+        frame_loop_factory: Callable[..., Any] | None = None,
     ) -> None:
         self._scheduler = scheduler
         self._tracker = tracker
@@ -75,6 +89,12 @@ class RealtimeOverlayController:
         self._bad_frames_to_hide = max(1, int(bad_frames_to_hide))
         self._good_frames_to_show = max(1, int(good_frames_to_show))
         self._max_worker_failures = max(1, int(max_worker_failures))
+        self._target_fps = max(0.0, float(target_fps))
+        self._structure_interval = 1.0 / max(1.0, float(structure_fps))
+        self._fast_downscale = min(1.0, max(0.15, float(fast_downscale)))
+        self._freeze_timeout = max(0.1, float(freeze_timeout_seconds))
+        self._wide_correction_seconds = max(0.2, float(wide_correction_seconds))
+        self._frame_loop_factory = frame_loop_factory or RealtimeFrameLoop
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="map-overlay")
         self._state = OverlayState.NORMAL
         self._context: TrackingContext | None = None
@@ -88,6 +108,19 @@ class RealtimeOverlayController:
         self._bad_frames = 0
         self._worker_failures = 0
         self._ever_good = False
+        self._frame_loop: RealtimeFrameLoop | None = None
+        self._last_fast_sequence = 0
+        self._latest_fast_frame: FastFrame | None = None
+        self._structure_frame: FastFrame | None = None
+        self._last_structure_submit = 0.0
+        self._last_structure_good = 0.0
+        self._last_wide_correction = 0.0
+        self._screen_anchor_matrix: np.ndarray | None = None
+        self._anchor_frame: FastFrame | None = None
+        self._raw_anchor_position: tuple[float, float] | None = None
+        self._raw_anchor_scale: float | None = None
+        self._raw_anchor_bbox: tuple[int, int, int, int] | None = None
+        self._structure_timestamps: deque[float] = deque(maxlen=40)
 
     @property
     def state(self) -> OverlayState:
@@ -100,6 +133,28 @@ class RealtimeOverlayController:
     @property
     def generation(self) -> int:
         return self._generation
+
+    @property
+    def performance(self) -> dict[str, float]:
+        fast_fps = capture_ms = tracking_ms = 0.0
+        loop = self._frame_loop
+        if loop is not None:
+            metrics = getattr(loop, "metrics", None)
+            if callable(metrics):
+                values = metrics()
+                fast_fps = float(values.fps)
+                capture_ms = float(values.capture_ms)
+                tracking_ms = float(values.tracking_ms)
+        timestamps = list(self._structure_timestamps)
+        structure_fps = 0.0
+        if len(timestamps) >= 2 and timestamps[-1] > timestamps[0]:
+            structure_fps = (len(timestamps) - 1) / (timestamps[-1] - timestamps[0])
+        return {
+            "fast_fps": fast_fps,
+            "structure_fps": structure_fps,
+            "capture_ms": capture_ms,
+            "tracking_ms": tracking_ms,
+        }
 
     def toggle(self, context: TrackingContext | None = None) -> None:
         if self.active:
@@ -117,11 +172,16 @@ class RealtimeOverlayController:
         self._cheatsheet.hide()
         try:
             self._begin_context(context)
+            if self._target_fps > 0:
+                self._start_high_rate_loop(context)
         except Exception:
             self._cleanup_runtime()
             self._restore_normal()
             raise
-        self._schedule(0)
+        if self._target_fps > 0:
+            self._schedule_high_rate(0)
+        else:
+            self._schedule(0)
 
     def _begin_context(self, context: TrackingContext) -> None:
         self._generation += 1
@@ -132,8 +192,32 @@ class RealtimeOverlayController:
         self._bad_frames = 0
         self._worker_failures = 0
         self._ever_good = False
+        self._reset_high_rate_state()
         self._tracker.start_session(context.map_id, context.tracker_config)
         self._state = OverlayState.ACQUIRING
+
+    def _reset_high_rate_state(self) -> None:
+        self._last_fast_sequence = 0
+        self._latest_fast_frame = None
+        self._structure_frame = None
+        self._last_structure_submit = 0.0
+        self._last_structure_good = 0.0
+        self._last_wide_correction = 0.0
+        self._screen_anchor_matrix = None
+        self._anchor_frame = None
+        self._raw_anchor_position = None
+        self._raw_anchor_scale = None
+        self._raw_anchor_bbox = None
+        self._structure_timestamps.clear()
+
+    def _start_high_rate_loop(self, context: TrackingContext) -> None:
+        tracker = FastMotionTracker(downscale=self._fast_downscale)
+        self._frame_loop = self._frame_loop_factory(
+            context.capture,
+            tracker=tracker,
+            target_fps=self._target_fps,
+        )
+        self._frame_loop.start()
 
     def update_context(self, context: TrackingContext) -> None:
         if not self.active:
@@ -147,6 +231,7 @@ class RealtimeOverlayController:
         # the new context behind it without allowing a UI result to leak through.
         self._future = None
         self._generation += 1
+        self._stop_frame_loop()
         try:
             self._tracker.stop_session()
         finally:
@@ -155,11 +240,16 @@ class RealtimeOverlayController:
                 self._overlay = None
         try:
             self._begin_context(context)
+            if self._target_fps > 0:
+                self._start_high_rate_loop(context)
         except Exception:
             self._cleanup_runtime()
             self._restore_normal()
             raise
-        self._schedule(0)
+        if self._target_fps > 0:
+            self._schedule_high_rate(0)
+        else:
+            self._schedule(0)
 
     def _schedule(self, delay_ms: int | None = None) -> None:
         self._cancel_timer()
@@ -176,6 +266,247 @@ class RealtimeOverlayController:
             except Exception:
                 pass
             self._timer = None
+
+    def _schedule_high_rate(self, delay_ms: int = 6) -> None:
+        self._cancel_timer()
+        if self.active:
+            self._timer = self._scheduler.call_later(max(0, int(delay_ms)), self._poll_high_rate)
+
+    @staticmethod
+    def _screen_motion_matrix(frame: FastFrame, motion: np.ndarray) -> np.ndarray:
+        left, top = frame.geometry.map_screen_origin
+        to_screen = np.array(
+            [[1.0, 0.0, left], [0.0, 1.0, top], [0.0, 0.0, 1.0]],
+            dtype=np.float64,
+        )
+        from_screen = np.array(
+            [[1.0, 0.0, -left], [0.0, 1.0, -top], [0.0, 0.0, 1.0]],
+            dtype=np.float64,
+        )
+        return to_screen @ motion @ from_screen
+
+    def _tracking_hint_for(self, frame: FastFrame) -> dict | None:
+        anchor = self._anchor_frame
+        if (
+            anchor is None
+            or self._raw_anchor_position is None
+            or self._raw_anchor_scale is None
+            or self._raw_anchor_bbox is None
+        ):
+            return None
+        motion = relative_motion(anchor, frame)
+        if motion is None:
+            return None
+        try:
+            position, scale = propagate_localizer_hint(
+                position=self._raw_anchor_position,
+                scale=self._raw_anchor_scale,
+                observation_bbox=self._raw_anchor_bbox,
+                motion=motion,
+            )
+        except ValueError:
+            return None
+        return {
+            "position": list(position),
+            "scale": scale,
+            "position_radius": 44,
+        }
+
+    def _choose_structure_mode(self, frame: FastFrame, now: float) -> tuple[str, dict | None]:
+        hint = self._tracking_hint_for(frame)
+        if not self._ever_good or hint is None:
+            return "global", None
+        if self._last_structure_good and now - self._last_structure_good >= self._freeze_timeout:
+            return "global", None
+        if now - self._last_wide_correction >= self._wide_correction_seconds:
+            return "wide", hint
+        return "micro", hint
+
+    def _submit_structure(self, frame: FastFrame, now: float) -> None:
+        mode, hint = self._choose_structure_mode(frame, now)
+        generation = self._generation
+        self._structure_frame = frame
+        self._last_structure_submit = now
+        if mode == "wide":
+            self._last_wide_correction = now
+        self._future = self._executor.submit(
+            self._run_high_structure,
+            generation,
+            frame,
+            hint,
+            mode,
+        )
+
+    def _run_high_structure(
+        self,
+        generation: int,
+        frame: FastFrame,
+        hint: dict | None,
+        mode: str,
+    ) -> tuple[int, FastFrame, dict]:
+        response = self._tracker.track_frame(
+            frame.frame,
+            tracking_hint=hint,
+            search_mode=mode,
+        )
+        result = response.get("result")
+        if not isinstance(result, dict):
+            raise RuntimeError("realtime worker returned no tracking result")
+        return generation, frame, result
+
+    def _poll_high_rate(self) -> None:
+        self._timer = None
+        if not self.active:
+            return
+        loop = self._frame_loop
+        if loop is None:
+            self.stop()
+            return
+        error = loop.error()
+        if error is not None:
+            self._apply_failure(self._generation, error)
+            if self.active:
+                self._schedule_high_rate()
+            return
+
+        newest = loop.latest(self._last_fast_sequence)
+        if newest is not None:
+            self._last_fast_sequence = newest.sequence
+            self._latest_fast_frame = newest
+            self._render_fast_frame(newest)
+
+        future = self._future
+        if future is not None and future.done():
+            self._future = None
+            try:
+                generation, frame, result = future.result()
+            except Exception as exc:
+                self._apply_high_structure_failure(exc)
+            else:
+                self._apply_high_structure_result(generation, frame, result)
+
+        now = time.monotonic()
+        latest = self._latest_fast_frame
+        if (
+            self.active
+            and self._future is None
+            and latest is not None
+            and now - self._last_structure_submit >= self._structure_interval
+        ):
+            self._submit_structure(latest, now)
+
+        if (
+            self.active
+            and self._ever_good
+            and self._last_structure_good
+            and now - self._last_structure_good >= self._freeze_timeout
+        ):
+            if self._overlay is not None:
+                self._overlay.hide()
+            self._state = OverlayState.PAUSED_NOT_VISIBLE
+        if self.active:
+            self._schedule_high_rate()
+
+    def _render_fast_frame(self, frame: FastFrame) -> None:
+        if (
+            self._ever_good
+            and self._last_structure_good
+            and time.monotonic() - self._last_structure_good >= self._freeze_timeout
+        ):
+            return
+        if (
+            self._overlay is None
+            or self._screen_anchor_matrix is None
+            or self._anchor_frame is None
+            or self._good_frames < self._good_frames_to_show
+        ):
+            return
+        motion = relative_motion(self._anchor_frame, frame)
+        if motion is None:
+            return
+        matrix = self._screen_motion_matrix(frame, motion) @ self._screen_anchor_matrix
+        context = self._context
+        if context is not None and self._overlay.update(matrix, opacity=context.opacity):
+            self._state = OverlayState.TRACKING
+
+    def _apply_high_structure_result(
+        self,
+        generation: int,
+        frame: FastFrame,
+        result: dict,
+    ) -> None:
+        if generation != self._generation or not self.active:
+            return
+        status = str(result.get("status", "lost"))
+        position = self._tuple(result.get("position"), 2)
+        bbox = self._tuple(result.get("observation_bbox"), 4, int)
+        crop_offset = self._tuple(result.get("template_crop_offset"), 2, int)
+        scale_value = result.get("scale")
+        if (
+            status not in {"acquired", "tracked"}
+            or position is None
+            or bbox is None
+            or crop_offset is None
+            or scale_value is None
+        ):
+            self._apply_high_structure_failure(None)
+            return
+        stabilized = self._stabilizer.update(
+            position,
+            float(scale_value),
+            timestamp=frame.timestamp,
+            confidence=float(result.get("score_gap", 1.0)),
+            acquired=status == "acquired",
+        )
+        if stabilized.reacquire:
+            self._apply_high_structure_failure(None)
+            return
+        context = self._context
+        if context is None:
+            return
+        self._screen_anchor_matrix = compose_screen_from_route_matrix(
+            template_from_route=context.template_from_route,
+            geometry=frame.geometry,
+            observation_bbox=bbox,
+            template_crop_offset=crop_offset,
+            best_position=stabilized.position,
+            best_scale=stabilized.scale,
+        )
+        self._anchor_frame = frame
+        self._raw_anchor_position = position
+        self._raw_anchor_scale = float(scale_value)
+        self._raw_anchor_bbox = bbox
+        self._last_structure_good = time.monotonic()
+        self._structure_timestamps.append(self._last_structure_good)
+        self._worker_failures = 0
+        self._bad_frames = 0
+        self._good_frames += 1
+        self._ever_good = True
+        if self._good_frames < self._good_frames_to_show:
+            self._state = OverlayState.ACQUIRING
+            return
+        latest = self._latest_fast_frame or frame
+        self._render_fast_frame(latest)
+
+    def _apply_high_structure_failure(self, error: Exception | None) -> None:
+        if not self.active:
+            return
+        if error is not None:
+            self._worker_failures += 1
+        self._good_frames = 0 if not self._ever_good else self._good_frames
+        if not self._ever_good:
+            self.stop()
+            return
+        if self._worker_failures >= self._max_worker_failures:
+            self.stop()
+            return
+        if (
+            self._last_structure_good
+            and time.monotonic() - self._last_structure_good >= self._freeze_timeout
+        ):
+            if self._overlay is not None:
+                self._overlay.hide()
+            self._state = OverlayState.PAUSED_NOT_VISIBLE
 
     def _tick(self) -> None:
         self._timer = None
@@ -326,6 +657,7 @@ class RealtimeOverlayController:
         self._restore_normal()
 
     def _cleanup_runtime(self) -> None:
+        self._stop_frame_loop()
         try:
             self._tracker.stop_session()
         except Exception:
@@ -335,6 +667,14 @@ class RealtimeOverlayController:
                 self._overlay.destroy()
             finally:
                 self._overlay = None
+
+    def _stop_frame_loop(self) -> None:
+        loop, self._frame_loop = self._frame_loop, None
+        if loop is not None:
+            try:
+                loop.stop()
+            except Exception:
+                pass
 
     def _restore_normal(self) -> None:
         snapshot, self._snapshot = self._snapshot, None

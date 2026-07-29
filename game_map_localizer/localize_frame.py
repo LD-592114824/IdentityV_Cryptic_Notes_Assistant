@@ -6,6 +6,7 @@ import json
 import traceback
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
+from multiprocessing import shared_memory
 from pathlib import Path
 from typing import Sequence
 
@@ -224,6 +225,39 @@ def _decode_png_frame(encoded_value: object) -> np.ndarray:
     return frame
 
 
+def _decode_shared_frame(value: object) -> np.ndarray:
+    if not isinstance(value, Mapping):
+        raise ValueError("image_shared_memory must describe a frame")
+    name = str(value.get("name", "")).strip()
+    raw_shape = value.get("shape")
+    try:
+        dtype = np.dtype(str(value.get("dtype", "")))
+    except TypeError as exc:
+        raise ValueError("invalid shared frame dtype") from exc
+    if (
+        not name
+        or not isinstance(raw_shape, (list, tuple))
+        or len(raw_shape) not in (2, 3)
+    ):
+        raise ValueError("invalid shared frame metadata")
+    shape = tuple(int(item) for item in raw_shape)
+    if any(item <= 0 for item in shape) or dtype != np.dtype(np.uint8):
+        raise ValueError("shared frame must contain a non-empty uint8 image")
+    required = int(np.prod(shape, dtype=np.int64)) * dtype.itemsize
+    if required <= 0 or required > 128 * 1024 * 1024:
+        raise ValueError("shared frame size is invalid")
+    advertised = int(value.get("nbytes", required))
+    if advertised < required:
+        raise ValueError("shared frame buffer is smaller than its shape")
+    segment = shared_memory.SharedMemory(name=name, create=False)
+    try:
+        if segment.size < required:
+            raise ValueError("shared frame segment is too small")
+        return np.ndarray(shape, dtype=dtype, buffer=segment.buf).copy()
+    finally:
+        segment.close()
+
+
 def handle_worker_request(
     request: Mapping,
     state: WorkerState,
@@ -279,8 +313,15 @@ def handle_worker_request(
         ):
             raise ValueError(f"unknown realtime session: {session_id}")
         frame_id = int(request["frame_id"])
-        frame = _decode_png_frame(request.get("image_png_base64"))
-        result = state.tracking_session.track(frame)
+        if request.get("image_shared_memory") is not None:
+            frame = _decode_shared_frame(request.get("image_shared_memory"))
+        else:
+            frame = _decode_png_frame(request.get("image_png_base64"))
+        result = state.tracking_session.track(
+            frame,
+            hint_override=request.get("tracking_hint"),
+            search_mode=str(request.get("search_mode", "auto")),
+        )
         return {
             "session_id": session_id,
             "frame_id": frame_id,

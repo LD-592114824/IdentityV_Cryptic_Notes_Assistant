@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import time
 
 import numpy as np
 
 from src.location_capture import CaptureGeometry
+from src.fast_motion_tracker import MotionEstimate
+from src.realtime_frame_loop import FastFrame
 from src.realtime_overlay_controller import (
     OverlayState,
     RealtimeOverlayController,
@@ -36,7 +39,8 @@ class _FakeTracker:
     def start_session(self, map_id, config):
         self.starts.append((map_id, config))
 
-    def track_frame(self, _frame):
+    def track_frame(self, _frame, **kwargs):
+        self.last_track_kwargs = kwargs
         value = next(self.results)
         if isinstance(value, BaseException):
             raise value
@@ -254,3 +258,75 @@ def test_repeated_worker_failures_stop_and_restore_normal_mode() -> None:
 
     assert controller.state == OverlayState.NORMAL
     assert cheatsheet.restored
+
+
+class _FakeFrameLoop:
+    def __init__(self):
+        self.packet = None
+        self.started = 0
+        self.stopped = 0
+
+    def start(self):
+        self.started += 1
+
+    def stop(self):
+        self.stopped += 1
+
+    def latest(self, after_sequence=0):
+        if self.packet is not None and self.packet.sequence > after_sequence:
+            return self.packet
+        return None
+
+    def error(self):
+        return None
+
+
+def _fast_frame(sequence: int, cumulative: np.ndarray, *, trusted: bool) -> FastFrame:
+    frame = np.zeros((200, 200, 3), dtype=np.uint8)
+    motion = MotionEstimate(
+        trusted=trusted,
+        delta=np.eye(3),
+        cumulative=cumulative,
+        epoch=0,
+        tracked_points=40,
+        inliers=36,
+        residual=0.4,
+    )
+    return FastFrame(sequence, float(sequence), frame, _geometry(), motion, 2.0, 1.0)
+
+
+def test_high_rate_mode_anchors_then_applies_fast_motion() -> None:
+    scheduler = _FakeScheduler()
+    tracker = _FakeTracker([_good(position=(0, 0), status="acquired")])
+    overlay = _FakeOverlay()
+    cheatsheet = _FakeCheatsheet()
+    loop = _FakeFrameLoop()
+    controller = RealtimeOverlayController(
+        scheduler=scheduler,
+        tracker=tracker,
+        overlay_factory=lambda _image: overlay,
+        cheatsheet=cheatsheet,
+        target_fps=40,
+        structure_fps=10,
+        good_frames_to_show=1,
+        frame_loop_factory=lambda *_args, **_kwargs: loop,
+    )
+    context = _context()
+    loop.packet = _fast_frame(1, np.eye(3), trusted=False)
+    controller.start(context)
+    controller._poll_high_rate()
+    deadline = time.monotonic() + 1.0
+    while controller._future is not None and not controller._future.done() and time.monotonic() < deadline:
+        time.sleep(0.005)
+    controller._poll_high_rate()
+
+    assert controller.state == OverlayState.TRACKING
+    assert tracker.last_track_kwargs["search_mode"] == "global"
+    anchored_x = overlay.updates[-1][0][0, 2]
+
+    moved = np.array([[1.0, 0.0, 5.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]])
+    loop.packet = _fast_frame(2, moved, trusted=True)
+    controller._poll_high_rate()
+
+    assert overlay.updates[-1][0][0, 2] == anchored_x + 5.0
+    controller.stop()

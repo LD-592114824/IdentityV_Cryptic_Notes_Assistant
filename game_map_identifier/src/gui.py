@@ -23,10 +23,13 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageTk
 
 from .alignment import align_unknown_to_known, load_known_anchor, resolve_config_path
-from .capture import CaptureError, CaptureInfo, capture_from_config, primary_screen_bounds
+from .capture import CaptureError, CaptureInfo, capture_from_config
 from .cnn_sample_capture import capture_scaled_cnn_recognition_roi
 from .config import ProjectConfig, roi_from_app, save_app_config
-from .location_capture import capture_location_roi, capture_location_roi_with_geometry
+from .location_capture import (
+    PersistentRealtimeCapture,
+    capture_location_roi,
+)
 from .map_database import MapDatabase
 from .matcher import MatchSummary
 from .matcher import MatchResult
@@ -2553,6 +2556,8 @@ class GameMapIdentifierGUI(tk.Tk):
 
     def _create_realtime_overlay_controller(self) -> RealtimeOverlayController:
         localizer_root = self._semantic_cv_project_root()
+        app = self.project_config.app
+        realtime_roi = self._realtime_capture_roi()
         try:
             worker_command = self._semantic_cv_worker_command(localizer_root)
         except RuntimeError:
@@ -2571,7 +2576,7 @@ class GameMapIdentifierGUI(tk.Tk):
             tracker=tracker,
             overlay_factory=lambda route_image: TrackedMapOverlay(
                 route_image,
-                screen_bounds=primary_screen_bounds(),
+                screen_bounds=realtime_roi,
             ),
             cheatsheet=_CheatsheetAdapter(self.cheatsheet),
             interval_ms=int(self.project_config.app.get("realtime_overlay_interval_ms", 180)),
@@ -2582,9 +2587,31 @@ class GameMapIdentifierGUI(tk.Tk):
                 self.project_config.app.get("realtime_overlay_good_frames_to_show", 2)
             ),
             max_worker_failures=int(
-                self.project_config.app.get("realtime_overlay_max_worker_failures", 6)
+                app.get("realtime_overlay_max_worker_failures", 6)
+            ),
+            target_fps=float(app.get("realtime_overlay_target_fps", 40.0)),
+            structure_fps=float(app.get("realtime_overlay_structure_fps", 10.0)),
+            fast_downscale=float(app.get("realtime_overlay_fast_downscale", 0.40)),
+            freeze_timeout_seconds=float(
+                app.get("realtime_overlay_freeze_timeout_ms", 500)
+            )
+            / 1000.0,
+            wide_correction_seconds=float(
+                app.get("realtime_overlay_wide_correction_seconds", 1.0)
             ),
         )
+
+    def _realtime_capture_roi(self) -> tuple[int, int, int, int]:
+        value = self.project_config.app.get(
+            "realtime_overlay_capture_roi",
+            [800, 240, 1340, 1110],
+        )
+        if not isinstance(value, (list, tuple)) or len(value) != 4:
+            raise ValueError("realtime_overlay_capture_roi 必须包含 x、y、宽、高")
+        roi = tuple(int(item) for item in value)
+        if roi[0] < 0 or roi[1] < 0 or roi[2] <= 0 or roi[3] <= 0:
+            raise ValueError(f"实时覆盖截图区域无效：{roi}")
+        return roi
 
     def _realtime_tracker_config(self, localizer_root: Path) -> dict:
         cfg = self._load_semantic_cv_config(localizer_root)
@@ -2603,8 +2630,11 @@ class GameMapIdentifierGUI(tk.Tk):
         cfg["realtime_tracking"] = {
             "global_scale_min": float(app.get("realtime_overlay_scale_min", 0.48)),
             "global_scale_max": float(app.get("realtime_overlay_scale_max", 0.95)),
-            "global_scale_step": float(app.get("realtime_overlay_global_scale_step", 0.02)),
+            "global_scale_step": float(app.get("realtime_overlay_global_scale_step", 0.03)),
             "position_radius": int(app.get("realtime_overlay_position_radius", 100)),
+            "micro_position_radius": int(
+                app.get("realtime_overlay_micro_position_radius", 44)
+            ),
             "scale_radius": float(app.get("realtime_overlay_scale_radius", 0.02)),
             "scale_step": float(app.get("realtime_overlay_local_scale_step", 0.02)),
             "max_position_jump": float(app.get("realtime_overlay_max_position_jump", 180)),
@@ -2654,19 +2684,18 @@ class GameMapIdentifierGUI(tk.Tk):
             clean_to_route_affine=affine,
         )
         app = self.project_config.app
-        capture_key = str(
-            app.get("alignment_screen_capture_roi_key", "alignment_screen_capture_roi")
+        realtime_roi = self._realtime_capture_roi()
+        reference_value = app.get(
+            "realtime_overlay_reference_screen_size",
+            [2560, 1600],
         )
-        map_roi_key = str(app.get("alignment_map_roi_key", "alignment_map_roi"))
-
-        def capture_frame():
-            capture, alignment_roi, geometry = capture_location_roi_with_geometry(
-                app,
-                capture_key=capture_key,
-                map_roi_key=map_roi_key,
-                message="实时地图跟踪截图成功",
-            )
-            return alignment_roi, geometry
+        if not isinstance(reference_value, (list, tuple)) or len(reference_value) != 2:
+            raise ValueError("realtime_overlay_reference_screen_size 必须包含宽和高")
+        reference_size = (int(reference_value[0]), int(reference_value[1]))
+        capture_frame = PersistentRealtimeCapture(
+            realtime_roi,
+            reference_size=reference_size,
+        )
 
         return TrackingContext(
             map_id=map_id,
@@ -2675,7 +2704,7 @@ class GameMapIdentifierGUI(tk.Tk):
             template_from_route=template_from_route,
             capture=capture_frame,
             opacity=float(app.get("realtime_overlay_alpha", 0.62)),
-            revision=f"{map_id}|{route_path}|{route_w}x{route_h}",
+            revision=f"{map_id}|{route_path}|{route_w}x{route_h}|{realtime_roi}",
         )
 
     def toggle_realtime_overlay(self) -> None:
@@ -2720,7 +2749,15 @@ class GameMapIdentifierGUI(tk.Tk):
             OverlayState.PAUSED_NOT_VISIBLE: f"等待地图恢复 ({key}关闭)",
             OverlayState.STOPPING: "正在关闭实时覆盖",
         }
-        self.realtime_overlay_button_var.set(labels[state])
+        label = labels[state]
+        if state == OverlayState.TRACKING:
+            performance = self._realtime_overlay_controller.performance
+            if performance["fast_fps"] > 0:
+                label = (
+                    f"实时覆盖 {performance['fast_fps']:.0f} FPS"
+                    f" / 结构 {performance['structure_fps']:.1f} ({key}关闭)"
+                )
+        self.realtime_overlay_button_var.set(label)
         if state != self._last_realtime_overlay_state:
             if state == OverlayState.TRACKING:
                 self.status_var.set("实时同比覆盖正在跟踪地图平移与缩放。")

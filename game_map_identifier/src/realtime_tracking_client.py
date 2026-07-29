@@ -8,6 +8,7 @@ import sys
 import threading
 import uuid
 from collections.abc import Callable, Mapping, Sequence
+from multiprocessing import shared_memory
 from pathlib import Path
 from typing import Any
 
@@ -42,6 +43,8 @@ class RealtimeTrackingClient:
         self._session_map_id: str | None = None
         self._session_config: dict | None = None
         self._next_frame_id = 1
+        self._shared_frame: shared_memory.SharedMemory | None = None
+        self._shared_capacity = 0
 
     @staticmethod
     def encode_frame(frame: np.ndarray) -> str:
@@ -92,6 +95,41 @@ class RealtimeTrackingClient:
                     stream.close()
             except OSError:
                 pass
+
+    def _release_shared_frame(self) -> None:
+        segment, self._shared_frame = self._shared_frame, None
+        self._shared_capacity = 0
+        if segment is None:
+            return
+        try:
+            segment.close()
+        finally:
+            try:
+                segment.unlink()
+            except FileNotFoundError:
+                pass
+
+    def _shared_frame_request(self, frame: np.ndarray) -> dict:
+        contiguous = np.ascontiguousarray(frame)
+        required = int(contiguous.nbytes)
+        if required <= 0:
+            raise ValueError("frame must not be empty")
+        if self._shared_frame is None or self._shared_capacity < required:
+            self._release_shared_frame()
+            self._shared_frame = shared_memory.SharedMemory(create=True, size=required)
+            self._shared_capacity = required
+        target = np.ndarray(
+            contiguous.shape,
+            dtype=contiguous.dtype,
+            buffer=self._shared_frame.buf,
+        )
+        np.copyto(target, contiguous)
+        return {
+            "name": self._shared_frame.name,
+            "shape": list(contiguous.shape),
+            "dtype": contiguous.dtype.str,
+            "nbytes": required,
+        }
 
     def _read_response(self) -> dict:
         process = self._process
@@ -193,21 +231,29 @@ class RealtimeTrackingClient:
                 raise TrackingWorkerError("realtime worker started the wrong session")
             return self._session_id
 
-    def track_frame(self, frame: np.ndarray) -> dict:
+    def track_frame(
+        self,
+        frame: np.ndarray,
+        *,
+        tracking_hint: Mapping | None = None,
+        search_mode: str = "auto",
+    ) -> dict:
         with self._lock:
             if self._session_id is None:
                 raise TrackingWorkerError("no active realtime session")
             frame_id = self._next_frame_id
             self._next_frame_id += 1
             session_id = self._session_id
-            response = self._request(
-                {
-                    "operation": "track_frame",
-                    "session_id": session_id,
-                    "frame_id": frame_id,
-                    "image_png_base64": self.encode_frame(frame),
-                }
-            )
+            request = {
+                "operation": "track_frame",
+                "session_id": session_id,
+                "frame_id": frame_id,
+                "image_shared_memory": self._shared_frame_request(frame),
+                "search_mode": str(search_mode),
+            }
+            if tracking_hint is not None:
+                request["tracking_hint"] = dict(tracking_hint)
+            response = self._request(request)
             if response.get("session_id") != session_id or int(response.get("frame_id", -1)) != frame_id:
                 raise TrackingWorkerError("stale realtime worker response")
             return response
@@ -230,6 +276,7 @@ class RealtimeTrackingClient:
                 )
             finally:
                 self._clear_session()
+                self._release_shared_frame()
 
     def close(self) -> None:
         with self._lock:
@@ -244,6 +291,7 @@ class RealtimeTrackingClient:
             finally:
                 self._clear_session()
                 self._terminate_process()
+                self._release_shared_frame()
 
     def __enter__(self):
         return self

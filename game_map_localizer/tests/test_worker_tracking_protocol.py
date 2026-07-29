@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 from dataclasses import dataclass
+from multiprocessing import shared_memory
 
 import cv2
 import numpy as np
@@ -31,8 +32,9 @@ class _FakeSession:
         self.frames = []
         self.__class__.instances.append(self)
 
-    def track(self, frame):
+    def track(self, frame, **kwargs):
         self.frames.append(frame.copy())
+        self.kwargs = kwargs
         return _FakeResult()
 
 
@@ -138,3 +140,46 @@ def test_tracking_protocol_rejects_invalid_png(monkeypatch) -> None:
             },
             state,
         )
+
+
+def test_tracking_protocol_reads_shared_memory_and_forwards_hint(monkeypatch) -> None:
+    monkeypatch.setattr(localize_frame, "RealtimeTrackerSession", _FakeSession)
+    state = localize_frame.WorkerState()
+    localize_frame.handle_worker_request(
+        {
+            "operation": "track_start",
+            "session_id": "shared",
+            "map_id": "map_01_1st",
+            "config": {},
+        },
+        state,
+    )
+    source = np.full((8, 11, 3), (3, 17, 91), dtype=np.uint8)
+    segment = shared_memory.SharedMemory(create=True, size=source.nbytes)
+    try:
+        np.ndarray(source.shape, dtype=source.dtype, buffer=segment.buf)[:] = source
+        tracked = localize_frame.handle_worker_request(
+            {
+                "operation": "track_frame",
+                "session_id": "shared",
+                "frame_id": 3,
+                "image_shared_memory": {
+                    "name": segment.name,
+                    "shape": list(source.shape),
+                    "dtype": source.dtype.str,
+                    "nbytes": source.nbytes,
+                },
+                "tracking_hint": {"position": [12, 13], "scale": 0.7},
+                "search_mode": "micro",
+            },
+            state,
+        )
+    finally:
+        segment.close()
+        segment.unlink()
+
+    session = _FakeSession.instances[-1]
+    np.testing.assert_array_equal(session.frames[-1], source)
+    assert session.kwargs["search_mode"] == "micro"
+    assert session.kwargs["hint_override"]["scale"] == 0.7
+    assert tracked["frame_id"] == 3

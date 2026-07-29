@@ -76,11 +76,15 @@ def test_win32_styles_are_topmost_noactivate_and_clickthrough() -> None:
 class _FakeBackend:
     def __init__(self):
         self.updates = []
+        self.moves = []
         self.hides = 0
         self.destroyed = 0
 
     def update(self, frame):
         self.updates.append(frame)
+
+    def move(self, origin):
+        self.moves.append(origin)
 
     def hide(self):
         self.hides += 1
@@ -103,3 +107,25 @@ def test_overlay_lifecycle_is_repeatable_and_idempotent() -> None:
     assert len(backend.updates) == 2
     assert backend.hides == 2
     assert backend.destroyed == 1
+
+
+def test_translation_reuses_bitmap_while_zoom_uploads_new_content() -> None:
+    backend = _FakeBackend()
+    overlay = TrackedMapOverlay(
+        _route_image(),
+        backend=backend,
+        screen_bounds=(0, 0, 200, 200),
+    )
+
+    overlay.update(np.eye(3), opacity=0.6)
+    overlay.update(
+        np.array([[1.0, 0.0, 10.0], [0.0, 1.0, 12.0], [0.0, 0.0, 1.0]]),
+        opacity=0.6,
+    )
+    overlay.update(
+        np.array([[1.1, 0.0, 10.0], [0.0, 1.1, 12.0], [0.0, 0.0, 1.0]]),
+        opacity=0.6,
+    )
+
+    assert len(backend.moves) == 1
+    assert len(backend.updates) == 2
