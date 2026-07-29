@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import traceback
 from collections.abc import Mapping
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Sequence
 
+import cv2
 import numpy as np
 from src.color_segmenter import SegmentationResult
 from src.color_segmenter import segment_map
@@ -15,6 +18,7 @@ from src.icon_detector import build_dynamic_ignore_mask, detect_player_icon, pre
 from src.ignore_regions import build_static_ignore_mask
 from src.masked_matcher import match_single_frame
 from src.roi_extractor import component_content_bbox, extract_map_roi
+from src.realtime_tracker import RealtimeTrackerSession
 from src.template_preprocessor import ProcessedTemplate, load_processed_template
 from src.utils import ensure_dir, imread_unicode, load_yaml, project_root, resolve_path, save_json, timestamp
 from src.visualization import save_debug_images
@@ -187,8 +191,96 @@ def localize_image(config_path: str, image_path: str, map_id: str, *, emit_conso
     return payload
 
 
+@dataclass
+class WorkerState:
+    tracking_session_id: str | None = None
+    tracking_session: RealtimeTrackerSession | None = None
+
+
+def _decode_png_frame(encoded_value: object) -> np.ndarray:
+    if not isinstance(encoded_value, str) or not encoded_value:
+        raise ValueError("image_png_base64 must contain a PNG frame")
+    try:
+        raw = base64.b64decode(encoded_value, validate=True)
+    except (ValueError, TypeError) as exc:
+        raise ValueError("invalid base64 PNG frame") from exc
+    frame = cv2.imdecode(np.frombuffer(raw, dtype=np.uint8), cv2.IMREAD_COLOR)
+    if frame is None or frame.size == 0:
+        raise ValueError("unable to decode PNG frame")
+    return frame
+
+
+def handle_worker_request(
+    request: Mapping,
+    state: WorkerState,
+    *,
+    root: Path | None = None,
+) -> dict:
+    if not isinstance(request, Mapping):
+        raise TypeError("worker request must be an object")
+    root = root or project_root()
+    operation = str(request.get("operation", "localize"))
+
+    if operation == "shutdown":
+        state.tracking_session_id = None
+        state.tracking_session = None
+        return {"shutdown": True}
+    if operation == "warmup":
+        config_path = resolve_path(root, str(request.get("config", "config.yaml")))
+        preload_opencv_dnn(load_yaml(config_path))
+        return {"warmed": True}
+    if operation == "localize":
+        result = localize_image(
+            str(request["config"]),
+            str(request["image"]),
+            str(request["map_id"]),
+            emit_console=False,
+        )
+        return {"result": result}
+    if operation == "track_start":
+        session_id = str(request.get("session_id", "")).strip()
+        map_id = str(request.get("map_id", "")).strip()
+        if not session_id or not map_id:
+            raise ValueError("track_start requires session_id and map_id")
+        raw_config = request.get("config", {})
+        if isinstance(raw_config, Mapping):
+            cfg = dict(raw_config)
+        elif isinstance(raw_config, str):
+            cfg = load_yaml(resolve_path(root, raw_config))
+        else:
+            raise TypeError("track_start config must be an object or path")
+        state.tracking_session = RealtimeTrackerSession(cfg, map_id)
+        state.tracking_session_id = session_id
+        return {"session_id": session_id, "started": True}
+    if operation == "track_frame":
+        session_id = str(request.get("session_id", ""))
+        if (
+            state.tracking_session is None
+            or state.tracking_session_id is None
+            or session_id != state.tracking_session_id
+        ):
+            raise ValueError(f"unknown realtime session: {session_id}")
+        frame_id = int(request["frame_id"])
+        frame = _decode_png_frame(request.get("image_png_base64"))
+        result = state.tracking_session.track(frame)
+        return {
+            "session_id": session_id,
+            "frame_id": frame_id,
+            "result": asdict(result),
+        }
+    if operation == "track_stop":
+        session_id = str(request.get("session_id", ""))
+        if session_id != state.tracking_session_id:
+            raise ValueError(f"unknown realtime session: {session_id}")
+        state.tracking_session_id = None
+        state.tracking_session = None
+        return {"session_id": session_id, "stopped": True}
+    raise ValueError(f"unsupported operation: {operation}")
+
+
 def run_worker() -> int:
     root = project_root()
+    state = WorkerState()
     while True:
         try:
             raw_line = input()
@@ -196,24 +288,10 @@ def run_worker() -> int:
             return 0
         try:
             request = json.loads(raw_line)
-            operation = str(request.get("operation", "localize"))
-            if operation == "shutdown":
-                print(json.dumps({"ok": True, "shutdown": True}, ensure_ascii=False), flush=True)
+            response = handle_worker_request(request, state, root=root)
+            print(json.dumps({"ok": True, **response}, ensure_ascii=False), flush=True)
+            if bool(response.get("shutdown", False)):
                 return 0
-            if operation == "warmup":
-                config_path = resolve_path(root, str(request.get("config", "config.yaml")))
-                preload_opencv_dnn(load_yaml(config_path))
-                print(json.dumps({"ok": True, "warmed": True}, ensure_ascii=False), flush=True)
-                continue
-            if operation != "localize":
-                raise ValueError(f"unsupported operation: {operation}")
-            result = localize_image(
-                str(request["config"]),
-                str(request["image"]),
-                str(request["map_id"]),
-                emit_console=False,
-            )
-            print(json.dumps({"ok": True, "result": result}, ensure_ascii=False), flush=True)
         except Exception as exc:
             print(
                 json.dumps({"ok": False, "error": str(exc), "traceback": traceback.format_exc()}, ensure_ascii=False),
