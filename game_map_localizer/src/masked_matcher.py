@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+from typing import Sequence
 
 import cv2
 import numpy as np
@@ -180,6 +181,8 @@ def match_single_frame(
     observation: SegmentationResult,
     cfg: dict,
     player_roi: tuple[float, float] | None,
+    scale_candidates: Sequence[float] | None = None,
+    search_window: tuple[int, int, int, int] | None = None,
 ) -> LocalizationResult:
     fixed_scale = cfg.get("fixed_scale")
     scale_min = float(cfg.get("scale_min", 0.85))
@@ -199,7 +202,12 @@ def match_single_frame(
         weights["stairs"] = 0.0
     base_total = max(1e-6, sum(weight for name, weight in weights.items() if name != "stairs"))
     stair_min_score = max(0.0, min(0.95, float(cfg.get("stair_min_score", 0.10))))
-    if fixed_scale is not None:
+    if scale_candidates is not None:
+        scales = np.asarray(
+            sorted({float(value) for value in scale_candidates if np.isfinite(value) and float(value) > 0}),
+            dtype=np.float32,
+        )
+    elif fixed_scale is not None:
         scales = np.array([float(fixed_scale)], dtype=np.float32)
     else:
         scales = np.arange(scale_min, scale_max + 1e-9, scale_step)
@@ -227,6 +235,15 @@ def match_single_frame(
             allowed_points=allowed_points,
             radius=allowed_radius,
         )
+        if search_window is not None:
+            sx, sy, sw, sh = (int(value) for value in search_window)
+            restricted = np.full(response.shape, -1.0, dtype=response.dtype)
+            x0, y0 = max(0, sx), max(0, sy)
+            x1 = min(response.shape[1], sx + max(0, sw))
+            y1 = min(response.shape[0], sy + max(0, sh))
+            if x1 > x0 and y1 > y0:
+                restricted[y0:y1, x0:x1] = response[y0:y1, x0:x1]
+            response = restricted
         patch_w = int(round(observation.map_mask.shape[1] * scale))
         patch_h = int(round(observation.map_mask.shape[0] * scale))
         suppress = max(12, min(patch_w, patch_h) // 6)

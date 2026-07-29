@@ -5,6 +5,7 @@ import json
 import traceback
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Sequence
 
 import numpy as np
 from src.color_segmenter import SegmentationResult
@@ -79,6 +80,8 @@ def localize_array(
     template: ProcessedTemplate | None = None,
     save_debug: bool = False,
     output_dir: Path | None = None,
+    scale_candidates: Sequence[float] | None = None,
+    search_window: tuple[int, int, int, int] | None = None,
 ) -> dict:
     """Localize an in-memory BGR screenshot without mandatory filesystem I/O."""
 
@@ -117,12 +120,23 @@ def localize_array(
         template = load_processed_template(resolve_path(project_root(), str(processed_dir)), map_id)
     elif template.map_id != map_id:
         raise ValueError(f"template map_id mismatch: expected {map_id}, got {template.map_id}")
-    result = match_single_frame(template=template, observation=match_segmentation, cfg=cfg, player_roi=match_player_center)
+    result = match_single_frame(
+        template=template,
+        observation=match_segmentation,
+        cfg=cfg,
+        player_roi=match_player_center,
+        scale_candidates=scale_candidates,
+        search_window=search_window,
+    )
     payload = result.to_dict()
     payload["players"] = _map_detected_players(player, result, obs_bbox, template)
     payload["roi_rect"] = list(roi_rect)
     payload["observation_bbox"] = [int(v) for v in obs_bbox]
     payload["template_crop_offset"] = [int(template.crop_offset[0]), int(template.crop_offset[1])]
+    payload["visible_pixels"] = int(np.count_nonzero(match_segmentation.map_mask))
+    payload["match_score"] = (
+        float(result.top_k_candidates[0].score) if result.top_k_candidates else 0.0
+    )
     payload["player_roi_original"] = list(player.center) if player.center is not None else None
     payload["debug_paths"] = {}
 
