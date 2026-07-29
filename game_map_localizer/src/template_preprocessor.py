@@ -102,8 +102,13 @@ def load_processed_template(processed_dir: Path, map_id: str) -> ProcessedTempla
     door = imread_unicode(target / "yellow_door_mask.png", cv2.IMREAD_GRAYSCALE)
     stairs = imread_unicode(target / "stair_mask.png", cv2.IMREAD_GRAYSCALE)
     dist = np.load(target / "distance_transform.npy").astype(np.float32)
-    if any(v is None for v in (image, corridor, room, map_mask, edge, door, stairs)):
+    if any(v is None for v in (image, corridor, room, map_mask, edge, door)):
         raise RuntimeError(f"预处理模板不完整: {target}")
+    # Portable releases created before stair semantics do not contain this
+    # optional mask. Treat it as no stair evidence instead of invalidating all
+    # otherwise compatible cached templates.
+    if stairs is None:
+        stairs = np.zeros_like(map_mask, dtype=np.uint8)
     offset = meta.get("crop_offset", [0, 0])
     template = ProcessedTemplate(
         map_id=str(meta.get("map_id", map_id)),

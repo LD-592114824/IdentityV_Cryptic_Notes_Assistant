@@ -148,6 +148,23 @@ src/particle_filter.py
 - `relocalize`
 - `estimate`
 
+## 持久实时跟踪协议
+
+`localize_frame.py --worker` 保留原有 `warmup`、`localize`、`shutdown` 操作，并增加：
+
+```json
+{"operation":"track_start","session_id":"...","map_id":"map_01_1st","config":{}}
+{"operation":"track_frame","session_id":"...","frame_id":1,"image_png_base64":"..."}
+{"operation":"track_stop","session_id":"..."}
+```
+
+实时帧使用低压缩 PNG 和 Base64 通过标准输入传输，不写入磁盘。会话会缓存预处理模板；
+首帧进行全局比例搜索，可信后仅搜索上一位置和比例附近。返回状态为
+`acquired`、`tracked`、`lost` 或 `not_visible`，上层负责三帧隐藏、恢复显示和 UI 迟滞。
+
+也可在 Python 内直接调用 `localize_array(cfg, screenshot, map_id, save_debug=False)`。
+传入缓存的 `ProcessedTemplate` 时不会重复读取模板，`save_debug=False` 时不会创建输出目录。
+
 ## 从现有工程复用的经验
 
 这个工程是独立入口，但吸收了旧工程中已经验证过的经验：

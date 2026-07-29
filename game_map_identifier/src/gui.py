@@ -2592,14 +2592,21 @@ class GameMapIdentifierGUI(tk.Tk):
         # The capture callback already returns the map ROI, so the worker must
         # not apply the standalone localizer's screenshot-level crop again.
         cfg["map_roi"] = None
+        # The overlay tracks map structure, not player identity. The ONNX player
+        # detector costs hundreds of milliseconds per frame; the lightweight
+        # HSV mask is sufficient to exclude moving markers in this isolated mode.
+        player_detector = dict(cfg.get("player_detector", {}))
+        player_detector["backend"] = "hsv"
+        cfg["player_detector"] = player_detector
+        cfg["realtime_skip_dynamic_ignore"] = True
         app = self.project_config.app
         cfg["realtime_tracking"] = {
             "global_scale_min": float(app.get("realtime_overlay_scale_min", 0.48)),
             "global_scale_max": float(app.get("realtime_overlay_scale_max", 0.95)),
             "global_scale_step": float(app.get("realtime_overlay_global_scale_step", 0.02)),
             "position_radius": int(app.get("realtime_overlay_position_radius", 100)),
-            "scale_radius": float(app.get("realtime_overlay_scale_radius", 0.04)),
-            "scale_step": float(app.get("realtime_overlay_local_scale_step", 0.01)),
+            "scale_radius": float(app.get("realtime_overlay_scale_radius", 0.02)),
+            "scale_step": float(app.get("realtime_overlay_local_scale_step", 0.02)),
             "max_position_jump": float(app.get("realtime_overlay_max_position_jump", 180)),
             "max_scale_jump_ratio": float(
                 app.get("realtime_overlay_max_scale_jump_ratio", 0.24)

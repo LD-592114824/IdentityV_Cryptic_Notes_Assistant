@@ -82,6 +82,7 @@ class RealtimeOverlayController:
         self._snapshot = None
         self._timer = None
         self._future: Future | None = None
+        self._cycle_started_at: float | None = None
         self._generation = 0
         self._good_frames = 0
         self._bad_frames = 0
@@ -181,6 +182,7 @@ class RealtimeOverlayController:
         if not self.active or self._future is not None:
             return
         generation = self._generation
+        self._cycle_started_at = time.monotonic()
         self._future = self._executor.submit(self._run_cycle)
         self._timer = self._scheduler.call_later(10, lambda: self._poll_future(generation))
 
@@ -200,7 +202,12 @@ class RealtimeOverlayController:
         else:
             self._apply_result(generation, result, geometry)
         if self.active:
-            self._schedule()
+            elapsed_ms = (
+                (time.monotonic() - self._cycle_started_at) * 1000.0
+                if self._cycle_started_at is not None
+                else float(self._interval_ms)
+            )
+            self._schedule(max(0, int(round(self._interval_ms - elapsed_ms))))
 
     def _run_cycle(self) -> tuple[dict, CaptureGeometry]:
         context = self._context

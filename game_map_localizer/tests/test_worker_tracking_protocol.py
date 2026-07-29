@@ -25,7 +25,7 @@ class _FakeResult:
 class _FakeSession:
     instances = []
 
-    def __init__(self, cfg, map_id):
+    def __init__(self, cfg, map_id, **_kwargs):
         self.cfg = cfg
         self.map_id = map_id
         self.frames = []

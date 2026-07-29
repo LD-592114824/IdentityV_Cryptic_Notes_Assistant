@@ -152,9 +152,8 @@ def test_session_does_not_mutate_fixed_scale_or_caller_config() -> None:
 
 
 def test_matcher_accepts_explicit_scales_and_spatial_window(monkeypatch) -> None:
-    response = np.zeros((20, 20), dtype=np.float32)
-    response[2, 2] = 0.95
-    response[15, 15] = 0.85
+    response = np.zeros((10, 10), dtype=np.float32)
+    response[5, 5] = 0.85
     scales_seen = []
 
     def fake_seed(_template, observation, scale, **_kwargs):
@@ -164,6 +163,7 @@ def test_matcher_accepts_explicit_scales_and_spatial_window(monkeypatch) -> None
             "room": response.copy(),
             "stairs": None,
             "scaled_map": observation.map_mask,
+            "_origin": (10, 10),
         }
 
     monkeypatch.setattr("src.masked_matcher._candidate_seed_response", fake_seed)

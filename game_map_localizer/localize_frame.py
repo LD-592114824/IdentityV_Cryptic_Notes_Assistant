@@ -14,7 +14,12 @@ import numpy as np
 from src.color_segmenter import SegmentationResult
 from src.color_segmenter import segment_map
 from src.coordinate_mapper import map_roi_point_to_template
-from src.icon_detector import build_dynamic_ignore_mask, detect_player_icon, preload_opencv_dnn
+from src.icon_detector import (
+    PlayerDetection,
+    build_dynamic_ignore_mask,
+    detect_player_icon,
+    preload_opencv_dnn,
+)
 from src.ignore_regions import build_static_ignore_mask
 from src.masked_matcher import match_single_frame
 from src.roi_extractor import component_content_bbox, extract_map_roi
@@ -100,8 +105,17 @@ def localize_array(
 
     cfg_dict = dict(cfg)
     roi, roi_rect = extract_map_roi(screenshot, cfg)
-    player = detect_player_icon(roi, cfg)
-    ignore_mask = build_dynamic_ignore_mask(roi, cfg, player_detection=player)
+    if bool(cfg.get("realtime_skip_dynamic_ignore", False)):
+        player = PlayerDetection(
+            center=None,
+            mask=np.zeros(roi.shape[:2], dtype=np.uint8),
+            candidates=[],
+            markers={},
+        )
+        ignore_mask = np.zeros(roi.shape[:2], dtype=np.uint8)
+    else:
+        player = detect_player_icon(roi, cfg)
+        ignore_mask = build_dynamic_ignore_mask(roi, cfg, player_detection=player)
     static_ignore_mask = build_static_ignore_mask(roi.shape, cfg)
     ignore_mask = ignore_mask | static_ignore_mask
     segmentation = segment_map(roi, cfg, ignore_mask=ignore_mask)
@@ -249,7 +263,11 @@ def handle_worker_request(
             cfg = load_yaml(resolve_path(root, raw_config))
         else:
             raise TypeError("track_start config must be an object or path")
-        state.tracking_session = RealtimeTrackerSession(cfg, map_id)
+        state.tracking_session = RealtimeTrackerSession(
+            cfg,
+            map_id,
+            localize_fn=localize_array,
+        )
         state.tracking_session_id = session_id
         return {"session_id": session_id, "started": True}
     if operation == "track_frame":

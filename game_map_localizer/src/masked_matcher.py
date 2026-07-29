@@ -142,17 +142,37 @@ def _candidate_seed_response(
     *,
     stair_seed_weight: float = 0.0,
     stair_min_score: float = 0.0,
+    search_window: tuple[int, int, int, int] | None = None,
 ) -> tuple[np.ndarray | None, dict[str, np.ndarray | None]]:
     scaled_corridor = _scale_mask(obs.corridor_mask, scale)
     scaled_room = _scale_mask(obs.room_mask, scale)
     scaled_map = _scale_mask(obs.map_mask, scale)
+    patch_h, patch_w = scaled_map.shape[:2]
+    response_w = template.map_mask.shape[1] - patch_w + 1
+    response_h = template.map_mask.shape[0] - patch_h + 1
+    origin_x = origin_y = 0
+    end_x, end_y = response_w, response_h
+    if search_window is not None:
+        sx, sy, sw, sh = (int(value) for value in search_window)
+        origin_x, origin_y = max(0, sx), max(0, sy)
+        end_x = min(response_w, sx + max(0, sw))
+        end_y = min(response_h, sy + max(0, sh))
+    if response_w <= 0 or response_h <= 0 or end_x <= origin_x or end_y <= origin_y:
+        return None, {}
+
+    def local_template(mask: np.ndarray) -> np.ndarray:
+        return mask[
+            origin_y : end_y + patch_h - 1,
+            origin_x : end_x + patch_w - 1,
+        ]
+
     # 只用当前已观测到的语义结构作为 match mask，避免迷雾/背景参与匹配。
-    corridor_resp = _safe_match(template.corridor_mask, scaled_corridor, scaled_corridor)
-    room_resp = _safe_match(template.room_mask, scaled_room, scaled_room)
+    corridor_resp = _safe_match(local_template(template.corridor_mask), scaled_corridor, scaled_corridor)
+    room_resp = _safe_match(local_template(template.room_mask), scaled_room, scaled_room)
     stair_resp = None
     if stair_seed_weight > 0 and cv2.countNonZero(obs.stair_mask) >= 12:
         scaled_stairs = _scale_mask(obs.stair_mask, scale)
-        stair_resp = _safe_match(template.stair_mask, scaled_stairs)
+        stair_resp = _safe_match(local_template(template.stair_mask), scaled_stairs)
     if corridor_resp is None and room_resp is None:
         return None, {}
     if corridor_resp is None:
@@ -172,6 +192,7 @@ def _candidate_seed_response(
         "room": room_resp,
         "stairs": stair_resp,
         "scaled_map": scaled_map,
+        "_origin": (origin_x, origin_y),
     }
 
 
@@ -225,42 +246,57 @@ def match_single_frame(
             float(scale),
             stair_seed_weight=weights["stairs"],
             stair_min_score=stair_min_score,
+            search_window=search_window,
         )
         if response is None:
             continue
+        response_origin = responses.get("_origin", (0, 0))
+        origin_x, origin_y = int(response_origin[0]), int(response_origin[1])
         response = _restrict_response_to_player_points(
             response,
             player_roi=player_roi,
             scale=float(scale),
-            allowed_points=allowed_points,
+            allowed_points=[
+                (point_x - origin_x, point_y - origin_y)
+                for point_x, point_y in allowed_points
+            ],
             radius=allowed_radius,
         )
-        if search_window is not None:
-            sx, sy, sw, sh = (int(value) for value in search_window)
-            restricted = np.full(response.shape, -1.0, dtype=response.dtype)
-            x0, y0 = max(0, sx), max(0, sy)
-            x1 = min(response.shape[1], sx + max(0, sw))
-            y1 = min(response.shape[0], sy + max(0, sh))
-            if x1 > x0 and y1 > y0:
-                restricted[y0:y1, x0:x1] = response[y0:y1, x0:x1]
-            response = restricted
         patch_w = int(round(observation.map_mask.shape[1] * scale))
         patch_h = int(round(observation.map_mask.shape[0] * scale))
         suppress = max(12, min(patch_w, patch_h) // 6)
-        for seed_score, loc in _top_locations(response, top_k, suppress):
-            seeds.append((seed_score, float(scale), loc, responses))
+        for seed_score, local_loc in _top_locations(response, top_k, suppress):
+            top_left = (local_loc[0] + origin_x, local_loc[1] + origin_y)
+            responses_with_local = dict(responses)
+            responses_with_local["_local_top_left"] = local_loc
+            seeds.append((seed_score, float(scale), top_left, responses_with_local))
     candidates: list[MatchCandidate] = []
     for _seed, scale, top_left, responses in seeds:
         x, y = top_left
-        corridor_score = _score_at_response(responses.get("corridor"), x, y)
-        room_score = _score_at_response(responses.get("room"), x, y)
+        local_x, local_y = responses.get("_local_top_left", top_left)
+        corridor_score = _score_at_response(responses.get("corridor"), int(local_x), int(local_y))
+        room_score = _score_at_response(responses.get("room"), int(local_x), int(local_y))
         edge = chamfer_score(template.distance_transform, observation.edge_mask, top_left, scale)
         door_score = 0.0
-        stair_score = _score_at_response(responses.get("stairs"), x, y)
+        stair_score = _score_at_response(responses.get("stairs"), int(local_x), int(local_y))
         if weights["door"] > 0:
             scaled_door = _scale_mask(observation.yellow_door_mask, scale)
-            door_resp = _safe_match(template.yellow_door_mask, scaled_door, scaled_door)
-            door_score = _score_at_response(door_resp, x, y)
+            origin = responses.get("_origin", (0, 0))
+            door_template = template.yellow_door_mask
+            if search_window is not None:
+                scaled_h, scaled_w = scaled_door.shape[:2]
+                local_response = responses.get("corridor")
+                if local_response is None:
+                    local_response = responses.get("room")
+                if local_response is not None:
+                    local_height, local_width = local_response.shape[:2]
+                    ox, oy = int(origin[0]), int(origin[1])
+                    door_template = door_template[
+                        oy : oy + local_height + scaled_h - 1,
+                        ox : ox + local_width + scaled_w - 1,
+                    ]
+            door_resp = _safe_match(door_template, scaled_door, scaled_door)
+            door_score = _score_at_response(door_resp, int(local_x), int(local_y))
         base_score = (
             weights["corridor"] * corridor_score
             + weights["room"] * room_score
