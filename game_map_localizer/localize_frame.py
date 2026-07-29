@@ -3,7 +3,10 @@ from __future__ import annotations
 import argparse
 import json
 import traceback
+from collections.abc import Mapping
+from pathlib import Path
 
+import numpy as np
 from src.color_segmenter import SegmentationResult
 from src.color_segmenter import segment_map
 from src.coordinate_mapper import map_roi_point_to_template
@@ -11,7 +14,7 @@ from src.icon_detector import build_dynamic_ignore_mask, detect_player_icon, pre
 from src.ignore_regions import build_static_ignore_mask
 from src.masked_matcher import match_single_frame
 from src.roi_extractor import component_content_bbox, extract_map_roi
-from src.template_preprocessor import load_processed_template
+from src.template_preprocessor import ProcessedTemplate, load_processed_template
 from src.utils import ensure_dir, imread_unicode, load_yaml, project_root, resolve_path, save_json, timestamp
 from src.visualization import save_debug_images
 
@@ -68,12 +71,27 @@ def _map_detected_players(player_detection, result, obs_bbox: tuple[int, int, in
     return players
 
 
-def localize_image(config_path: str, image_path: str, map_id: str, *, emit_console: bool = True) -> dict:
-    root = project_root()
-    cfg = load_yaml(resolve_path(root, config_path))
-    screenshot = imread_unicode(resolve_path(root, image_path))
-    if screenshot is None:
-        raise RuntimeError(f"无法读取截图: {image_path}")
+def localize_array(
+    cfg: Mapping,
+    screenshot: np.ndarray,
+    map_id: str,
+    *,
+    template: ProcessedTemplate | None = None,
+    save_debug: bool = False,
+    output_dir: Path | None = None,
+) -> dict:
+    """Localize an in-memory BGR screenshot without mandatory filesystem I/O."""
+
+    if not isinstance(cfg, Mapping):
+        raise TypeError("cfg must be a mapping")
+    if not isinstance(screenshot, np.ndarray) or screenshot.size == 0:
+        raise ValueError("screenshot must be a non-empty numpy array")
+    if screenshot.ndim not in (2, 3):
+        raise ValueError("screenshot must be a grayscale or BGR image")
+    if not str(map_id).strip():
+        raise ValueError("map_id must not be empty")
+
+    cfg_dict = dict(cfg)
     roi, roi_rect = extract_map_roi(screenshot, cfg)
     player = detect_player_icon(roi, cfg)
     ignore_mask = build_dynamic_ignore_mask(roi, cfg, player_detection=player)
@@ -92,30 +110,63 @@ def localize_image(config_path: str, image_path: str, map_id: str, *, emit_conso
         px, py = player.center
         if ox <= px < ox + ow and oy <= py < oy + oh:
             match_player_center = (float(px - ox), float(py - oy))
-    template = load_processed_template(resolve_path(root, cfg["processed_template_dir"]), map_id)
+    if template is None:
+        processed_dir = cfg.get("processed_template_dir")
+        if not processed_dir:
+            raise ValueError("processed_template_dir is required when template is not supplied")
+        template = load_processed_template(resolve_path(project_root(), str(processed_dir)), map_id)
+    elif template.map_id != map_id:
+        raise ValueError(f"template map_id mismatch: expected {map_id}, got {template.map_id}")
     result = match_single_frame(template=template, observation=match_segmentation, cfg=cfg, player_roi=match_player_center)
-    output_base = ensure_dir(resolve_path(root, cfg.get("output_dir", "outputs")))
-    if bool(cfg.get("output_dir_direct", False)):
-        out_dir = output_base
-    else:
-        out_dir = ensure_dir(output_base / f"{timestamp()}_{map_id}")
-    debug_paths = save_debug_images(
-        out_dir,
-        roi=match_roi,
-        original_roi=roi,
-        segmentation=match_segmentation,
-        ignore_mask=match_ignore_mask,
-        player_detection=player,
-        template_image=template.image,
-        result=result,
-    )
     payload = result.to_dict()
     payload["players"] = _map_detected_players(player, result, obs_bbox, template)
     payload["roi_rect"] = list(roi_rect)
     payload["observation_bbox"] = [int(v) for v in obs_bbox]
+    payload["template_crop_offset"] = [int(template.crop_offset[0]), int(template.crop_offset[1])]
     payload["player_roi_original"] = list(player.center) if player.center is not None else None
-    payload["debug_paths"] = debug_paths
-    save_json(out_dir / "result.json", payload)
+    payload["debug_paths"] = {}
+
+    if save_debug:
+        if output_dir is None:
+            output_base = resolve_path(project_root(), str(cfg_dict.get("output_dir", "outputs")))
+            if bool(cfg_dict.get("output_dir_direct", False)):
+                output_dir = output_base
+            else:
+                output_dir = output_base / f"{timestamp()}_{map_id}"
+        out_dir = ensure_dir(Path(output_dir))
+        payload["debug_paths"] = save_debug_images(
+            out_dir,
+            roi=match_roi,
+            original_roi=roi,
+            segmentation=match_segmentation,
+            ignore_mask=match_ignore_mask,
+            player_detection=player,
+            template_image=template.image,
+            result=result,
+        )
+        save_json(out_dir / "result.json", payload)
+
+    return payload
+
+
+def localize_image(config_path: str, image_path: str, map_id: str, *, emit_console: bool = True) -> dict:
+    root = project_root()
+    cfg = load_yaml(resolve_path(root, config_path))
+    screenshot = imread_unicode(resolve_path(root, image_path))
+    if screenshot is None:
+        raise RuntimeError(f"无法读取截图: {image_path}")
+    output_base = resolve_path(root, str(cfg.get("output_dir", "outputs")))
+    if bool(cfg.get("output_dir_direct", False)):
+        out_dir = output_base
+    else:
+        out_dir = output_base / f"{timestamp()}_{map_id}"
+    payload = localize_array(
+        cfg,
+        screenshot,
+        map_id,
+        save_debug=True,
+        output_dir=out_dir,
+    )
     if emit_console:
         print(f"saved: {out_dir}")
         print(payload)
