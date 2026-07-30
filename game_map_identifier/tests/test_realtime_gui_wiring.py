@@ -134,7 +134,9 @@ def test_checked_in_config_contains_independent_realtime_defaults() -> None:
 
     assert config["hotkeys"]["toggle_realtime_overlay"] == "F7"
     assert config["hotkeys"]["toggle_realtime_scale_lock"] == "F9"
-    assert config["realtime_overlay_scale_max"] == 1.2
+    assert config["realtime_overlay_scale_min"] == 1.1
+    assert config["realtime_overlay_scale_max"] == 1.55
+    assert config["realtime_overlay_global_scale_step"] == 0.03
     assert config["realtime_overlay_bad_frames_to_hide"] == 3
     assert config["realtime_overlay_good_frames_to_show"] == 2
     assert config["realtime_overlay_micro_position_radius"] == 50

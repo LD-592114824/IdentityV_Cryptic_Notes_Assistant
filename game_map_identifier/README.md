@@ -385,8 +385,8 @@ ORB 参数：
   "realtime_overlay_fast_downscale": 0.4,
   "realtime_overlay_freeze_timeout_ms": 500,
   "realtime_overlay_good_frames_to_show": 2,
-  "realtime_overlay_scale_min": 0.48,
-  "realtime_overlay_scale_max": 1.20
+  "realtime_overlay_scale_min": 1.10,
+  "realtime_overlay_scale_max": 1.55
 }
 ```
 

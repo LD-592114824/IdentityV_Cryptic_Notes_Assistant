@@ -2698,8 +2698,8 @@ class GameMapIdentifierGUI(tk.Tk):
         cfg["realtime_skip_dynamic_ignore"] = True
         app = self.project_config.app
         cfg["realtime_tracking"] = {
-            "global_scale_min": float(app.get("realtime_overlay_scale_min", 0.48)),
-            "global_scale_max": float(app.get("realtime_overlay_scale_max", 1.20)),
+            "global_scale_min": float(app.get("realtime_overlay_scale_min", 1.10)),
+            "global_scale_max": float(app.get("realtime_overlay_scale_max", 1.55)),
             "global_scale_step": float(app.get("realtime_overlay_global_scale_step", 0.03)),
             "position_radius": int(app.get("realtime_overlay_position_radius", 100)),
             "micro_position_radius": int(
