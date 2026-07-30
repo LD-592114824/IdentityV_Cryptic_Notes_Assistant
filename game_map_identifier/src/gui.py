@@ -26,6 +26,7 @@ from .alignment import align_unknown_to_known, load_known_anchor, resolve_config
 from .capture import CaptureError, CaptureInfo, capture_from_config
 from .cnn_sample_capture import capture_scaled_cnn_recognition_roi
 from .config import ProjectConfig, roi_from_app, save_app_config
+from .global_hotkey import GlobalHotkeyListener
 from .location_capture import (
     PersistentRealtimeCapture,
     capture_location_roi,
@@ -852,6 +853,7 @@ class GameMapIdentifierGUI(tk.Tk):
         self.cnn_classifier = self._load_cnn_classifier()
         self.last_cnn_scores: dict[str, float] = {}
         self._hotkeys = self._load_hotkeys()
+        self._realtime_hotkey_listener = GlobalHotkeyListener()
         self._hotkey_configuring = False
         self._hotkey_capture_action: Optional[str] = None
         self._hotkey_settings_window: Optional[tk.Toplevel] = None
@@ -941,6 +943,7 @@ class GameMapIdentifierGUI(tk.Tk):
 
         self._build_widgets()
         self._bind_keys()
+        self._restart_realtime_global_hotkey()
         self.protocol("WM_DELETE_WINDOW", self._shutdown_application)
         self.after(80, self._poll_global_hotkey)
         self.after(1000, self._prewarm_yolo_player_server)
@@ -1086,6 +1089,17 @@ class GameMapIdentifierGUI(tk.Tk):
     def _hotkey_virtual_key(self, action: str) -> int:
         key = self._hotkeys.get(action, HOTKEY_DEFAULTS[action])
         return 0x70 + int(key[1:]) - 1
+
+    def _restart_realtime_global_hotkey(self) -> None:
+        listener = self._realtime_hotkey_listener
+        registered = listener.start(
+            self._hotkey_virtual_key("toggle_realtime_overlay")
+        )
+        if not registered:
+            LOGGER.warning(
+                "RegisterHotKey failed for realtime overlay; falling back to polling (error=%s)",
+                listener.last_error,
+            )
 
     def _action_for_hotkey(self, key: str) -> Optional[str]:
         normalized = key.upper()
@@ -1517,6 +1531,7 @@ class GameMapIdentifierGUI(tk.Tk):
             except OSError as exc:
                 messagebox.showerror("保存失败", str(exc), parent=dialog)
                 return
+            self._restart_realtime_global_hotkey()
             self.status_var.set("自定义热键已保存并立即生效。")
             close()
 
@@ -1594,6 +1609,14 @@ class GameMapIdentifierGUI(tk.Tk):
         self._second_floor_key_down = pressed
 
     def _poll_realtime_overlay_key(self) -> None:
+        listener = self._realtime_hotkey_listener
+        if listener.registered:
+            triggered = listener.pop_triggered()
+            if not self._hotkey_configuring:
+                for _ in range(triggered):
+                    self._trigger_hotkey_action("toggle_realtime_overlay")
+            self._realtime_overlay_key_down = False
+            return
         pressed = self._is_global_key_down(self._hotkey_virtual_key("toggle_realtime_overlay"))
         if pressed and not self._realtime_overlay_key_down:
             self._trigger_hotkey_action("toggle_realtime_overlay")
@@ -2930,6 +2953,7 @@ class GameMapIdentifierGUI(tk.Tk):
             LOGGER.debug("failed to prewarm persistent CV localizer", exc_info=True)
 
     def _shutdown_application(self) -> None:
+        self._realtime_hotkey_listener.stop()
         self._realtime_overlay_controller.shutdown()
         self._stop_semantic_cv_worker()
         self.destroy()

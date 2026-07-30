@@ -40,9 +40,30 @@ def test_realtime_hotkey_dispatches_toggle_once_per_debounce_window(monkeypatch)
     assert calls == ["toggle"]
 
 
+def test_registered_global_hotkey_queue_dispatches_without_focus() -> None:
+    calls = []
+    dummy = SimpleNamespace(
+        _realtime_hotkey_listener=SimpleNamespace(
+            registered=True,
+            pop_triggered=lambda: 1,
+        ),
+        _hotkey_configuring=False,
+        _realtime_overlay_key_down=True,
+        _trigger_hotkey_action=lambda action: calls.append(action),
+    )
+
+    GameMapIdentifierGUI._poll_realtime_overlay_key(dummy)
+
+    assert calls == ["toggle_realtime_overlay"]
+    assert dummy._realtime_overlay_key_down is False
+
+
 def test_shutdown_closes_realtime_controller_before_legacy_worker() -> None:
     calls = []
     dummy = SimpleNamespace(
+        _realtime_hotkey_listener=SimpleNamespace(
+            stop=lambda: calls.append("hotkey")
+        ),
         _realtime_overlay_controller=SimpleNamespace(
             shutdown=lambda: calls.append("realtime")
         ),
@@ -52,7 +73,7 @@ def test_shutdown_closes_realtime_controller_before_legacy_worker() -> None:
 
     GameMapIdentifierGUI._shutdown_application(dummy)
 
-    assert calls == ["realtime", "legacy", "tk"]
+    assert calls == ["hotkey", "realtime", "legacy", "tk"]
 
 
 def test_checked_in_config_contains_independent_realtime_defaults() -> None:
