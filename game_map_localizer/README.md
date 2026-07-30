@@ -159,8 +159,10 @@ src/particle_filter.py
 ```
 
 实时帧优先使用 Windows 共享内存传输；标准输入只传递共享内存元数据、帧号和搜索提示，
-旧 PNG/Base64 字段保留为兼容回退，不写入磁盘。会话会缓存预处理模板；首帧进行全局比例
-搜索，正常纠偏使用光流预测位置执行单尺度 `micro` 搜索，周期性执行多尺度 `wide` 搜索。
+旧 PNG/Base64 字段保留为兼容回退，不写入磁盘。会话会缓存预处理模板；若上层提供首次定位
+锚点，首帧会用“完整模板坐标 → 当前截图绝对坐标”变换执行多尺度 `micro` 搜索。局部连续
+失败后依次进入 `wide` 和 `global`；没有锚点时直接从 `global` 开始。正常纠偏使用光流预测
+位置继续执行 `micro` 搜索。
 返回状态为 `acquired`、`tracked`、`lost` 或 `not_visible`，上层负责冻结、隐藏和自动恢复。
 
 也可在 Python 内直接调用 `localize_array(cfg, screenshot, map_id, save_debug=False)`。

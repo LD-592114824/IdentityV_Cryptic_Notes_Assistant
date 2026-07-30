@@ -21,6 +21,7 @@ class TrackingHint:
     position_radius: int
     scale_radius: float
     scale_step: float
+    template_anchor: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -125,6 +126,22 @@ class RealtimeTrackerSession:
                 scale = 0.0
             if position is None or scale <= 0 or not np.isfinite([*position, scale]).all():
                 return None
+            template_anchor = None
+            try:
+                matrix = np.asarray(
+                    override.get("template_from_screen"),
+                    dtype=np.float64,
+                )
+            except (TypeError, ValueError):
+                matrix = np.empty((0, 0), dtype=np.float64)
+            screen_origin = override.get("screen_origin")
+            if (
+                matrix.shape == (2, 3)
+                and np.isfinite(matrix).all()
+                and isinstance(screen_origin, (list, tuple))
+                and len(screen_origin) >= 2
+            ):
+                template_anchor = dict(override)
             return TrackingHint(
                 position=position,
                 scale=scale,
@@ -155,6 +172,7 @@ class RealtimeTrackerSession:
                         )
                     ),
                 ),
+                template_anchor=template_anchor,
             )
         if self._needs_global or self._last_result is None:
             return None
@@ -213,32 +231,36 @@ class RealtimeTrackerSession:
             scale_candidates: Sequence[float] = self._global_scales()
             search_window = None
         else:
-            if mode == "micro":
-                scale_candidates = [hint.scale]
-            else:
-                scale_candidates = _float_range(
-                    max(0.01, hint.scale - hint.scale_radius),
-                    hint.scale + hint.scale_radius,
-                    hint.scale_step,
-                )
+            scale_candidates = _float_range(
+                max(0.01, hint.scale - hint.scale_radius),
+                hint.scale + hint.scale_radius,
+                hint.scale_step,
+            )
             x, y = hint.position
             radius = hint.position_radius
-            search_window = (
-                int(round(x)) - radius,
-                int(round(y)) - radius,
-                radius * 2 + 1,
-                radius * 2 + 1,
-            )
+            search_window = None
+            if hint.template_anchor is None:
+                search_window = (
+                    int(round(x)) - radius,
+                    int(round(y)) - radius,
+                    radius * 2 + 1,
+                    radius * 2 + 1,
+                )
 
         try:
+            localize_kwargs = {
+                "template": self._template,
+                "save_debug": False,
+                "scale_candidates": scale_candidates,
+                "search_window": search_window,
+            }
+            if hint is not None and hint.template_anchor is not None:
+                localize_kwargs["search_anchor"] = hint.template_anchor
             payload = localize_fn(
                 self._config,
                 screenshot,
                 self._map_id,
-                template=self._template,
-                save_debug=False,
-                scale_candidates=scale_candidates,
-                search_window=search_window,
+                **localize_kwargs,
             )
         except Exception:
             return self._lost(status="lost" if self._last_result is not None else "not_visible")
@@ -265,7 +287,19 @@ class RealtimeTrackerSession:
             return self._lost(status="lost", payload=payload)
 
         if hint is not None:
-            distance = float(np.hypot(position[0] - hint.position[0], position[1] - hint.position[1]))
+            expected_position = self._tuple_or_none(
+                payload.get("search_anchor_position"),
+                2,
+                float,
+            )
+            if expected_position is None:
+                expected_position = hint.position
+            distance = float(
+                np.hypot(
+                    position[0] - expected_position[0],
+                    position[1] - expected_position[1],
+                )
+            )
             scale_jump = abs(scale / hint.scale - 1.0)
             if (
                 distance > float(self._tracking_config.get("max_position_jump", hint.position_radius * 1.5))

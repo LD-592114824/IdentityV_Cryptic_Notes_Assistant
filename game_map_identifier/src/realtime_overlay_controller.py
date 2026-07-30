@@ -17,6 +17,7 @@ from .realtime_frame_loop import (
     propagate_localizer_hint,
     relative_motion,
 )
+from .realtime_anchor import RealtimeLocalizationAnchor
 from .route_transform import compose_screen_from_route_matrix
 from .transform_stabilizer import TransformStabilizer
 
@@ -50,6 +51,7 @@ class TrackingContext:
     route_image: np.ndarray
     template_from_route: np.ndarray
     capture: Callable[[], tuple[np.ndarray, CaptureGeometry]]
+    initial_anchor: RealtimeLocalizationAnchor | None = None
     opacity: float = 0.62
     revision: str = ""
 
@@ -78,6 +80,8 @@ class RealtimeOverlayController:
         fast_downscale: float = 0.40,
         freeze_timeout_seconds: float = 0.5,
         wide_correction_seconds: float = 1.0,
+        local_failures_to_expand: int = 2,
+        wide_failures_to_global: int = 2,
         frame_loop_factory: Callable[..., Any] | None = None,
     ) -> None:
         self._scheduler = scheduler
@@ -94,6 +98,8 @@ class RealtimeOverlayController:
         self._fast_downscale = min(1.0, max(0.15, float(fast_downscale)))
         self._freeze_timeout = max(0.1, float(freeze_timeout_seconds))
         self._wide_correction_seconds = max(0.2, float(wide_correction_seconds))
+        self._local_failures_to_expand = max(1, int(local_failures_to_expand))
+        self._wide_failures_to_global = max(1, int(wide_failures_to_global))
         self._frame_loop_factory = frame_loop_factory or RealtimeFrameLoop
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="map-overlay")
         self._state = OverlayState.NORMAL
@@ -115,6 +121,9 @@ class RealtimeOverlayController:
         self._last_structure_submit = 0.0
         self._last_structure_good = 0.0
         self._last_wide_correction = 0.0
+        self._search_mode = "global"
+        self._search_failures = 0
+        self._inflight_search_mode = "global"
         self._screen_anchor_matrix: np.ndarray | None = None
         self._anchor_frame: FastFrame | None = None
         self._raw_anchor_position: tuple[float, float] | None = None
@@ -203,6 +212,16 @@ class RealtimeOverlayController:
         self._last_structure_submit = 0.0
         self._last_structure_good = 0.0
         self._last_wide_correction = 0.0
+        context = self._context
+        self._search_mode = (
+            "micro"
+            if context is not None
+            and context.initial_anchor is not None
+            and context.initial_anchor.compatible_with(context.map_id)
+            else "global"
+        )
+        self._search_failures = 0
+        self._inflight_search_mode = self._search_mode
         self._screen_anchor_matrix = None
         self._anchor_frame = None
         self._raw_anchor_position = None
@@ -285,7 +304,31 @@ class RealtimeOverlayController:
         )
         return to_screen @ motion @ from_screen
 
-    def _tracking_hint_for(self, frame: FastFrame) -> dict | None:
+    def _tracking_hint_for(self, frame: FastFrame, mode: str) -> dict | None:
+        context = self._context
+        settings = (
+            context.tracker_config.get("realtime_tracking", {})
+            if context is not None
+            else {}
+        )
+        position_radius = int(
+            settings.get(
+                "micro_position_radius" if mode == "micro" else "wide_position_radius",
+                50 if mode == "micro" else 150,
+            )
+        )
+        scale_radius = float(
+            settings.get(
+                "micro_scale_radius" if mode == "micro" else "wide_scale_radius",
+                0.03 if mode == "micro" else 0.08,
+            )
+        )
+        scale_step = float(
+            settings.get(
+                "micro_scale_step" if mode == "micro" else "wide_scale_step",
+                0.01 if mode == "micro" else 0.02,
+            )
+        )
         anchor = self._anchor_frame
         if (
             anchor is None
@@ -293,7 +336,15 @@ class RealtimeOverlayController:
             or self._raw_anchor_scale is None
             or self._raw_anchor_bbox is None
         ):
-            return None
+            initial = None if context is None else context.initial_anchor
+            if initial is None or context is None or not initial.compatible_with(context.map_id):
+                return None
+            return initial.tracking_hint(
+                frame.geometry,
+                position_radius=position_radius,
+                scale_radius=scale_radius,
+                scale_step=scale_step,
+            )
         motion = relative_motion(anchor, frame)
         if motion is None:
             return None
@@ -309,24 +360,28 @@ class RealtimeOverlayController:
         return {
             "position": list(position),
             "scale": scale,
-            "position_radius": 44,
+            "position_radius": position_radius,
+            "scale_radius": scale_radius,
+            "scale_step": scale_step,
         }
 
     def _choose_structure_mode(self, frame: FastFrame, now: float) -> tuple[str, dict | None]:
-        hint = self._tracking_hint_for(frame)
-        if not self._ever_good or hint is None:
+        del now
+        mode = self._search_mode
+        if mode == "global":
             return "global", None
-        if self._last_structure_good and now - self._last_structure_good >= self._freeze_timeout:
+        hint = self._tracking_hint_for(frame, mode)
+        if hint is None:
+            self._search_mode = "global"
             return "global", None
-        if now - self._last_wide_correction >= self._wide_correction_seconds:
-            return "wide", hint
-        return "micro", hint
+        return mode, hint
 
     def _submit_structure(self, frame: FastFrame, now: float) -> None:
         mode, hint = self._choose_structure_mode(frame, now)
         generation = self._generation
         self._structure_frame = frame
         self._last_structure_submit = now
+        self._inflight_search_mode = mode
         if mode == "wide":
             self._last_wide_correction = now
         self._future = self._executor.submit(
@@ -343,7 +398,7 @@ class RealtimeOverlayController:
         frame: FastFrame,
         hint: dict | None,
         mode: str,
-    ) -> tuple[int, FastFrame, dict]:
+    ) -> tuple[int, FastFrame, str, dict]:
         response = self._tracker.track_frame(
             frame.frame,
             tracking_hint=hint,
@@ -352,7 +407,7 @@ class RealtimeOverlayController:
         result = response.get("result")
         if not isinstance(result, dict):
             raise RuntimeError("realtime worker returned no tracking result")
-        return generation, frame, result
+        return generation, frame, mode, result
 
     def _poll_high_rate(self) -> None:
         self._timer = None
@@ -379,11 +434,11 @@ class RealtimeOverlayController:
         if future is not None and future.done():
             self._future = None
             try:
-                generation, frame, result = future.result()
+                generation, frame, mode, result = future.result()
             except Exception as exc:
-                self._apply_high_structure_failure(exc)
+                self._apply_high_structure_failure(exc, self._inflight_search_mode)
             else:
-                self._apply_high_structure_result(generation, frame, result)
+                self._apply_high_structure_result(generation, frame, mode, result)
 
         now = time.monotonic()
         latest = self._latest_fast_frame
@@ -433,6 +488,7 @@ class RealtimeOverlayController:
         self,
         generation: int,
         frame: FastFrame,
+        search_mode: str,
         result: dict,
     ) -> None:
         if generation != self._generation or not self.active:
@@ -449,7 +505,7 @@ class RealtimeOverlayController:
             or crop_offset is None
             or scale_value is None
         ):
-            self._apply_high_structure_failure(None)
+            self._apply_high_structure_failure(None, search_mode)
             return
         stabilized = self._stabilizer.update(
             position,
@@ -459,7 +515,7 @@ class RealtimeOverlayController:
             acquired=status == "acquired",
         )
         if stabilized.reacquire:
-            self._apply_high_structure_failure(None)
+            self._apply_high_structure_failure(None, search_mode)
             return
         context = self._context
         if context is None:
@@ -479,23 +535,41 @@ class RealtimeOverlayController:
         self._last_structure_good = time.monotonic()
         self._structure_timestamps.append(self._last_structure_good)
         self._worker_failures = 0
+        self._search_mode = "micro"
+        self._search_failures = 0
         self._bad_frames = 0
         self._good_frames += 1
         self._ever_good = True
-        if self._good_frames < self._good_frames_to_show:
+        required_good_frames = 1 if search_mode in {"micro", "wide"} else self._good_frames_to_show
+        if self._good_frames < required_good_frames:
             self._state = OverlayState.ACQUIRING
             return
         latest = self._latest_fast_frame or frame
         self._render_fast_frame(latest)
 
-    def _apply_high_structure_failure(self, error: Exception | None) -> None:
+    def _apply_high_structure_failure(
+        self,
+        error: Exception | None,
+        search_mode: str | None = None,
+    ) -> None:
         if not self.active:
             return
         if error is not None:
             self._worker_failures += 1
+        mode = search_mode or self._search_mode
+        self._search_failures += 1
+        if mode == "micro" and self._search_failures >= self._local_failures_to_expand:
+            self._search_mode = "wide"
+            self._search_failures = 0
+        elif mode == "wide" and self._search_failures >= self._wide_failures_to_global:
+            self._search_mode = "global"
+            self._search_failures = 0
         self._good_frames = 0 if not self._ever_good else self._good_frames
         if not self._ever_good:
-            self.stop()
+            if mode == "global":
+                self.stop()
+            else:
+                self._state = OverlayState.ACQUIRING
             return
         if self._worker_failures >= self._max_worker_failures:
             self.stop()

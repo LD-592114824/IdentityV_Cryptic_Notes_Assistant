@@ -99,6 +99,53 @@ def test_supplied_template_is_not_loaded_again(monkeypatch, tmp_path: Path) -> N
         lambda *_args: pytest.fail("cached template should be used"),
     )
 
+
+def test_template_anchor_converts_different_screen_rois_before_matching(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    _install_pipeline_fakes(monkeypatch)
+    monkeypatch.setattr(
+        localize_frame,
+        "component_content_bbox",
+        lambda *_args, **_kwargs: (50, 50, 10, 8),
+    )
+    seen = {}
+    monkeypatch.setattr(
+        localize_frame,
+        "match_single_frame",
+        lambda **kwargs: seen.update(kwargs)
+        or LocalizationResult(
+            map_id="map_01_1st",
+            best_position=(30, 50),
+            best_scale=0.7,
+            confidence=0.2,
+            low_confidence=False,
+            top_k_candidates=[],
+            player_roi=None,
+            player_position_in_template=None,
+        ),
+    )
+
+    payload = localize_frame.localize_array(
+        {"preprocess": {}, "processed_template_dir": str(tmp_path)},
+        np.zeros((100, 100, 3), dtype=np.uint8),
+        "map_01_1st",
+        template=_template(),
+        search_anchor={
+            "template_from_screen": [[0.7, 0.0, -589.0], [0.0, 0.7, -147.0]],
+            "screen_origin": [850, 250],
+            "position_radius": 50,
+        },
+    )
+
+    # New ROI origin (850, 250) plus bbox (50, 50) reaches the same absolute
+    # screen point (900, 300) as the original anchor capture.
+    # The runtime template crop offset (3, 4) is also applied at reuse time,
+    # rather than assuming the original anchor's crop offset (11, 13).
+    assert payload["search_anchor_position"] == [38.0, 59.0]
+    assert seen["search_window"] == (-12, 9, 101, 101)
+
     localize_frame.localize_array(
         {"preprocess": {}, "processed_template_dir": str(tmp_path)},
         np.zeros((8, 10, 3), dtype=np.uint8),

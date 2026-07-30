@@ -71,6 +71,45 @@ def test_first_frame_is_global_then_confident_frame_uses_local_hint() -> None:
     np.testing.assert_allclose(calls[1]["scale_candidates"], [0.66, 0.68, 0.70, 0.72, 0.74])
 
 
+def test_first_frame_uses_full_template_anchor_instead_of_global_search() -> None:
+    calls = []
+
+    def fake(cfg, frame, map_id, **kwargs):
+        calls.append(kwargs)
+        return {
+            **_payload(position=(20, 30), scale=0.7),
+            "search_anchor_position": [20, 30],
+        }
+
+    session = RealtimeTrackerSession(
+        _config(),
+        "map_01_1st",
+        template=_template(),
+        localize_fn=fake,
+    )
+    result = session.track(
+        np.zeros((10, 10, 3), dtype=np.uint8),
+        search_mode="micro",
+        hint_override={
+            "position": [20, 30],
+            "scale": 0.7,
+            "position_radius": 50,
+            "scale_radius": 0.03,
+            "scale_step": 0.01,
+            "template_from_screen": [[0.7, 0.0, -10], [0.0, 0.7, -20]],
+            "screen_origin": [800, 240],
+        },
+    )
+
+    assert result.status == "acquired"
+    assert calls[0]["search_window"] is None
+    assert calls[0]["search_anchor"]["screen_origin"] == [800, 240]
+    np.testing.assert_allclose(
+        calls[0]["scale_candidates"],
+        [0.67, 0.68, 0.69, 0.70, 0.71, 0.72, 0.73],
+    )
+
+
 def test_small_motion_tracks_and_large_jump_requests_global_reacquire() -> None:
     values = iter([_payload(), _payload(position=(25, 35)), _payload(position=(300, 350))])
     session = RealtimeTrackerSession(

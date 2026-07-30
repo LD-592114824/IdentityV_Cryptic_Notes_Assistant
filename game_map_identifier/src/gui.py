@@ -28,14 +28,17 @@ from .cnn_sample_capture import capture_scaled_cnn_recognition_roi
 from .config import ProjectConfig, roi_from_app, save_app_config
 from .global_hotkey import GlobalHotkeyListener
 from .location_capture import (
+    CaptureGeometry,
     PersistentRealtimeCapture,
     capture_location_roi,
+    capture_location_roi_with_geometry,
 )
 from .map_database import MapDatabase
 from .matcher import MatchSummary
 from .matcher import MatchResult
 from .preprocess import PreprocessConfig
 from .sample_database import ScreenshotSampleDatabase
+from .realtime_anchor import RealtimeLocalizationAnchor
 from .realtime_overlay_controller import OverlayState, RealtimeOverlayController, TrackingContext
 from .realtime_tracking_client import RealtimeTrackingClient
 from .route_transform import build_template_from_route_matrix
@@ -848,6 +851,8 @@ class GameMapIdentifierGUI(tk.Tk):
         self.last_current_roi: Optional[np.ndarray] = None
         self.last_alignment_capture: Optional[CaptureInfo] = None
         self.last_alignment_roi: Optional[np.ndarray] = None
+        self._last_alignment_geometry: Optional[CaptureGeometry] = None
+        self._realtime_localization_anchors: dict[str, RealtimeLocalizationAnchor] = {}
         self.last_summary: Optional[MatchSummary] = None
         self.cnn_load_error = ""
         self.cnn_classifier = self._load_cnn_classifier()
@@ -2558,7 +2563,7 @@ class GameMapIdentifierGUI(tk.Tk):
         app = self.project_config.app
         capture_key = str(app.get("alignment_screen_capture_roi_key", "alignment_screen_capture_roi"))
         map_roi_key = str(app.get("alignment_map_roi_key", "alignment_map_roi"))
-        capture, alignment_roi, _scaled_map_roi = capture_location_roi(
+        capture, alignment_roi, geometry = capture_location_roi_with_geometry(
             app,
             capture_key=capture_key,
             map_roi_key=map_roi_key,
@@ -2566,6 +2571,7 @@ class GameMapIdentifierGUI(tk.Tk):
         )
         self.last_alignment_capture = capture
         self.last_alignment_roi = alignment_roi
+        self._last_alignment_geometry = geometry
         self.raw_panel.set_image(capture.image)
         self.roi_panel.set_image(alignment_roi)
         return capture, alignment_roi
@@ -2622,6 +2628,12 @@ class GameMapIdentifierGUI(tk.Tk):
             wide_correction_seconds=float(
                 app.get("realtime_overlay_wide_correction_seconds", 1.0)
             ),
+            local_failures_to_expand=int(
+                app.get("realtime_overlay_micro_failures_to_expand", 2)
+            ),
+            wide_failures_to_global=int(
+                app.get("realtime_overlay_wide_failures_to_global", 2)
+            ),
         )
 
     def _realtime_capture_roi(self) -> tuple[int, int, int, int]:
@@ -2656,10 +2668,26 @@ class GameMapIdentifierGUI(tk.Tk):
             "global_scale_step": float(app.get("realtime_overlay_global_scale_step", 0.03)),
             "position_radius": int(app.get("realtime_overlay_position_radius", 100)),
             "micro_position_radius": int(
-                app.get("realtime_overlay_micro_position_radius", 44)
+                app.get("realtime_overlay_micro_position_radius", 50)
             ),
-            "scale_radius": float(app.get("realtime_overlay_scale_radius", 0.02)),
-            "scale_step": float(app.get("realtime_overlay_local_scale_step", 0.02)),
+            "wide_position_radius": int(
+                app.get("realtime_overlay_wide_position_radius", 150)
+            ),
+            "micro_scale_radius": float(
+                app.get("realtime_overlay_micro_scale_radius", 0.03)
+            ),
+            "wide_scale_radius": float(
+                app.get("realtime_overlay_wide_scale_radius", 0.08)
+            ),
+            "micro_scale_step": float(
+                app.get("realtime_overlay_micro_scale_step", 0.01)
+            ),
+            "wide_scale_step": float(
+                app.get("realtime_overlay_wide_scale_step", 0.02)
+            ),
+            # Backward-compatible values used by auto mode and older workers.
+            "scale_radius": float(app.get("realtime_overlay_scale_radius", 0.03)),
+            "scale_step": float(app.get("realtime_overlay_local_scale_step", 0.01)),
             "max_position_jump": float(app.get("realtime_overlay_max_position_jump", 180)),
             "max_scale_jump_ratio": float(
                 app.get("realtime_overlay_max_scale_jump_ratio", 0.24)
@@ -2726,6 +2754,7 @@ class GameMapIdentifierGUI(tk.Tk):
             route_image=route_image,
             template_from_route=template_from_route,
             capture=capture_frame,
+            initial_anchor=self._realtime_localization_anchors.get(map_id),
             opacity=float(app.get("realtime_overlay_alpha", 0.62)),
             revision=f"{map_id}|{route_path}|{route_w}x{route_h}|{realtime_roi}",
         )
@@ -2738,7 +2767,10 @@ class GameMapIdentifierGUI(tk.Tk):
         try:
             context = self._build_realtime_tracking_context()
             self._realtime_overlay_controller.start(context)
-            self.status_var.set("实时同比覆盖已开启，正在全局匹配当前地图画面。")
+            if context.initial_anchor is not None:
+                self.status_var.set("实时同比覆盖已开启，正在使用首次定位锚点快速校正。")
+            else:
+                self.status_var.set("实时同比覆盖已开启，缺少可用锚点，正在全局匹配当前地图画面。")
         except Exception as exc:
             LOGGER.exception("failed to start realtime map overlay")
             self.status_var.set(f"无法开启实时同比覆盖：{exc}")
@@ -3930,6 +3962,82 @@ class GameMapIdentifierGUI(tk.Tk):
             return None
         return float(estimate.x), float(estimate.y)
 
+    def _remember_realtime_localization_anchor(
+        self,
+        *,
+        map_id: str,
+        floor_suffix: str,
+        result_data: dict,
+    ) -> None:
+        """Keep the first confident pose for each map/floor as a soft anchor."""
+
+        if map_id in self._realtime_localization_anchors:
+            return
+        if bool(result_data.get("low_confidence", False)):
+            LOGGER.info("not saving low-confidence realtime anchor for %s", map_id)
+            return
+        geometry = self._last_alignment_geometry
+        if geometry is None:
+            LOGGER.warning("not saving realtime anchor for %s: capture geometry missing", map_id)
+            return
+        try:
+            anchor = RealtimeLocalizationAnchor.from_localizer_result(
+                map_id=map_id,
+                floor=floor_suffix,
+                result=result_data,
+                geometry=geometry,
+                captured_at=time.time(),
+            )
+        except (TypeError, ValueError) as exc:
+            LOGGER.warning("not saving realtime anchor for %s: %s", map_id, exc)
+            return
+        self._store_realtime_localization_anchor(anchor)
+
+    def _remember_structure_registration_anchor(
+        self,
+        *,
+        result: StructureRegistrationResult,
+        floor_suffix: str,
+    ) -> None:
+        map_id = self._semantic_cv_map_id(floor_suffix)
+        if map_id in self._realtime_localization_anchors or result.transform.is_ambiguous:
+            return
+        geometry = self._last_alignment_geometry
+        if geometry is None:
+            return
+        anchor = RealtimeLocalizationAnchor.from_structure_result(
+            map_id=map_id,
+            floor=floor_suffix,
+            result=result,
+            geometry=geometry,
+            captured_at=time.time(),
+        )
+        self._store_realtime_localization_anchor(anchor)
+
+    def _store_realtime_localization_anchor(
+        self,
+        anchor: RealtimeLocalizationAnchor,
+    ) -> None:
+        map_id = anchor.map_id
+        self._realtime_localization_anchors[map_id] = anchor
+        anchor_dir = ensure_dir(
+            self.project_config.root_dir / "assets" / "debug" / "realtime_anchor"
+        )
+        (anchor_dir / f"{map_id}.json").write_text(
+            json.dumps(anchor.to_dict(), ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        LOGGER.info(
+            "saved realtime anchor map=%s floor=%s full_position=(%.1f, %.1f) "
+            "scale=%.4f confidence=%.4f",
+            map_id,
+            floor_suffix,
+            anchor.template_position[0],
+            anchor.template_position[1],
+            anchor.scale,
+            anchor.confidence,
+        )
+
     def _capture_and_run_semantic_cv_location(self, floor_suffix: str) -> None:
         map_id = self._semantic_cv_map_id(floor_suffix)
         _capture, alignment_roi = self._capture_alignment_roi(f"{floor_suffix} CV定位截图成功")
@@ -4035,6 +4143,11 @@ class GameMapIdentifierGUI(tk.Tk):
         result_path = result_files[0]
         with result_path.open("r", encoding="utf-8-sig") as f:
             result_data = json.load(f)
+        self._remember_realtime_localization_anchor(
+            map_id=map_id,
+            floor_suffix=floor_suffix,
+            result_data=result_data,
+        )
         if first_first_floor_location:
             result_data["first_f1_side_door_match_constraint"] = {
                 "enabled": bool(first_floor_side_door_allowed_points),
@@ -4170,6 +4283,10 @@ class GameMapIdentifierGUI(tk.Tk):
             enable_affine_refine=bool(app.get("structure_registration_enable_affine_refine", True)),
         )
         self.last_structure_result = result
+        self._remember_structure_registration_anchor(
+            result=result,
+            floor_suffix="1st",
+        )
         self._confirmed_alignment_map_id = map_id
         self._pending_alignment_map_id = map_id
         debug_dir = ensure_dir(self.project_config.root_dir / "assets" / "debug" / "structure_registration")
@@ -4243,6 +4360,10 @@ class GameMapIdentifierGUI(tk.Tk):
             enable_affine_refine=bool(app.get("second_floor_structure_registration_enable_affine_refine", app.get("structure_registration_enable_affine_refine", True))),
         )
         self.last_structure_result = result
+        self._remember_structure_registration_anchor(
+            result=result,
+            floor_suffix="2nd",
+        )
         debug_dir = ensure_dir(self.project_config.root_dir / "assets" / "debug" / "second_floor_structure_registration")
         ts = timestamp()
         imwrite_unicode(debug_dir / f"{ts}_{map_id}_raw_roi.png", alignment_roi)

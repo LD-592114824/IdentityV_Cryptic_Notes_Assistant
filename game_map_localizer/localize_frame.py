@@ -92,6 +92,7 @@ def localize_array(
     output_dir: Path | None = None,
     scale_candidates: Sequence[float] | None = None,
     search_window: tuple[int, int, int, int] | None = None,
+    search_anchor: Mapping | None = None,
 ) -> dict:
     """Localize an in-memory BGR screenshot without mandatory filesystem I/O."""
 
@@ -139,6 +140,22 @@ def localize_array(
         template = load_processed_template(resolve_path(project_root(), str(processed_dir)), map_id)
     elif template.map_id != map_id:
         raise ValueError(f"template map_id mismatch: expected {map_id}, got {template.map_id}")
+    anchor_position = None
+    if search_window is None and search_anchor is not None:
+        anchor_position = _template_anchor_position(
+            search_anchor,
+            roi_rect=roi_rect,
+            observation_bbox=obs_bbox,
+            template_crop_offset=template.crop_offset,
+        )
+        if anchor_position is not None:
+            radius = max(1, int(search_anchor.get("position_radius", 50)))
+            search_window = (
+                int(round(anchor_position[0])) - radius,
+                int(round(anchor_position[1])) - radius,
+                radius * 2 + 1,
+                radius * 2 + 1,
+            )
     result = match_single_frame(
         template=template,
         observation=match_segmentation,
@@ -155,6 +172,11 @@ def localize_array(
     payload["visible_pixels"] = int(np.count_nonzero(match_segmentation.map_mask))
     payload["match_score"] = (
         float(result.top_k_candidates[0].score) if result.top_k_candidates else 0.0
+    )
+    payload["search_anchor_position"] = (
+        [float(anchor_position[0]), float(anchor_position[1])]
+        if anchor_position is not None
+        else None
     )
     payload["player_roi_original"] = list(player.center) if player.center is not None else None
     payload["debug_paths"] = {}
@@ -180,6 +202,42 @@ def localize_array(
         save_json(out_dir / "result.json", payload)
 
     return payload
+
+
+def _template_anchor_position(
+    anchor: Mapping,
+    *,
+    roi_rect: tuple[int, int, int, int],
+    observation_bbox: tuple[int, int, int, int],
+    template_crop_offset: tuple[int, int],
+) -> tuple[float, float] | None:
+    """Project the current visible-bbox origin into cropped-template coordinates."""
+
+    if not isinstance(anchor, Mapping):
+        return None
+    try:
+        matrix = np.asarray(anchor.get("template_from_screen"), dtype=np.float64)
+    except (TypeError, ValueError):
+        return None
+    screen_origin = anchor.get("screen_origin")
+    if (
+        matrix.shape != (2, 3)
+        or not np.isfinite(matrix).all()
+        or not isinstance(screen_origin, (list, tuple))
+        or len(screen_origin) < 2
+    ):
+        return None
+    try:
+        screen_x = float(screen_origin[0]) + float(roi_rect[0]) + float(observation_bbox[0])
+        screen_y = float(screen_origin[1]) + float(roi_rect[1]) + float(observation_bbox[1])
+    except (TypeError, ValueError):
+        return None
+    full = matrix @ np.array([screen_x, screen_y, 1.0], dtype=np.float64)
+    position = (
+        float(full[0] - template_crop_offset[0]),
+        float(full[1] - template_crop_offset[1]),
+    )
+    return position if np.isfinite(position).all() else None
 
 
 def localize_image(config_path: str, image_path: str, map_id: str, *, emit_console: bool = True) -> dict:

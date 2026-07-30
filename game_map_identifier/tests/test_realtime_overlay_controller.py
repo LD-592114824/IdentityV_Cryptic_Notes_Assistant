@@ -8,6 +8,7 @@ import numpy as np
 from src.location_capture import CaptureGeometry
 from src.fast_motion_tracker import MotionEstimate
 from src.realtime_frame_loop import FastFrame
+from src.realtime_anchor import RealtimeLocalizationAnchor
 from src.realtime_overlay_controller import (
     OverlayState,
     RealtimeOverlayController,
@@ -329,4 +330,66 @@ def test_high_rate_mode_anchors_then_applies_fast_motion() -> None:
     controller._poll_high_rate()
 
     assert overlay.updates[-1][0][0, 2] == anchored_x + 5.0
+    controller.stop()
+
+
+def test_high_rate_start_uses_initial_anchor_then_expands_before_global() -> None:
+    scheduler = _FakeScheduler()
+    tracker = _FakeTracker([_bad(), _bad(), _bad(), _bad(), _good(status="acquired")])
+    overlay = _FakeOverlay()
+    cheatsheet = _FakeCheatsheet()
+    loop = _FakeFrameLoop()
+    controller = RealtimeOverlayController(
+        scheduler=scheduler,
+        tracker=tracker,
+        overlay_factory=lambda _image: overlay,
+        cheatsheet=cheatsheet,
+        target_fps=40,
+        structure_fps=10,
+        good_frames_to_show=1,
+        frame_loop_factory=lambda *_args, **_kwargs: loop,
+    )
+    anchor = RealtimeLocalizationAnchor(
+        map_id="map_01_1st",
+        floor="1st",
+        template_position=(23.0, 34.0),
+        scale=0.7,
+        visible_template_bbox=(23.0, 34.0, 70.0, 56.0),
+        observation_bbox=(1, 2, 100, 80),
+        screenshot_region=(0, 0, 200, 200),
+        template_crop_offset=(3, 4),
+        template_from_screen=((0.7, 0.0, 22.3), (0.0, 0.7, 32.6)),
+        confidence=0.2,
+        captured_at=1.0,
+    )
+    context = TrackingContext(**{**_context().__dict__, "initial_anchor": anchor})
+    frame = _fast_frame(1, np.eye(3), trusted=False)
+    controller.start(context)
+
+    modes = []
+    for _ in range(5):
+        mode, hint = controller._choose_structure_mode(frame, time.monotonic())
+        modes.append(mode)
+        if mode == "global":
+            assert hint is None
+        else:
+            assert hint is not None
+            assert "template_from_screen" in hint
+        result = tracker.track_frame(
+            frame.frame,
+            tracking_hint=hint,
+            search_mode=mode,
+        )["result"]
+        if result["status"] == "lost":
+            controller._apply_high_structure_failure(None, mode)
+        else:
+            controller._apply_high_structure_result(
+                controller.generation,
+                frame,
+                mode,
+                result,
+            )
+
+    assert modes == ["micro", "micro", "wide", "wide", "global"]
+    assert controller.state == OverlayState.TRACKING
     controller.stop()
