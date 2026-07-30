@@ -226,8 +226,32 @@ class RealtimeTrackerSession:
         mode = str(search_mode).strip().lower()
         if mode not in {"auto", "micro", "wide", "global"}:
             raise ValueError(f"unsupported realtime search mode: {search_mode}")
+        locked_scale = None
+        if isinstance(hint_override, Mapping):
+            try:
+                candidate = float(hint_override.get("locked_scale", 0.0))
+            except (TypeError, ValueError):
+                candidate = 0.0
+            if candidate > 0 and np.isfinite(candidate):
+                locked_scale = candidate
         hint = None if mode == "global" else self._hint(hint_override)
-        if hint is None:
+        if hint is None and locked_scale is not None and mode != "global":
+            hint = self._hint()
+        if locked_scale is not None:
+            scale_candidates = [locked_scale]
+            search_window = None
+            if hint is not None:
+                x, y = hint.position
+                radius = hint.position_radius
+                search_window = (
+                    int(round(x)) - radius,
+                    int(round(y)) - radius,
+                    radius * 2 + 1,
+                    radius * 2 + 1,
+                )
+                if hint.template_anchor is not None:
+                    search_window = None
+        elif hint is None:
             scale_candidates: Sequence[float] = self._global_scales()
             search_window = None
         else:

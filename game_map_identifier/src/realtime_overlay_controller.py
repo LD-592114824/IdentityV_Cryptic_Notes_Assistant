@@ -52,6 +52,7 @@ class TrackingContext:
     template_from_route: np.ndarray
     capture: Callable[[], tuple[np.ndarray, CaptureGeometry]]
     initial_anchor: RealtimeLocalizationAnchor | None = None
+    locked_scale: float | None = None
     opacity: float = 0.62
     revision: str = ""
 
@@ -129,6 +130,7 @@ class RealtimeOverlayController:
         self._raw_anchor_position: tuple[float, float] | None = None
         self._raw_anchor_scale: float | None = None
         self._raw_anchor_bbox: tuple[int, int, int, int] | None = None
+        self._locked_scale: float | None = None
         self._structure_timestamps: deque[float] = deque(maxlen=40)
 
     @property
@@ -142,6 +144,40 @@ class RealtimeOverlayController:
     @property
     def generation(self) -> int:
         return self._generation
+
+    @property
+    def map_id(self) -> str | None:
+        return None if self._context is None else self._context.map_id
+
+    @property
+    def scale_locked(self) -> bool:
+        return self._locked_scale is not None
+
+    @property
+    def current_scale(self) -> float | None:
+        if self._locked_scale is not None:
+            return self._locked_scale
+        if self._raw_anchor_scale is not None:
+            return self._raw_anchor_scale
+        context = self._context
+        if context is not None and context.initial_anchor is not None:
+            return float(context.initial_anchor.scale)
+        return None
+
+    def set_scale_lock(self, scale: float | None) -> None:
+        previous = self._locked_scale
+        if scale is None:
+            self._locked_scale = None
+        else:
+            value = float(scale)
+            if not np.isfinite(value) or value <= 0:
+                raise ValueError("locked scale must be positive and finite")
+            self._locked_scale = value
+        if self.active and previous != self._locked_scale:
+            self._generation += 1
+            self._search_mode = "micro" if self._anchor_frame is not None else self._search_mode
+            self._search_failures = 0
+            self._stabilizer.reset()
 
     @property
     def performance(self) -> dict[str, float]:
@@ -195,6 +231,7 @@ class RealtimeOverlayController:
     def _begin_context(self, context: TrackingContext) -> None:
         self._generation += 1
         self._context = context
+        self.set_scale_lock(context.locked_scale)
         self._overlay = self._overlay_factory(context.route_image)
         self._stabilizer.reset()
         self._good_frames = 0
@@ -243,6 +280,7 @@ class RealtimeOverlayController:
             return
         if self._context is not None and self._context.identity == context.identity:
             self._context = context
+            self.set_scale_lock(context.locked_scale)
             return
         self._cancel_timer()
         # A running operation cannot be force-cancelled safely. Detach it; its
@@ -304,6 +342,17 @@ class RealtimeOverlayController:
         )
         return to_screen @ motion @ from_screen
 
+    @staticmethod
+    def _translation_only_motion(motion: np.ndarray) -> np.ndarray:
+        result = np.asarray(motion, dtype=np.float64).copy()
+        if result.shape != (3, 3):
+            raise ValueError("motion matrix must be 3x3")
+        result[0, 0] = 1.0
+        result[0, 1] = 0.0
+        result[1, 0] = 0.0
+        result[1, 1] = 1.0
+        return result
+
     def _tracking_hint_for(self, frame: FastFrame, mode: str) -> dict | None:
         context = self._context
         settings = (
@@ -339,37 +388,58 @@ class RealtimeOverlayController:
             initial = None if context is None else context.initial_anchor
             if initial is None or context is None or not initial.compatible_with(context.map_id):
                 return None
-            return initial.tracking_hint(
+            hint = initial.tracking_hint(
                 frame.geometry,
                 position_radius=position_radius,
                 scale_radius=scale_radius,
                 scale_step=scale_step,
             )
+            if self._locked_scale is not None:
+                hint["scale"] = self._locked_scale
+                hint["locked_scale"] = self._locked_scale
+                hint["scale_radius"] = 0.0
+            return hint
         motion = relative_motion(anchor, frame)
         if motion is None:
             return None
+        if self._locked_scale is not None:
+            motion = self._translation_only_motion(motion)
         try:
             position, scale = propagate_localizer_hint(
                 position=self._raw_anchor_position,
-                scale=self._raw_anchor_scale,
+                scale=(
+                    self._locked_scale
+                    if self._locked_scale is not None
+                    else self._raw_anchor_scale
+                ),
                 observation_bbox=self._raw_anchor_bbox,
                 motion=motion,
             )
         except ValueError:
             return None
-        return {
+        hint = {
             "position": list(position),
             "scale": scale,
             "position_radius": position_radius,
             "scale_radius": scale_radius,
             "scale_step": scale_step,
         }
+        if self._locked_scale is not None:
+            hint["scale"] = self._locked_scale
+            hint["locked_scale"] = self._locked_scale
+            hint["scale_radius"] = 0.0
+        return hint
 
     def _choose_structure_mode(self, frame: FastFrame, now: float) -> tuple[str, dict | None]:
         del now
         mode = self._search_mode
         if mode == "global":
-            return "global", None
+            return (
+                "global",
+                {"locked_scale": self._locked_scale}
+                if self._locked_scale is not None
+                else None,
+            )
         hint = self._tracking_hint_for(frame, mode)
         if hint is None:
             self._search_mode = "global"
@@ -479,6 +549,8 @@ class RealtimeOverlayController:
         motion = relative_motion(self._anchor_frame, frame)
         if motion is None:
             return
+        if self._locked_scale is not None:
+            motion = self._translation_only_motion(motion)
         matrix = self._screen_motion_matrix(frame, motion) @ self._screen_anchor_matrix
         context = self._context
         if context is not None and self._overlay.update(matrix, opacity=context.opacity):
@@ -619,7 +691,14 @@ class RealtimeOverlayController:
         if context is None:
             raise RuntimeError("realtime context is unavailable")
         frame, geometry = context.capture()
-        response = self._tracker.track_frame(frame)
+        response = self._tracker.track_frame(
+            frame,
+            tracking_hint=(
+                {"locked_scale": self._locked_scale}
+                if self._locked_scale is not None
+                else None
+            ),
+        )
         result = response.get("result")
         if not isinstance(result, dict):
             raise RuntimeError("realtime worker returned no tracking result")

@@ -110,6 +110,39 @@ def test_first_frame_uses_full_template_anchor_instead_of_global_search() -> Non
     )
 
 
+def test_locked_scale_uses_one_candidate_for_global_and_local_search() -> None:
+    calls = []
+
+    def fake(cfg, frame, map_id, **kwargs):
+        calls.append(kwargs)
+        return _payload(position=(20, 30), scale=0.7)
+
+    session = RealtimeTrackerSession(
+        _config(),
+        "map_01_1st",
+        template=_template(),
+        localize_fn=fake,
+    )
+
+    first = session.track(
+        np.zeros((10, 10, 3), dtype=np.uint8),
+        search_mode="global",
+        hint_override={"locked_scale": 0.7},
+    )
+    second = session.track(
+        np.zeros((10, 10, 3), dtype=np.uint8),
+        search_mode="micro",
+        hint_override={"locked_scale": 0.7},
+    )
+
+    assert first.status == "acquired"
+    assert second.status == "tracked"
+    assert calls[0]["scale_candidates"] == [0.7]
+    assert calls[0]["search_window"] is None
+    assert calls[1]["scale_candidates"] == [0.7]
+    assert calls[1]["search_window"] == (-5, 5, 51, 51)
+
+
 def test_small_motion_tracks_and_large_jump_requests_global_reacquire() -> None:
     values = iter([_payload(), _payload(position=(25, 35)), _payload(position=(300, 350))])
     session = RealtimeTrackerSession(

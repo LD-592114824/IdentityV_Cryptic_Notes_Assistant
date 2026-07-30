@@ -360,6 +360,10 @@ ORB 参数：
 6. 路线图按相同平移与缩放覆盖到游戏地图上；
 7. 再按一次热键关闭，恢复开启前的常态小抄。
 
+默认按 `F9` 可锁定最近一次可信结构匹配的缩放比例；再次按下解除。锁定后，后台
+`micro`、`wide` 和 `global` 校正都只使用一个比例候选，40 FPS 光流也只应用平移，
+适合玩家不再缩放游戏地图的使用方式。没有可信定位结果时不会进入锁定状态。
+
 覆盖窗为 Windows 原生分层窗口，置顶但不激活，鼠标点击和滚轮完全穿透，并使用
 `WDA_EXCLUDEFROMCAPTURE` 排除自身截图。若系统不支持安全的截图排除，实时模式会明确失败，
 不会使用可能产生自捕获的降级窗口。
@@ -382,7 +386,7 @@ ORB 参数：
   "realtime_overlay_freeze_timeout_ms": 500,
   "realtime_overlay_good_frames_to_show": 2,
   "realtime_overlay_scale_min": 0.48,
-  "realtime_overlay_scale_max": 0.95
+  "realtime_overlay_scale_max": 1.20
 }
 ```
 

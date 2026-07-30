@@ -333,6 +333,53 @@ def test_high_rate_mode_anchors_then_applies_fast_motion() -> None:
     controller.stop()
 
 
+def test_locked_scale_uses_single_global_scale_and_translation_only_motion() -> None:
+    scheduler = _FakeScheduler()
+    tracker = _FakeTracker([_good(position=(0, 0), status="acquired")])
+    overlay = _FakeOverlay()
+    cheatsheet = _FakeCheatsheet()
+    loop = _FakeFrameLoop()
+    controller = RealtimeOverlayController(
+        scheduler=scheduler,
+        tracker=tracker,
+        overlay_factory=lambda _image: overlay,
+        cheatsheet=cheatsheet,
+        target_fps=40,
+        structure_fps=10,
+        good_frames_to_show=1,
+        frame_loop_factory=lambda *_args, **_kwargs: loop,
+    )
+    context = TrackingContext(**{**_context().__dict__, "locked_scale": 0.7})
+    loop.packet = _fast_frame(1, np.eye(3), trusted=False)
+    controller.start(context)
+    controller._poll_high_rate()
+    deadline = time.monotonic() + 1.0
+    while controller._future is not None and not controller._future.done() and time.monotonic() < deadline:
+        time.sleep(0.005)
+    controller._poll_high_rate()
+
+    assert tracker.last_track_kwargs["search_mode"] == "global"
+    assert tracker.last_track_kwargs["tracking_hint"] == {"locked_scale": 0.7}
+    assert controller.scale_locked
+    assert controller.current_scale == 0.7
+    anchored = overlay.updates[-1][0].copy()
+
+    zoom_jitter = np.array(
+        [[1.05, 0.0, 5.0], [0.0, 1.05, -3.0], [0.0, 0.0, 1.0]]
+    )
+    loop.packet = _fast_frame(2, zoom_jitter, trusted=True)
+    controller._poll_high_rate()
+    moved = overlay.updates[-1][0]
+
+    assert moved[0, 0] == anchored[0, 0]
+    assert moved[1, 1] == anchored[1, 1]
+    assert moved[0, 2] == anchored[0, 2] + 5.0
+    assert moved[1, 2] == anchored[1, 2] - 3.0
+    controller.set_scale_lock(None)
+    assert not controller.scale_locked
+    controller.stop()
+
+
 def test_high_rate_start_uses_initial_anchor_then_expands_before_global() -> None:
     scheduler = _FakeScheduler()
     tracker = _FakeTracker([_bad(), _bad(), _bad(), _bad(), _good(status="acquired")])

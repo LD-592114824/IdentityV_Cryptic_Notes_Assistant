@@ -162,7 +162,8 @@ src/particle_filter.py
 旧 PNG/Base64 字段保留为兼容回退，不写入磁盘。会话会缓存预处理模板；若上层提供首次定位
 锚点，首帧会用“完整模板坐标 → 当前截图绝对坐标”变换执行多尺度 `micro` 搜索。局部连续
 失败后依次进入 `wide` 和 `global`；没有锚点时直接从 `global` 开始。正常纠偏使用光流预测
-位置继续执行 `micro` 搜索。
+位置继续执行 `micro` 搜索。`tracking_hint.locked_scale` 存在时，所有搜索层级只生成该
+单一比例候选，搜索层级只扩大位置范围。
 返回状态为 `acquired`、`tracked`、`lost` 或 `not_visible`，上层负责冻结、隐藏和自动恢复。
 
 也可在 Python 内直接调用 `localize_array(cfg, screenshot, map_id, save_debug=False)`。

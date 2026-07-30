@@ -55,6 +55,7 @@ HOTKEY_DEFAULTS = {
     "locate_first_floor": "F2",
     "locate_second_floor": "F5",
     "toggle_realtime_overlay": "F7",
+    "toggle_realtime_scale_lock": "F9",
 }
 HOTKEY_LABELS = {
     "recognize": "开始识别",
@@ -63,6 +64,7 @@ HOTKEY_LABELS = {
     "locate_first_floor": "一楼定位",
     "locate_second_floor": "二楼切换并定位",
     "toggle_realtime_overlay": "实时同比覆盖",
+    "toggle_realtime_scale_lock": "锁定实时缩放",
 }
 HOTKEY_KEYS = tuple(f"F{index}" for index in range(1, 13))
 
@@ -859,6 +861,7 @@ class GameMapIdentifierGUI(tk.Tk):
         self.last_cnn_scores: dict[str, float] = {}
         self._hotkeys = self._load_hotkeys()
         self._realtime_hotkey_listener = GlobalHotkeyListener()
+        self._scale_lock_hotkey_listener = GlobalHotkeyListener()
         self._hotkey_configuring = False
         self._hotkey_capture_action: Optional[str] = None
         self._hotkey_settings_window: Optional[tk.Toplevel] = None
@@ -867,6 +870,8 @@ class GameMapIdentifierGUI(tk.Tk):
         self._player_relocate_key_down = False
         self._second_floor_key_down = False
         self._realtime_overlay_key_down = False
+        self._scale_lock_key_down = False
+        self._realtime_scale_lock: Optional[tuple[str, float]] = None
         self._second_floor_location_pending = False
         self._second_floor_transition_constraint_active = False
         self._first_floor_side_door_constraint_active = False
@@ -1074,8 +1079,8 @@ class GameMapIdentifierGUI(tk.Tk):
             self.bind_all(f"<{key}>", self._handle_tk_hotkey)
         self.bind_all("<Return>", lambda _event: self.confirm_recognized_map())
         self.bind_all("<space>", lambda _event: self.confirm_recognized_map())
-        # Debug/development hotkeys intentionally disabled:
-        # F7 manual alignment, F9 save debug images, F10 save sample, F11 save pending sample.
+        # Old debug/development hotkeys remain disabled; F7 and F9 are now
+        # assigned to realtime overlay and realtime scale lock.
         self.bind_all("<Escape>", lambda _event: self._shutdown_application())
 
     def _load_hotkeys(self) -> dict[str, str]:
@@ -1096,15 +1101,26 @@ class GameMapIdentifierGUI(tk.Tk):
         return 0x70 + int(key[1:]) - 1
 
     def _restart_realtime_global_hotkey(self) -> None:
-        listener = self._realtime_hotkey_listener
-        registered = listener.start(
-            self._hotkey_virtual_key("toggle_realtime_overlay")
+        registrations = (
+            (
+                self._realtime_hotkey_listener,
+                "toggle_realtime_overlay",
+                "realtime overlay",
+            ),
+            (
+                self._scale_lock_hotkey_listener,
+                "toggle_realtime_scale_lock",
+                "realtime scale lock",
+            ),
         )
-        if not registered:
-            LOGGER.warning(
-                "RegisterHotKey failed for realtime overlay; falling back to polling (error=%s)",
-                listener.last_error,
-            )
+        for listener, action, label in registrations:
+            registered = listener.start(self._hotkey_virtual_key(action))
+            if not registered:
+                LOGGER.warning(
+                    "RegisterHotKey failed for %s; falling back to polling (error=%s)",
+                    label,
+                    listener.last_error,
+                )
 
     def _action_for_hotkey(self, key: str) -> Optional[str]:
         normalized = key.upper()
@@ -1141,6 +1157,8 @@ class GameMapIdentifierGUI(tk.Tk):
             self._request_second_floor_location()
         elif action == "toggle_realtime_overlay":
             self.toggle_realtime_overlay()
+        elif action == "toggle_realtime_scale_lock":
+            self.toggle_realtime_scale_lock()
 
     def _build_ambiguous_choice_panel(self, parent: ttk.Frame) -> None:
         self.ambiguous_choice_frame = ttk.LabelFrame(parent, text="易混淆地图人工锁定")
@@ -1572,6 +1590,7 @@ class GameMapIdentifierGUI(tk.Tk):
             self._poll_player_relocate_key()
             self._poll_second_floor_key()
             self._poll_realtime_overlay_key()
+            self._poll_scale_lock_key()
             self._poll_confirm_keys()
             self._poll_pf_motion_keys()
         finally:
@@ -1626,6 +1645,22 @@ class GameMapIdentifierGUI(tk.Tk):
         if pressed and not self._realtime_overlay_key_down:
             self._trigger_hotkey_action("toggle_realtime_overlay")
         self._realtime_overlay_key_down = pressed
+
+    def _poll_scale_lock_key(self) -> None:
+        listener = self._scale_lock_hotkey_listener
+        if listener.registered:
+            triggered = listener.pop_triggered()
+            if not self._hotkey_configuring:
+                for _ in range(triggered):
+                    self._trigger_hotkey_action("toggle_realtime_scale_lock")
+            self._scale_lock_key_down = False
+            return
+        pressed = self._is_global_key_down(
+            self._hotkey_virtual_key("toggle_realtime_scale_lock")
+        )
+        if pressed and not self._scale_lock_key_down:
+            self._trigger_hotkey_action("toggle_realtime_scale_lock")
+        self._scale_lock_key_down = pressed
 
     def _poll_pf_motion_keys(self) -> None:
         if not bool(self.project_config.app.get("semantic_cv_enable_particle_filter", True)):
@@ -2664,7 +2699,7 @@ class GameMapIdentifierGUI(tk.Tk):
         app = self.project_config.app
         cfg["realtime_tracking"] = {
             "global_scale_min": float(app.get("realtime_overlay_scale_min", 0.48)),
-            "global_scale_max": float(app.get("realtime_overlay_scale_max", 0.95)),
+            "global_scale_max": float(app.get("realtime_overlay_scale_max", 1.20)),
             "global_scale_step": float(app.get("realtime_overlay_global_scale_step", 0.03)),
             "position_radius": int(app.get("realtime_overlay_position_radius", 100)),
             "micro_position_radius": int(
@@ -2755,6 +2790,12 @@ class GameMapIdentifierGUI(tk.Tk):
             template_from_route=template_from_route,
             capture=capture_frame,
             initial_anchor=self._realtime_localization_anchors.get(map_id),
+            locked_scale=(
+                self._realtime_scale_lock[1]
+                if self._realtime_scale_lock is not None
+                and self._realtime_scale_lock[0] == map_id
+                else None
+            ),
             opacity=float(app.get("realtime_overlay_alpha", 0.62)),
             revision=f"{map_id}|{route_path}|{route_w}x{route_h}|{realtime_roi}",
         )
@@ -2767,7 +2808,12 @@ class GameMapIdentifierGUI(tk.Tk):
         try:
             context = self._build_realtime_tracking_context()
             self._realtime_overlay_controller.start(context)
-            if context.initial_anchor is not None:
+            if context.locked_scale is not None:
+                self.status_var.set(
+                    f"实时同比覆盖已开启，固定 scale={context.locked_scale:.4f}，"
+                    "只搜索地图位置。"
+                )
+            elif context.initial_anchor is not None:
                 self.status_var.set("实时同比覆盖已开启，正在使用首次定位锚点快速校正。")
             else:
                 self.status_var.set("实时同比覆盖已开启，缺少可用锚点，正在全局匹配当前地图画面。")
@@ -2778,6 +2824,44 @@ class GameMapIdentifierGUI(tk.Tk):
                 f"无法开启实时同比覆盖\n{exc}",
                 title="实时覆盖",
             )
+
+    def toggle_realtime_scale_lock(self) -> None:
+        try:
+            map_id = self._semantic_cv_map_id(self._active_floor_suffix)
+        except RuntimeError as exc:
+            self.status_var.set(f"无法锁定实时缩放：{exc}")
+            return
+
+        current = self._realtime_scale_lock
+        if current is not None and current[0] == map_id:
+            self._realtime_scale_lock = None
+            self._realtime_overlay_controller.set_scale_lock(None)
+            self.status_var.set("已解除实时缩放锁定；恢复多尺度结构搜索。")
+            return
+
+        scale = None
+        if (
+            self._realtime_overlay_controller.active
+            and self._realtime_overlay_controller.map_id == map_id
+        ):
+            scale = self._realtime_overlay_controller.current_scale
+        if scale is None:
+            anchor = self._realtime_localization_anchors.get(map_id)
+            if anchor is not None:
+                scale = anchor.scale
+        if scale is None:
+            self.status_var.set(
+                "无法锁定实时缩放：请先完成一次 F2 定位或 F7 可信匹配。"
+            )
+            return
+
+        self._realtime_scale_lock = (map_id, float(scale))
+        self._realtime_overlay_controller.set_scale_lock(float(scale))
+        lock_key = self._hotkeys.get("toggle_realtime_scale_lock", "F9")
+        self.status_var.set(
+            f"已锁定 {map_id} 实时缩放 scale={float(scale):.4f}；"
+            f"结构匹配只搜索位置，{lock_key} 可解除。"
+        )
 
     def _refresh_realtime_overlay_context(self) -> None:
         if not self._realtime_overlay_controller.active:
@@ -2808,14 +2892,18 @@ class GameMapIdentifierGUI(tk.Tk):
         if state == OverlayState.TRACKING:
             performance = self._realtime_overlay_controller.performance
             if performance["fast_fps"] > 0:
+                lock_text = " / 缩放已锁" if self._realtime_overlay_controller.scale_locked else ""
                 label = (
                     f"实时覆盖 {performance['fast_fps']:.0f} FPS"
-                    f" / 结构 {performance['structure_fps']:.1f} ({key}关闭)"
+                    f" / 结构 {performance['structure_fps']:.1f}{lock_text} ({key}关闭)"
                 )
         self.realtime_overlay_button_var.set(label)
         if state != self._last_realtime_overlay_state:
             if state == OverlayState.TRACKING:
-                self.status_var.set("实时同比覆盖正在跟踪地图平移与缩放。")
+                if self._realtime_overlay_controller.scale_locked:
+                    self.status_var.set("实时同比覆盖正在固定缩放并跟踪地图平移。")
+                else:
+                    self.status_var.set("实时同比覆盖正在跟踪地图平移与缩放。")
             elif state == OverlayState.PAUSED_NOT_VISIBLE:
                 self.status_var.set("未检测到游戏地图，覆盖已隐藏；地图重开后会自动恢复。")
             self._last_realtime_overlay_state = state
@@ -2986,6 +3074,7 @@ class GameMapIdentifierGUI(tk.Tk):
 
     def _shutdown_application(self) -> None:
         self._realtime_hotkey_listener.stop()
+        self._scale_lock_hotkey_listener.stop()
         self._realtime_overlay_controller.shutdown()
         self._stop_semantic_cv_worker()
         self.destroy()
