@@ -17,6 +17,12 @@
 - 支持玩家色标检测，并把玩家位置映射到路线图坐标。
 - PyInstaller 可构建不依赖用户 Python 环境的 Windows 包。
 
+玩家位置链路使用 `game_map_localizer/player_marker_yolo_runs/.../best_opset12.onnx`。
+定位器先在当前地图 ROI 上用 OpenCV DNN 执行 YOLO 推理，识别 `player_1` 至
+`player_4` 的色标框并进行 NMS；随后将色标中心由 ROI 坐标按定位得到的
+`top_left + scale` 映射到干净模板，再用每张地图的模板到路线图仿射标定映射到
+小抄路线图坐标，最后由 GUI 将玩家标记绘制到透明、鼠标穿透的路线虚像上。
+
 ## 系统结构
 
 ```mermaid
@@ -32,7 +38,9 @@ flowchart LR
     H --> J["候选重排"]
     I --> J
     J --> K["受限仿射微调"]
-    K --> L["路线图透明虚像"]
+    K --> L["YOLO 玩家色标检测"]
+    L --> M["ROI -> 模板 -> 路线图坐标映射"]
+    M --> N["路线图透明虚像"]
 ```
 
 工程由两个模块组成：
@@ -86,12 +94,17 @@ pip install -r game_map_identifier\requirements.txt
 pip install -r game_map_localizer\requirements.txt
 ```
 
-运行 GUI：
+运行 GUI（建议管理员权限）：
 
 ```powershell
 cd game_map_identifier
 python run_app.py
 ```
+
+管理员身份运行已打包程序：下载 [Releases](https://github.com/LD-592114824/IdentityV_Cryptic_Notes_Assistant/releases)
+中的用户包，解压后右键 `以管理员身份启动工具.bat`。也可以右键
+`GameMapIdentifier.exe`，选择“以管理员身份运行”。管理员权限主要用于稳定获取
+游戏窗口截图和创建置顶、鼠标穿透的虚像窗口。
 
 当前配置使用相对路径，可从克隆后的仓库直接解析 `assets`、`models` 和同级定位器。首次定位时可能需要按实际游戏窗口设置地图 ROI，并确认当前分辨率对应的 scale。
 
@@ -127,6 +140,11 @@ python -m pytest tests -q
 CNN 训练标签测试会导入 PyTorch 训练脚本；只运行应用不需要安装 PyTorch。
 
 ## 构建 Windows 用户包
+
+普通用户无需安装 Python：直接下载 Releases 中的
+`IdentityV_Cryptic_Notes_Assistant_V4.3.zip`，解压后运行管理员启动脚本即可。仓库
+同时保留完整 Python 源码、测试、配置和 PyInstaller spec，开发者可以按下面步骤
+修改算法并重新构建。
 
 主程序和定位器分别构建：
 
