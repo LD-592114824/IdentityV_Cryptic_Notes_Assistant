@@ -142,9 +142,15 @@ CNN 训练标签测试会导入 PyTorch 训练脚本；只运行应用不需要�
 ## 构建 Windows 用户包
 
 普通用户无需安装 Python：直接下载 Releases 中的
-`IdentityV_Cryptic_Notes_Assistant_V4.3.zip`，解压后运行管理员启动脚本即可。仓库
+`IdentityV_Cryptic_Notes_Assistant_V4.3_Windows_x64.zip`，解压后运行管理员启动脚本即可。仓库
 同时保留完整 Python 源码、测试、配置和 PyInstaller spec，开发者可以按下面步骤
 修改算法并重新构建。
+
+二次开发时请从 `main` 分支克隆源码，不要以 Release 中的冻结 EXE 作为开发环境。
+仓库包含定位、识别、玩家检测、坐标映射、GUI、配置工具和测试代码；ONNX 是运行
+模型，训练脚本位于各模块 `tools` 目录。允许学习、修改和非商业再分发，但须保留
+原作者及项目来源说明，不得将原程序或轻微修改版本二次贩卖。游戏图片等第三方素材
+仍受其各自权利约束。
 
 主程序和定位器分别构建：
 
