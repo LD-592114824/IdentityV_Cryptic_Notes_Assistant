@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "description": "Global affine transform from fixed full-view game ROI coordinates to clean template map coordinates.",
+  "global": {
+    "type": "affine_2x3",
+    "matrix": [
+      [
+        0.6649950512735361,
+        6.483474102942098e-05,
+        -58.3610992717141
+      ],
+      [
+        -0.00011567102737821123,
+        0.6659194711699729,
+        65.37016134439025
+      ]
+    ],
+    "source_map_id": "map_04_1st",
+    "unknown_points": [
+      [
+        232.382,
+        168.429
+      ],
+      [
+        530.854,
+        1042.554
+      ],
+      [
+        746.181,
+        718.488
+      ],
+      [
+        1046.785,
+        375.234
+      ]
+    ],
+    "template_points": [
+      [
+        96.235,
+        177.56
+      ],
+      [
+        295.482,
+        760.392
+      ],
+      [
+        436.446,
+        542.169
+      ],
+      [
+        638.404,
+        315.813
+      ]
+    ],
+    "unknown_image": null,
+    "template_image": "data/templates/first_floor/map_04_1st.png",
+    "app_config": "config/config.json",
+    "created_at": "20260702_002104_418"
+  }
+}

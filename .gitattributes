@@ -1,0 +1,5 @@
+*.onnx filter=lfs diff=lfs merge=lfs -text
+*.npy -text
+*.png -text
+*.jpg -text
+*.jpeg -text

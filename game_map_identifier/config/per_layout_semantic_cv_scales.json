@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "description": "Current fixed ROI-to-clean-template scales. Point-pair translation, rotation, and affine terms are not included.",
+  "layouts": {
+    "map_01_1st": {
+      "scale": 0.6262499094009399,
+      "source": "reviewed_semantic"
+    },
+    "map_01_2nd": {
+      "scale": 0.6244999170303345,
+      "source": "structure_review"
+    },
+    "map_02_1st": {
+      "scale": 0.6244999170303345,
+      "source": "per_layout_report"
+    },
+    "map_02_2nd": {
+      "scale": 0.626,
+      "source": "per_layout_report"
+    },
+    "map_03_1st": {
+      "scale": 0.639882,
+      "source": "per_layout_report"
+    },
+    "map_03_2nd": {
+      "scale": 0.555247,
+      "source": "per_layout_report"
+    },
+    "map_04_1st": {
+      "scale": 0.6244999170303345,
+      "source": "per_layout_report"
+    },
+    "map_04_2nd": {
+      "scale": 0.6244999170303345,
+      "source": "per_layout_report"
+    },
+    "map_05_1st": {
+      "scale": 0.624,
+      "source": "reviewed_semantic"
+    },
+    "map_05_2nd": {
+      "scale": 0.6244999170303345,
+      "source": "confirmed_2560x1440"
+    },
+    "map_06_1st": {
+      "scale": 0.62430954,
+      "source": "real_map_point_pairs_20260808"
+    },
+    "map_06_2nd": {
+      "scale": 0.593583286,
+      "source": "real_map_point_pairs_20260808"
+    },
+    "map_07_1st": {
+      "scale": 0.6250667010366348,
+      "source": "auto_point_pairs_20260804_130134"
+    },
+    "map_07_2nd": {
+      "scale": 0.628,
+      "source": "per_layout_report"
+    },
+    "map_08_1st": {
+      "scale": 0.625,
+      "source": "per_layout_report"
+    },
+    "map_08_2nd": {
+      "scale": 0.6281050768653909,
+      "source": "structure_review"
+    },
+    "map_09_1st": {
+      "scale": 0.6238565444946289,
+      "source": "manual_scale_calibration_20260806"
+    },
+    "map_09_2nd": {
+      "scale": 0.6236515045166016,
+      "source": "manual_scale_calibration_20260806"
+    },
+    "map_10_1st": {
+      "scale": 0.6262499094009399,
+      "source": "structure_review"
+    },
+    "map_10_2nd": {
+      "scale": 0.625,
+      "source": "per_layout_report"
+    },
+    "map_11_1st": {
+      "scale": 0.6263773520325914,
+      "source": "manual_point_pairs_scale_only"
+    },
+    "map_11_2nd": {
+      "scale": 0.628,
+      "source": "per_layout_report"
+    },
+    "map_12_1st": {
+      "scale": 0.6244999170303345,
+      "source": "confirmed_2560x1440"
+    },
+    "map_12_2nd": {
+      "scale": 0.624074,
+      "source": "per_layout_report"
+    },
+    "map_13_2nd": {
+      "scale": 0.621,
+      "source": "per_layout_report"
+    },
+    "map_14_1st": {
+      "scale": 0.6262499094009399,
+      "source": "per_layout_report"
+    },
+    "map_14_2nd": {
+      "scale": 0.6262499094009399,
+      "source": "per_layout_report"
+    },
+    "map_15_1st": {
+      "scale": 0.6222499012947083,
+      "source": "per_layout_report"
+    },
+    "map_15_2nd": {
+      "scale": 0.6222499012947083,
+      "source": "per_layout_report"
+    },
+    "map_16_2nd": {
+      "scale": 0.625037,
+      "source": "per_layout_report"
+    },
+    "map_17_1st": {
+      "scale": 0.629,
+      "source": "reviewed_semantic"
+    },
+    "map_17_2nd": {
+      "scale": 0.5774999260902405,
+      "source": "structure_review"
+    },
+    "map_18_1st": {
+      "scale": 0.65677,
+      "source": "per_layout_report"
+    },
+    "map_18_2nd": {
+      "scale": 0.636,
+      "source": "per_layout_report"
+    },
+    "map_19_1st": {
+      "scale": 0.659,
+      "source": "per_layout_report"
+    },
+    "map_19_2nd": {
+      "scale": 0.6515854328133016,
+      "source": "manual_point_pairs_scale_only"
+    },
+    "map_20_1st": {
+      "scale": 0.6794507503509521,
+      "source": "manual_structure_point_pairs_scale_only"
+    },
+    "map_20_2nd": {
+      "scale": 0.691509485244751,
+      "source": "manual_structure_point_pairs_scale_only"
+    },
+    "map_21_1st": {
+      "scale": 0.6502303066659975,
+      "source": "manual_point_pairs_scale_only"
+    },
+    "map_21_2nd": {
+      "scale": 0.652,
+      "source": "per_layout_report"
+    },
+    "map_22_1st": {
+      "scale": 0.66,
+      "source": "reviewed_semantic"
+    },
+    "map_22_2nd": {
+      "scale": 0.6610692143440247,
+      "source": "manual_scale_calibration_20260806"
+    },
+    "map_23_1st": {
+      "scale": 0.6435174942016602,
+      "source": "manual_structure_scale_calibration_20260807"
+    },
+    "map_23_2nd": {
+      "scale": 0.6294743418693542,
+      "source": "manual_structure_scale_calibration_20260807"
+    },
+    "map_24_1st": {
+      "scale": 0.714765,
+      "source": "per_layout_report"
+    },
+    "map_24_2nd": {
+      "scale": 0.74693,
+      "source": "per_layout_report"
+    },
+    "map_25_1st": {
+      "scale": 0.6302499175071716,
+      "source": "auto_search_fine_20260805"
+    },
+    "map_25_2nd": {
+      "scale": 0.5272787599226003,
+      "source": "structure_only_point_pairs_20260805"
+    },
+    "map_26_1st": {
+      "scale": 0.711897,
+      "source": "per_layout_report"
+    },
+    "map_26_2nd": {
+      "scale": 0.7534993886947632,
+      "source": "manual_point_pairs_scale_only"
+    },
+    "map_27_1st": {
+      "scale": 0.76566,
+      "source": "per_layout_report"
+    },
+    "map_27_2nd": {
+      "scale": 0.7521369932701099,
+      "source": "structure_only_point_pairs_20260805"
+    },
+    "map_28_1st": {
+      "scale": 0.605314,
+      "source": "per_layout_report"
+    },
+    "map_28_2nd": {
+      "scale": 0.543106,
+      "source": "per_layout_report"
+    }
+  },
+  "missing_layouts": [
+    "map_13_1st",
+    "map_16_1st"
+  ]
+}

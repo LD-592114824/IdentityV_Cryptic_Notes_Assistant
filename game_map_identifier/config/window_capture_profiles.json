@@ -1,0 +1,100 @@
+{
+  "profiles": {
+    "第五人格|1920x1080": {
+      "window_title": "第五人格",
+      "client_size": [
+        1920,
+        1080
+      ],
+      "cnn_reference_size": [
+        2560,
+        1351
+      ],
+      "alignment_reference_size": [
+        2560,
+        1440
+      ],
+      "confirmed_at": "20260809_125845_695"
+    },
+    "第五人格|1536x864": {
+      "window_title": "第五人格",
+      "client_size": [
+        1536,
+        864
+      ],
+      "cnn_reference_size": [
+        2560,
+        1351
+      ],
+      "alignment_reference_size": [
+        2560,
+        1440
+      ],
+      "confirmed_at": "20260805_230351_267"
+    },
+    "第五人格|2560x1440": {
+      "window_title": "第五人格",
+      "client_size": [
+        2560,
+        1440
+      ],
+      "cnn_reference_size": [
+        2560,
+        1351
+      ],
+      "alignment_reference_size": [
+        2560,
+        1440
+      ],
+      "confirmed_at": "20260809_131006_689"
+    },
+    "第五人格|2048x1152": {
+      "window_title": "第五人格",
+      "client_size": [
+        2048,
+        1152
+      ],
+      "cnn_reference_size": [
+        2560,
+        1351
+      ],
+      "alignment_reference_size": [
+        2560,
+        1440
+      ],
+      "confirmed_at": "20260809_135336_990"
+    },
+    "诡异TV：连五台机的囚徒来 261_第五人格 和另外 3 个页面 - 个人 - Microsoft​ Edge|1920x1032": {
+      "window_title": "诡异TV：连五台机的囚徒来 261_第五人格 和另外 3 个页面 - 个人 - Microsoft​ Edge",
+      "client_size": [
+        1920,
+        1032
+      ],
+      "cnn_reference_size": [
+        2560,
+        1351
+      ],
+      "alignment_reference_size": [
+        2560,
+        1440
+      ],
+      "confirmed_at": "20260808_112714_986"
+    },
+    "第五人格|1919x1080": {
+      "window_title": "第五人格",
+      "client_size": [
+        1919,
+        1080
+      ],
+      "cnn_reference_size": [
+        2560,
+        1351
+      ],
+      "alignment_reference_size": [
+        2560,
+        1440
+      ],
+      "confirmed_at": "20260809_024833_523"
+    }
+  }
+}

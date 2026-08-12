@@ -1,0 +1,354 @@
+{
+  "map_01": {
+    "name": "地图1",
+    "full_image": "assets/maps/full/map_01.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      5,
+      402,
+      249,
+      466
+    ],
+    "door_1_corridor_roi": [
+      256,
+      73,
+      212,
+      158
+    ]
+  },
+  "map_02": {
+    "name": "地图2",
+    "full_image": "assets/maps/full/map_02.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      20,
+      20,
+      268,
+      230
+    ],
+    "door_1_corridor_roi": [
+      218,
+      271,
+      216,
+      159
+    ]
+  },
+  "map_03": {
+    "name": "地图3",
+    "full_image": "assets/maps/full/map_03.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      804,
+      398,
+      209,
+      263
+    ],
+    "door_1_corridor_roi": [
+      65,
+      199,
+      215,
+      153
+    ]
+  },
+  "map_04": {
+    "name": "地图4",
+    "full_image": "assets/maps/full/map_04.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_corridor_roi": [
+      156,
+      189,
+      212,
+      159
+    ]
+  },
+  "map_05": {
+    "name": "地图5",
+    "full_image": "assets/maps/full/map_05.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      55,
+      1,
+      301,
+      265
+    ],
+    "door_1_corridor_roi": [
+      105,
+      603,
+      376,
+      376
+    ]
+  },
+  "map_06": {
+    "name": "地图6",
+    "full_image": "assets/maps/full/map_06.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      156,
+      602,
+      206,
+      324
+    ],
+    "door_1_corridor_roi": [
+      140,
+      289,
+      212,
+      159
+    ]
+  },
+  "map_07": {
+    "name": "地图7",
+    "full_image": "assets/maps/full/map_07.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      692,
+      379,
+      228,
+      229
+    ],
+    "door_1_corridor_roi": [
+      332,
+      200,
+      201,
+      189
+    ]
+  },
+  "map_08": {
+    "name": "地图8",
+    "full_image": "assets/maps/full/map_08.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      1286,
+      415,
+      218,
+      175
+    ],
+    "door_1_corridor_roi": [
+      212,
+      95,
+      200,
+      188
+    ]
+  },
+  "map_09": {
+    "name": "地图9",
+    "full_image": "assets/maps/full/map_09.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      490,
+      379,
+      217,
+      213
+    ],
+    "door_1_corridor_roi": [
+      381,
+      274,
+      204,
+      186
+    ]
+  },
+  "map_10": {
+    "name": "地图10",
+    "full_image": "assets/maps/full/map_10.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      41,
+      114,
+      296,
+      302
+    ],
+    "door_1_corridor_roi": [
+      179,
+      247,
+      204,
+      188
+    ]
+  },
+  "map_11": {
+    "name": "地图11",
+    "full_image": "assets/maps/full/map_11.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      605,
+      123,
+      274,
+      232
+    ],
+    "door_1_corridor_roi": [
+      332,
+      352,
+      250,
+      208
+    ]
+  },
+  "map_12": {
+    "name": "地图12",
+    "full_image": "assets/maps/full/map_12.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      380,
+      732,
+      245,
+      227
+    ],
+    "door_1_corridor_roi": [
+      142,
+      390,
+      227,
+      238
+    ]
+  },
+  "map_13": {
+    "name": "地图13",
+    "full_image": "assets/maps/full/map_13.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      472,
+      42,
+      103,
+      209
+    ],
+    "door_1_corridor_roi": [
+      402,
+      140,
+      252,
+      247
+    ]
+  },
+  "map_14": {
+    "name": "地图14",
+    "full_image": "assets/maps/full/map_14.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      497,
+      66,
+      259,
+      235
+    ],
+    "door_1_corridor_roi": [
+      173,
+      106,
+      297,
+      237
+    ]
+  },
+  "map_15": {
+    "name": "地图15",
+    "full_image": "assets/maps/full/map_15.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      494,
+      4,
+      132,
+      238
+    ],
+    "door_1_corridor_roi": [
+      545,
+      59,
+      36,
+      121
+    ]
+  },
+  "map_16": {
+    "name": "地图16",
+    "full_image": "assets/maps/full/map_16.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      407,
+      8,
+      174,
+      252
+    ],
+    "door_1_corridor_roi": [
+      419,
+      60,
+      89,
+      75
+    ]
+  }
+}

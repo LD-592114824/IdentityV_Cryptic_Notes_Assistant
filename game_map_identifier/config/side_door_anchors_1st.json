@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "description": "Manual full-map side-door anchor points. Points are full-map image pixel coordinates.",
+  "anchors": {
+    "map_01_1st": {
+      "point": [
+        811.25,
+        574.0
+      ],
+      "full_image": "data/templates/first_floor/map_01_1st.png",
+      "template_image": null,
+      "source": "manual_click"
+    },
+    "map_02_1st": {
+      "point": [
+        605.5,
+        456.25
+      ],
+      "full_image": "data/templates/first_floor/map_02_1st.png",
+      "template_image": null,
+      "source": "manual_click"
+    },
+    "map_03_1st": {
+      "point": [
+        393.25,
+        167.75
+      ],
+      "full_image": "data/templates/first_floor/map_03_1st.png",
+      "template_image": null,
+      "source": "manual_click"
+    },
+    "map_04_1st": {
+      "point": [
+        91.0,
+        115.0
+      ],
+      "full_image": "data/templates/first_floor/map_04_1st.png",
+      "template_image": null,
+      "source": "manual_click"
+    },
+    "map_05_1st": {
+      "point": [
+        74.25,
+        496.0
+      ],
+      "full_image": "data/templates/first_floor/map_05_1st.png",
+      "template_image": null,
+      "source": "manual_click"
+    },
+    "map_06_1st": {
+      "point": [
+        207.25,
+        237.75
+      ],
+      "full_image": "data/templates/first_floor/map_06_1st.png",
+      "template_image": null,
+      "source": "manual_click"
+    },
+    "map_07_1st": {
+      "point": [
+        589.25,
+        469.5
+      ],
+      "full_image": "data/templates/first_floor/map_07_1st.png",
+      "template_image": null,
+      "source": "manual_click"
+    },
+    "map_08_1st": {
+      "point": [
+        499.67,
+        688.5
+      ],
+      "full_image": "data/templates/first_floor/map_08_1st.png",
+      "template_image": null,
+      "source": "manual_click"
+    },
+    "map_09_1st": {
+      "point": [
+        460.67,
+        216.67
+      ],
+      "full_image": "data/templates/first_floor/map_09_1st.png",
+      "template_image": null,
+      "source": "manual_click"
+    },
+    "map_10_1st": {
+      "point": [
+        188.17,
+        80.0
+      ],
+      "full_image": "data/templates/first_floor/map_10_1st.png",
+      "template_image": null,
+      "source": "manual_click"
+    },
+    "map_11_1st": {
+      "point": [
+        136.0,
+        303.83
+      ],
+      "full_image": "data/templates/first_floor/map_11_1st.png",
+      "template_image": null,
+      "source": "manual_click"
+    },
+    "map_12_1st": {
+      "point": [
+        509.33,
+        462.33
+      ],
+      "full_image": "data/templates/first_floor/map_12_1st.png",
+      "template_image": null,
+      "source": "manual_click"
+    },
+    "map_13_1st": {
+      "point": [
+        453.83,
+        46.83
+      ],
+      "full_image": "data/templates/first_floor/map_13_1st.png",
+      "template_image": null,
+      "source": "manual_click"
+    },
+    "map_14_1st": {
+      "point": [
+        397.67,
+        119.0
+      ],
+      "full_image": "data/templates/first_floor/map_14_1st.png",
+      "template_image": null,
+      "source": "manual_click"
+    },
+    "map_15_1st": {
+      "point": [
+        816.67,
+        435.33
+      ],
+      "full_image": "data/templates/first_floor/map_15_1st.png",
+      "template_image": null,
+      "source": "manual_click"
+    },
+    "map_16_1st": {
+      "point": [
+        48.5,
+        455.5
+      ],
+      "full_image": "data/templates/first_floor/map_16_1st.png",
+      "template_image": null,
+      "source": "manual_click"
+    },
+    "map_17_1st": {
+      "point": [
+        330.33,
+        222.17
+      ],
+      "full_image": "data/templates/first_floor/map_17_1st.png",
+      "template_image": null,
+      "source": "manual_click"
+    }
+  }
+}

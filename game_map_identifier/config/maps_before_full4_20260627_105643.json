@@ -1,0 +1,310 @@
+{
+  "map_01": {
+    "name": "??1",
+    "full_image": "assets/maps/full/map_01.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      5,
+      402,
+      249,
+      466
+    ],
+    "door_1_corridor_roi": [
+      606,
+      390,
+      94,
+      35
+    ]
+  },
+  "map_02": {
+    "name": "??2",
+    "full_image": "assets/maps/full/map_02.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      20,
+      20,
+      268,
+      230
+    ],
+    "door_1_corridor_roi": [
+      482,
+      302,
+      76,
+      65
+    ]
+  },
+  "map_03": {
+    "name": "??3",
+    "full_image": "assets/maps/full/map_03.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      804,
+      398,
+      209,
+      263
+    ],
+    "door_1_corridor_roi": [
+      337,
+      75,
+      101,
+      119
+    ]
+  },
+  "map_04": {
+    "name": "??4",
+    "full_image": "assets/maps/full/map_04.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_corridor_roi": [
+      30,
+      0,
+      101,
+      49
+    ]
+  },
+  "map_05": {
+    "name": "??5",
+    "full_image": "assets/maps/full/map_05.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      55,
+      1,
+      301,
+      265
+    ],
+    "door_1_corridor_roi": [
+      104,
+      292,
+      242,
+      88
+    ]
+  },
+  "map_06": {
+    "name": "??6",
+    "full_image": "assets/maps/full/map_06.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      156,
+      602,
+      206,
+      324
+    ],
+    "door_1_corridor_roi": [
+      47,
+      366,
+      120,
+      34
+    ]
+  },
+  "map_07": {
+    "name": "??7",
+    "full_image": "assets/maps/full/map_07.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      692,
+      379,
+      228,
+      229
+    ],
+    "door_1_corridor_roi": [
+      321,
+      512,
+      37,
+      88
+    ]
+  },
+  "map_08": {
+    "name": "??8",
+    "full_image": "assets/maps/full/map_08.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      1286,
+      415,
+      218,
+      175
+    ],
+    "door_1_corridor_roi": [
+      423,
+      332,
+      29,
+      78
+    ]
+  },
+  "map_09": {
+    "name": "??9",
+    "full_image": "assets/maps/full/map_09.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      490,
+      379,
+      217,
+      213
+    ],
+    "door_1_corridor_roi": [
+      293,
+      128,
+      76,
+      56
+    ]
+  },
+  "map_10": {
+    "name": "??10",
+    "full_image": "assets/maps/full/map_10.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      41,
+      114,
+      296,
+      302
+    ],
+    "door_1_corridor_roi": [
+      63,
+      28,
+      32,
+      85
+    ]
+  },
+  "map_11": {
+    "name": "??11",
+    "full_image": "assets/maps/full/map_11.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      605,
+      123,
+      274,
+      232
+    ],
+    "door_1_corridor_roi": [
+      224,
+      244,
+      39,
+      139
+    ]
+  },
+  "map_12": {
+    "name": "??12",
+    "full_image": "assets/maps/full/map_12.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      380,
+      732,
+      245,
+      227
+    ],
+    "door_1_corridor_roi": [
+      409,
+      467,
+      39,
+      152
+    ]
+  },
+  "map_13": {
+    "name": "??13",
+    "full_image": "assets/maps/full/map_13.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      472,
+      42,
+      103,
+      209
+    ],
+    "door_1_corridor_roi": [
+      370,
+      11,
+      46,
+      136
+    ]
+  },
+  "map_14": {
+    "name": "??14",
+    "full_image": "assets/maps/full/map_14.png",
+    "feature_roi": [
+      100,
+      100,
+      300,
+      300
+    ],
+    "door_1_roi": [
+      497,
+      66,
+      259,
+      235
+    ],
+    "door_1_corridor_roi": [
+      391,
+      6,
+      104,
+      78
+    ]
+  }
+}

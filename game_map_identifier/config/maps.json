@@ -1,0 +1,618 @@
+﻿{
+    "map_01":  {
+                   "name":  "??1",
+                   "full_image":  "data/templates/first_floor/map_01_1st.png",
+                   "feature_roi":  [
+                                       100,
+                                       100,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      5,
+                                      402,
+                                      249,
+                                      466
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               606,
+                                               390,
+                                               94,
+                                               35
+                                           ]
+               },
+    "map_02":  {
+                   "name":  "??2",
+                   "full_image":  "data/templates/first_floor/map_02_1st.png",
+                   "feature_roi":  [
+                                       100,
+                                       100,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      20,
+                                      20,
+                                      268,
+                                      230
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               482,
+                                               302,
+                                               76,
+                                               65
+                                           ]
+               },
+    "map_03":  {
+                   "name":  "??3",
+                   "full_image":  "data/templates/first_floor/map_03_1st.png",
+                   "feature_roi":  [
+                                       100,
+                                       100,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      804,
+                                      398,
+                                      209,
+                                      263
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               337,
+                                               75,
+                                               101,
+                                               119
+                                           ]
+               },
+    "map_04":  {
+                   "name":  "??4",
+                   "full_image":  "data/templates/first_floor/map_04_1st.png",
+                   "feature_roi":  [
+                                       100,
+                                       100,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      100,
+                                      100,
+                                      300,
+                                      300
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               30,
+                                               0,
+                                               101,
+                                               49
+                                           ]
+               },
+    "map_05":  {
+                   "name":  "??5",
+                   "full_image":  "data/templates/first_floor/map_05_1st.png",
+                   "feature_roi":  [
+                                       100,
+                                       100,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      55,
+                                      1,
+                                      301,
+                                      265
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               104,
+                                               292,
+                                               242,
+                                               88
+                                           ]
+               },
+    "map_06":  {
+                   "name":  "??6",
+                   "full_image":  "data/templates/first_floor/map_06_1st.png",
+                   "feature_roi":  [
+                                       100,
+                                       100,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      156,
+                                      602,
+                                      206,
+                                      324
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               47,
+                                               366,
+                                               120,
+                                               34
+                                           ]
+               },
+    "map_07":  {
+                   "name":  "??7",
+                   "full_image":  "data/templates/first_floor/map_07_1st.png",
+                   "feature_roi":  [
+                                       100,
+                                       100,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      692,
+                                      379,
+                                      228,
+                                      229
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               321,
+                                               512,
+                                               37,
+                                               88
+                                           ]
+               },
+    "map_08":  {
+                   "name":  "??8",
+                   "full_image":  "data/templates/first_floor/map_08_1st.png",
+                   "feature_roi":  [
+                                       100,
+                                       100,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      1286,
+                                      415,
+                                      218,
+                                      175
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               423,
+                                               332,
+                                               29,
+                                               78
+                                           ]
+               },
+    "map_09":  {
+                   "name":  "??9",
+                   "full_image":  "data/templates/first_floor/map_09_1st.png",
+                   "feature_roi":  [
+                                       100,
+                                       100,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      490,
+                                      379,
+                                      217,
+                                      213
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               293,
+                                               128,
+                                               76,
+                                               56
+                                           ]
+               },
+    "map_10":  {
+                   "name":  "??10",
+                   "full_image":  "data/templates/first_floor/map_10_1st.png",
+                   "feature_roi":  [
+                                       100,
+                                       100,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      41,
+                                      114,
+                                      296,
+                                      302
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               63,
+                                               28,
+                                               32,
+                                               85
+                                           ]
+               },
+    "map_11":  {
+                   "name":  "??11",
+                   "full_image":  "data/templates/first_floor/map_11_1st.png",
+                   "feature_roi":  [
+                                       100,
+                                       100,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      605,
+                                      123,
+                                      274,
+                                      232
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               224,
+                                               244,
+                                               39,
+                                               139
+                                           ]
+               },
+    "map_12":  {
+                   "name":  "??12",
+                   "full_image":  "data/templates/first_floor/map_12_1st.png",
+                   "feature_roi":  [
+                                       100,
+                                       100,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      380,
+                                      732,
+                                      245,
+                                      227
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               409,
+                                               467,
+                                               39,
+                                               152
+                                           ]
+               },
+    "map_13":  {
+                   "name":  "??13",
+                   "full_image":  "data/templates/first_floor/map_13_1st.png",
+                   "feature_roi":  [
+                                       100,
+                                       100,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      472,
+                                      42,
+                                      103,
+                                      209
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               370,
+                                               11,
+                                               46,
+                                               136
+                                           ]
+               },
+    "map_14":  {
+                   "name":  "??14",
+                   "full_image":  "data/templates/first_floor/map_14_1st.png",
+                   "feature_roi":  [
+                                       100,
+                                       100,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      497,
+                                      66,
+                                      259,
+                                      235
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               391,
+                                               6,
+                                               104,
+                                               78
+                                           ]
+               },
+    "map_15":  {
+                   "name":  "??15",
+                   "full_image":  "data/templates/first_floor/map_15_1st.png",
+                   "feature_roi":  [
+                                       0,
+                                       0,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      0,
+                                      0,
+                                      300,
+                                      300
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               0,
+                                               0,
+                                               300,
+                                               300
+                                           ]
+               },
+    "map_16":  {
+                   "name":  "??16",
+                   "full_image":  "data/templates/first_floor/map_16_1st.png",
+                   "feature_roi":  [
+                                       0,
+                                       0,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      0,
+                                      0,
+                                      300,
+                                      300
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               0,
+                                               0,
+                                               300,
+                                               300
+                                           ]
+               },
+    "map_17":  {
+                   "name":  "??17",
+                   "full_image":  "data/templates/first_floor/map_17_1st.png",
+                   "feature_roi":  [
+                                       0,
+                                       0,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      0,
+                                      0,
+                                      300,
+                                      300
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               0,
+                                               0,
+                                               300,
+                                               300
+                                           ]
+               },
+    "map_18":  {
+                   "name":  "??18",
+                   "full_image":  "data/templates/first_floor/map_18_1st.png",
+                   "feature_roi":  [
+                                       0,
+                                       0,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      0,
+                                      0,
+                                      300,
+                                      300
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               0,
+                                               0,
+                                               300,
+                                               300
+                                           ]
+               },
+    "map_19":  {
+                   "name":  "??19",
+                   "full_image":  "data/templates/first_floor/map_19_1st.png",
+                   "feature_roi":  [
+                                       0,
+                                       0,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      0,
+                                      0,
+                                      300,
+                                      300
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               0,
+                                               0,
+                                               300,
+                                               300
+                                           ]
+               },
+    "map_20":  {
+                   "name":  "??20",
+                   "full_image":  "data/templates/first_floor/map_20_1st.png",
+                   "feature_roi":  [
+                                       0,
+                                       0,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      0,
+                                      0,
+                                      300,
+                                      300
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               0,
+                                               0,
+                                               300,
+                                               300
+                                           ]
+               },
+    "map_21":  {
+                   "name":  "??21",
+                   "full_image":  "data/templates/first_floor/map_21_1st.png",
+                   "feature_roi":  [
+                                       0,
+                                       0,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      0,
+                                      0,
+                                      300,
+                                      300
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               0,
+                                               0,
+                                               300,
+                                               300
+                                           ]
+               },
+    "map_22":  {
+                   "name":  "??22",
+                   "full_image":  "data/templates/first_floor/map_22_1st.png",
+                   "feature_roi":  [
+                                       0,
+                                       0,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      0,
+                                      0,
+                                      300,
+                                      300
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               0,
+                                               0,
+                                               300,
+                                               300
+                                           ]
+               },
+    "map_23":  {
+                   "name":  "Layout 23",
+                   "full_image":  "data/templates/first_floor/map_23_1st(03).jpg",
+                   "feature_roi":  [
+                                       0,
+                                       0,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      0,
+                                      0,
+                                      300,
+                                      300
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               0,
+                                               0,
+                                               300,
+                                               300
+                                           ]
+               },
+    "map_24":  {
+                   "name":  "Layout 24",
+                   "full_image":  "data/templates/first_floor/map_24_1st(11).png",
+                   "feature_roi":  [
+                                       0,
+                                       0,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      0,
+                                      0,
+                                      300,
+                                      300
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               0,
+                                               0,
+                                               300,
+                                               300
+                                           ]
+               },
+    "map_25":  {
+                   "name":  "Layout 25",
+                   "full_image":  "data/templates/first_floor/map_25_1st(10).jpg",
+                   "feature_roi":  [
+                                       0,
+                                       0,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      0,
+                                      0,
+                                      300,
+                                      300
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               0,
+                                               0,
+                                               300,
+                                               300
+                                           ]
+               },
+    "map_26":  {
+                   "name":  "Layout 26",
+                   "full_image":  "data/templates/first_floor/map_26_1st(07).jpg",
+                   "feature_roi":  [
+                                       0,
+                                       0,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      0,
+                                      0,
+                                      300,
+                                      300
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               0,
+                                               0,
+                                               300,
+                                               300
+                                           ]
+               },
+    "map_27":  {
+                   "name":  "Layout 27",
+                   "full_image":  "data/templates/first_floor/map_27_1st(02).jpg",
+                   "feature_roi":  [
+                                       0,
+                                       0,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      0,
+                                      0,
+                                      300,
+                                      300
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               0,
+                                               0,
+                                               300,
+                                               300
+                                           ]
+               },
+    "map_28":  {
+                   "name":  "Layout 28",
+                   "full_image":  "data/templates/first_floor/map_28_1st(04).jpg",
+                   "feature_roi":  [
+                                       0,
+                                       0,
+                                       300,
+                                       300
+                                   ],
+                   "door_1_roi":  [
+                                      0,
+                                      0,
+                                      300,
+                                      300
+                                  ],
+                   "door_1_corridor_roi":  [
+                                               0,
+                                               0,
+                                               300,
+                                               300
+                                           ]
+               }
+}

@@ -1,0 +1,45 @@
+# Python caches and environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Build output
+build/
+dist/
+*.spec.bak
+
+# Runtime screenshots, logs, and generated results
+assets/debug/
+assets/samples/
+samples/
+outputs/
+logs/
+*.log
+
+# Local calibration/session state
+game_map_identifier/config/confirmed_semantic_cv_scales.json
+game_map_identifier/config/screenshot_samples.json
+game_map_identifier/config/pending_samples.json
+game_map_identifier/config/deleted_samples.json
+game_map_identifier/config/unknown_side_door_clicks.json
+
+# Duplicate compatibility mirrors; runtime uses first_floor/second_floor.
+game_map_identifier/assets/clean_templates/一楼/
+game_map_identifier/assets/clean_templates/二楼/
+
+# Generated localizer caches and experiments
+game_map_localizer/templates_processed/
+game_map_localizer/_tmp_*/
+game_map_localizer/_recalibrated_*/
+game_map_localizer/player_marker_yolo_runs/**/weights/*.pt
+game_map_localizer/yolo*.pt
+
+# Editor and OS metadata
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
