@@ -133,7 +133,8 @@ S_final = (1-strength) * S_stage1 + strength * S_review
 安装 PyTorch 或 Ultralytics。模型输入为正方形 letterbox 图像，输出经置信度阈值和
 NMS 筛选后，按类别映射为 `player_1` 至 `player_4`。每个检测框中心及框面积会被
 保留，主玩家由 `primary_player_id`（默认 `1`）选择；所有玩家框的并集同时形成
-动态玩家掩膜，供结构匹配时排除 UI 色标干扰。
+可供诊断或实验配置使用的动态玩家掩膜。当前 V4.3 的前期和最终结构路径均明确跳过
+动态玩家忽略掩膜，玩家检测不会改变结构对齐结果。
 
 坐标变换分三步：
 
