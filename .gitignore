@@ -37,6 +37,8 @@ game_map_identifier/config/nightmare_screenshot_samples.json
 game_map_identifier/models/**/*.pt
 game_map_identifier/models/backups/
 game_map_identifier/src/backup/
+game_map_identifier/config/*candidate*.json
+game_map_identifier/assets/calibration/*candidate*.json
 game_map_identifier/_tmp_*/
 game_map_identifier/_recalibrated_*/
 
