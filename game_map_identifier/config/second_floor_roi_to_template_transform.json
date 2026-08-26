@@ -45,9 +45,9 @@
           258.886
         ]
       ],
-      "unknown_image": null,
-      "template_image": "data/templates/second_floor/map_17_2nd.png",
-      "app_config": "config/config.json",
+      "unknown_image": "assets\\debug\\second_floor_structure_registration\\20260702_125200_460_map_17_2nd_raw_roi.png",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\二楼\\map_17_2nd.png",
+      "app_config": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\config\\config.json",
       "created_at": "20260702_131905_966"
     },
     "map_16_2nd": {
@@ -93,9 +93,9 @@
           348.343
         ]
       ],
-      "unknown_image": null,
-      "template_image": "data/templates/second_floor/map_16_2nd.png",
-      "app_config": "config/config.json",
+      "unknown_image": "assets\\debug\\second_floor_roi_affine_location\\20260702_133521_775_map_16_2nd_raw_roi.png",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\二楼\\map_16_2nd.png",
+      "app_config": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\config\\config.json",
       "created_at": "20260702_134058_813"
     },
     "map_05_2nd": {
@@ -141,9 +141,9 @@
           374.096
         ]
       ],
-      "unknown_image": null,
-      "template_image": "data/templates/second_floor/map_05_2nd.png",
-      "app_config": "config/config.json",
+      "unknown_image": "assets\\debug\\second_floor_roi_affine_location\\20260702_134922_677_map_05_2nd_raw_roi.png",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\二楼\\map_05_2nd.png",
+      "app_config": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\config\\config.json",
       "created_at": "20260702_135330_776"
     }
   }

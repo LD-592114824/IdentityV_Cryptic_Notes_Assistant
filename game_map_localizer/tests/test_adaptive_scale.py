@@ -17,7 +17,6 @@ def _candidate(scale: float, score: float = 0.8, top_left: tuple[int, int] = (10
         corridor_score=score,
         room_score=score,
         edge_score=score,
-        door_score=0.0,
         stair_score=0.0,
     )
 

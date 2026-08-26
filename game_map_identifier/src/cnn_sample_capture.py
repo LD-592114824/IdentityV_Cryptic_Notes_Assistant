@@ -8,6 +8,7 @@ from src.capture import (
     CaptureInfo,
     grab_screen_roi,
     resolve_game_capture_target,
+    scale_reference_roi_via_canvas,
 )
 from src.utils import crop_roi
 
@@ -17,6 +18,7 @@ FIXED_CNN_SAMPLE_SCREEN_ROI = (1037, 430, 963, 714)
 FIXED_CNN_SAMPLE_FEATURE_ROI = (0, 0, 963, 714)
 FIXED_CNN_SAMPLE_ROI_VERSION = "fixed_cnn_roi_963x714"
 REFERENCE_GAME_WINDOW_SIZE = (2560, 1351)
+REFERENCE_GAME_UI_CANVAS_SIZE = (2560, 1440)
 
 FIXED_CNN_SAMPLE_APP_CONFIG: dict[str, Any] = {
     "capture_mode": "fixed_screen_roi",
@@ -39,17 +41,25 @@ def capture_fixed_cnn_sample_roi() -> tuple[CaptureInfo, np.ndarray]:
 
 
 def scaled_cnn_recognition_roi(target_size: tuple[int, int]) -> tuple[int, int, int, int]:
-    """Scale the reference ROI into a fullscreen player's game window."""
+    """Fit the legacy CNN sample ROI into the player's centered 16:9 UI canvas."""
     target_w, target_h = (int(v) for v in target_size)
-    reference_w, reference_h = REFERENCE_GAME_WINDOW_SIZE
     if target_w <= 0 or target_h <= 0:
         raise ValueError(f"invalid target game window size: {target_size}")
-    x, y, width, height = FIXED_CNN_SAMPLE_SCREEN_ROI
-    return (
-        round(x * target_w / reference_w),
-        round(y * target_h / reference_h),
-        round(width * target_w / reference_w),
-        round(height * target_h / reference_h),
+    reference_w, reference_h = REFERENCE_GAME_WINDOW_SIZE
+    if abs(target_w / target_h - reference_w / reference_h) <= 0.01:
+        # Preserve the developer capture window that produced the CNN samples.
+        x, y, width, height = FIXED_CNN_SAMPLE_SCREEN_ROI
+        return (
+            round(x * target_w / reference_w),
+            round(y * target_h / reference_h),
+            round(width * target_w / reference_w),
+            round(height * target_h / reference_h),
+        )
+    return scale_reference_roi_via_canvas(
+        FIXED_CNN_SAMPLE_SCREEN_ROI,
+        roi_reference_size=REFERENCE_GAME_WINDOW_SIZE,
+        canvas_reference_size=REFERENCE_GAME_UI_CANVAS_SIZE,
+        target_size=(target_w, target_h),
     )
 
 

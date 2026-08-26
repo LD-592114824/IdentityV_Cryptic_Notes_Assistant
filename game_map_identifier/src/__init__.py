@@ -1,1 +1,2 @@
 """Game map identifier package."""
+

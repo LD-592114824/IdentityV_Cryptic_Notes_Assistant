@@ -1,8 +1,8 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$ProjectDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$PythonExe = Join-Path (Split-Path -Parent $ProjectDir) ".venv\Scripts\python.exe"
+$ProjectDir = "D:\Codex\2026-06-23\python-opencv-16-1-16-16\game_map_identifier"
+$PythonExe = Join-Path $ProjectDir ".venv-cnn\Scripts\python.exe"
 $Entry = Join-Path $ProjectDir "run_app.py"
 
 Set-Location -LiteralPath $ProjectDir

@@ -1,11 +1,18 @@
 import cv2
 import json
 import numpy as np
+import pytest
+import threading
 from pathlib import Path
 from types import SimpleNamespace
 
 from src.gui import (
     CheatSheetWindow,
+    configured_hotkey_display_name,
+    consume_initial_first_floor_location_attempt,
+    crop_route_overlay_content,
+    crop_route_image_to_template_bounds,
+    detect_open_map_floor,
     enforce_semantic_cv_geometric_review,
     GameMapIdentifierGUI,
     HOTKEY_DEFAULTS,
@@ -13,20 +20,40 @@ from src.gui import (
     game_map_toggle_display_name,
     hotkey_binding_display_name,
     hotkey_binding_identity,
+    lianghapi_dual_cheatsheet_enabled,
+    make_nightmare_three_floor_sheet,
+    nightmare_three_cheatsheet_enabled,
     route_to_screen_roi_affine,
     route_to_screen_roi_from_calibrated_affines,
     semantic_cv_adaptive_scale_window,
     semantic_cv_confirmed_scale_for_map,
+    semantic_cv_estimated_scale_window_for_map,
     semantic_cv_fixed_scale_for_map,
+    semantic_cv_reference_scale_for_map,
     semantic_cv_geometric_review_enabled_for_map,
     semantic_cv_resolution_scale_multiplier,
+    semantic_cv_reference_map_roi_size,
+    semantic_cv_reference_roi_normalization,
+    reference_normalized_roi_to_template_affine,
+    semantic_cv_player_marker_scale,
+    nightmare_route_map_version,
+    nightmare_lianghapi_cheatsheet_mode,
+    nightmare_lianghapi_single_cheatsheet_enabled,
+    nightmare_zhanshi_route_variant,
+    difficulty_zhanshi_route_variant,
+    piecewise_diagonal_matrix_at_y,
+    remap_piecewise_route_to_template,
     semantic_cv_requires_initial_scale_confirmation,
     semantic_cv_scale_cache_key,
+    semantic_cv_unconfigured_scale_step,
     semantic_cv_unconfigured_scale_window,
     semantic_cv_uses_reference_screen_base_scale,
+    save_semantic_cv_development_capture,
     save_semantic_cv_confirmed_scale,
     semantic_cv_weight_overrides_for_map,
     template_to_screen_roi_hybrid_affine,
+    trim_dark_image_border,
+    warp_route_overlay_visible_region,
 )
 
 
@@ -51,10 +78,406 @@ class _FakeOverlayWidget:
 
 
 def test_location_hotkey_defaults() -> None:
-    assert HOTKEY_DEFAULTS["locate_first_floor"] == "F2"
-    assert HOTKEY_DEFAULTS["locate_second_floor"] == "F5"
+    assert hotkey_binding_display_name(HOTKEY_DEFAULTS["locate_current_floor"]) == "G"
+    assert "locate_first_floor" not in HOTKEY_DEFAULTS
+    assert "locate_second_floor" not in HOTKEY_DEFAULTS
     assert HOTKEY_DEFAULTS["switch_layout"] == "F1"
     assert "confirm" not in HOTKEY_DEFAULTS
+
+
+def test_user_facing_hotkey_text_uses_current_bindings() -> None:
+    harness = SimpleNamespace(
+        _hotkeys={
+            "recognize": "key:82:R",
+            "switch_layout": "mouse:x1",
+            "locate_current_floor": "key:76:L",
+        }
+    )
+
+    assert configured_hotkey_display_name(harness, "recognize") == "R"
+    assert configured_hotkey_display_name(harness, "switch_layout") == "鼠标侧键1"
+    assert configured_hotkey_display_name(harness, "locate_current_floor") == "L"
+
+    route_harness = SimpleNamespace(
+        _hotkeys=harness._hotkeys,
+        _side_door_structure_confirmed=True,
+        _has_multiple_route_layouts=lambda: True,
+    )
+    hint = GameMapIdentifierGUI._route_layout_switch_hint(route_harness)
+    assert "鼠标侧键1" in hint
+    assert "按L定位" in hint
+    assert "F1" not in hint
+
+
+def test_hotkey_save_refreshes_visible_route_sheet_footer() -> None:
+    restored = []
+    image = np.zeros((8, 12, 3), dtype=np.uint8)
+    harness = SimpleNamespace(
+        _side_door_structure_confirmed=True,
+        _has_multiple_route_layouts=lambda: True,
+        _route_layout_switch_hint=lambda: "按鼠标侧键1切换；按L定位当前显示布局",
+        _render_main_window_controls=lambda: None,
+        cheatsheet=SimpleNamespace(
+            _last_content=("image_with_message", (image, "路线图", "旧提示", True)),
+            restore_content=restored.append,
+        ),
+    )
+
+    GameMapIdentifierGUI._refresh_hotkey_dependent_ui(harness)
+
+    kind, payload = restored[0]
+    assert kind == "image_with_message"
+    assert payload[2] == "按鼠标侧键1切换；按L定位当前显示布局"
+
+
+def test_open_map_floor_detector_uses_selected_tab_backplate() -> None:
+    image = np.full((1332, 1474, 3), 32, dtype=np.uint8)
+    image[25:80, 1239:1319] = 90
+    image[25:80, 1340:1420] = 35
+
+    floor, confidence, first_score, second_score = detect_open_map_floor(image)
+
+    assert floor == "1st"
+    assert confidence > 12
+    assert first_score > second_score
+
+    image[25:80, 1239:1319] = 35
+    image[25:80, 1340:1420] = 90
+    assert detect_open_map_floor(image)[0] == "2nd"
+
+
+def test_open_map_floor_detector_tracks_horizontally_shifted_tabs() -> None:
+    image = np.full((1332, 1474, 3), 32, dtype=np.uint8)
+    first_center, second_center = 1188, 1282
+    image[25:80, first_center - 45:first_center + 45] = 35
+    image[25:80, second_center - 45:second_center + 45] = 95
+    image[53:79, first_center - 2:first_center + 3] = 180
+    second_digit = image[53:79, second_center - 6:second_center + 7]
+    second_digit[0:3, :] = 180
+    second_digit[0:14, -3:] = 180
+    second_digit[12:15, :] = 180
+    second_digit[12:26, :3] = 180
+    second_digit[-3:, :] = 180
+
+    floor, confidence, first_score, second_score = detect_open_map_floor(image)
+
+    assert floor == "2nd"
+    assert confidence > 12
+    assert second_score > first_score
+
+
+def test_open_map_floor_detector_retries_dim_digits() -> None:
+    image = np.full((1332, 1474, 3), 24, dtype=np.uint8)
+    first_center, second_center = 1100, 1194
+    image[25:80, first_center - 45:first_center + 45] = 35
+    image[25:80, second_center - 45:second_center + 45] = 70
+    image[53:79, first_center - 2:first_center + 3] = 120
+    second_digit = image[53:79, second_center - 6:second_center + 7]
+    second_digit[0:3, :] = 120
+    second_digit[0:14, -3:] = 120
+    second_digit[12:15, :] = 120
+    second_digit[12:26, :3] = 120
+    second_digit[-3:, :] = 120
+
+    floor, confidence, first_score, second_score = detect_open_map_floor(image)
+
+    assert floor == "2nd"
+    assert confidence > 12
+    assert second_score > first_score
+
+
+def test_open_map_floor_detector_uses_normalized_custom_search_roi() -> None:
+    image = np.full((1332, 1474, 3), 24, dtype=np.uint8)
+    first_center, second_center = 760, 854
+    image[160:215, first_center - 45:first_center + 45] = 35
+    image[160:215, second_center - 45:second_center + 45] = 90
+    image[188:214, first_center - 2:first_center + 3] = 180
+    second_digit = image[188:214, second_center - 6:second_center + 7]
+    second_digit[0:3, :] = 180
+    second_digit[0:14, -3:] = 180
+    second_digit[12:15, :] = 180
+    second_digit[12:26, :3] = 180
+    second_digit[-3:, :] = 180
+
+    floor, confidence, first_score, second_score = detect_open_map_floor(
+        image,
+        search_roi_normalized=[650 / 1474, 135 / 1332, 320 / 1474, 90 / 1332],
+    )
+
+    assert floor == "2nd"
+    assert confidence > 12
+    assert second_score > first_score
+
+
+@pytest.mark.parametrize(
+    ("selected_floor", "expected_floor"),
+    (("b1", "b1"), ("1st", "1st"), ("2nd", "2nd")),
+)
+def test_open_map_floor_detector_supports_nightmare_three_tabs(
+    selected_floor: str,
+    expected_floor: str,
+) -> None:
+    image = np.full((1332, 1474, 3), 28, dtype=np.uint8)
+    centers = {"b1": 1190, "1st": 1284, "2nd": 1378}
+    for floor, center in centers.items():
+        image[25:80, center - 40:center + 40] = 105 if floor == selected_floor else 42
+    image[52:79, centers["b1"] - 13:centers["b1"] - 5] = 180
+    image[63:67, centers["b1"] - 27:centers["b1"] - 15] = 180
+    image[52:79, centers["1st"] - 3:centers["1st"] + 3] = 180
+    digit_two = image[52:79, centers["2nd"] - 7:centers["2nd"] + 7]
+    digit_two[0:3, :] = 180
+    digit_two[0:14, -3:] = 180
+    digit_two[12:15, :] = 180
+    digit_two[12:27, :3] = 180
+    digit_two[-3:, :] = 180
+
+    floor, confidence, _first_score, _second_score = detect_open_map_floor(
+        image,
+        available_floors=("b1", "1st", "2nd"),
+    )
+
+    assert floor == expected_floor
+    assert confidence > 12
+
+
+def test_open_map_floor_detector_accepts_realistic_39px_nightmare_digits() -> None:
+    image = np.full((1332, 1474, 3), 28, dtype=np.uint8)
+    centers = {"b1": 1098, "1st": 1192, "2nd": 1286}
+    for floor, center in centers.items():
+        image[23:82, center - 40:center + 40] = 105 if floor == "2nd" else 42
+    image[43:82, centers["1st"] - 4:centers["1st"] + 4] = 180
+    digit_two = image[43:82, centers["2nd"] - 10:centers["2nd"] + 10]
+    digit_two[0:4, :] = 180
+    digit_two[0:20, -4:] = 180
+    digit_two[18:22, :] = 180
+    digit_two[18:39, :4] = 180
+    digit_two[-4:, :] = 180
+    details: dict[str, object] = {}
+
+    floor, confidence, _first_score, _second_score = detect_open_map_floor(
+        image,
+        available_floors=("b1", "1st", "2nd"),
+        debug_details=details,
+    )
+
+    assert floor == "2nd"
+    assert confidence > 12
+    assert details["anchor_source"] == "digits_140"
+
+
+def test_open_map_floor_detector_uses_three_tab_specific_fallback() -> None:
+    image = np.full((1332, 1474, 3), 28, dtype=np.uint8)
+    search_x0 = round(1474 * 0.65)
+    search_width = 1474 - search_x0
+    centers = {
+        "b1": search_x0 + round(search_width * 0.263),
+        "1st": search_x0 + round(search_width * 0.446),
+        "2nd": search_x0 + round(search_width * 0.629),
+    }
+    for floor, center in centers.items():
+        image[25:80, center - 40:center + 40] = 100 if floor == "1st" else 40
+    details: dict[str, object] = {}
+
+    floor, confidence, _first_score, _second_score = detect_open_map_floor(
+        image,
+        available_floors=("b1", "1st", "2nd"),
+        debug_details=details,
+    )
+
+    assert floor == "1st"
+    assert confidence > 12
+    assert details["anchor_source"] == "fallback_three_tabs"
+
+
+def test_development_roi_capture_persists_before_cv_result_exists(tmp_path: Path) -> None:
+    call_dir = tmp_path / "pending_nightmare_08_b1"
+    roi = np.full((120, 200, 3), 37, dtype=np.uint8)
+    strip = np.full((30, 80, 3), 91, dtype=np.uint8)
+    detection = {"detected_floor": "b1", "scores": {"b1": 101.2}}
+
+    save_semantic_cv_development_capture(
+        call_dir,
+        roi,
+        floor_detection_strip=strip,
+        floor_detection_debug=detection,
+    )
+
+    assert np.array_equal(cv2.imread(str(call_dir / "input_roi.png")), roi)
+    assert np.array_equal(cv2.imread(str(call_dir / "floor_tabs.png")), strip)
+    assert json.loads((call_dir / "floor_detection.json").read_text(encoding="utf-8")) == detection
+    assert not (call_dir / "scale_result.json").exists()
+
+
+def test_side_door_constraint_is_consumed_only_by_first_first_floor_attempt() -> None:
+    attempted_floors: set[str] = set()
+
+    assert not consume_initial_first_floor_location_attempt(attempted_floors, "2nd")
+    assert consume_initial_first_floor_location_attempt(attempted_floors, "1st")
+    assert not consume_initial_first_floor_location_attempt(attempted_floors, "1st")
+    assert attempted_floors == {"1st", "2nd"}
+
+
+def test_scale_research_does_not_consume_first_floor_side_door_constraint() -> None:
+    attempted_floors: set[str] = set()
+
+    assert not consume_initial_first_floor_location_attempt(
+        attempted_floors,
+        "1st",
+        consume=False,
+    )
+    assert attempted_floors == set()
+    assert consume_initial_first_floor_location_attempt(attempted_floors, "1st")
+
+
+def test_cheatsheet_geometry_reserves_a_separate_control_row() -> None:
+    geometries = []
+    sheet = CheatSheetWindow.__new__(CheatSheetWindow)
+    sheet.project_config = SimpleNamespace(app={"cheatsheet_width": 760, "cheatsheet_height": 480})
+    sheet.master = SimpleNamespace(winfo_screenwidth=lambda: 1920, winfo_screenheight=lambda: 1080)
+    sheet.window = SimpleNamespace(geometry=geometries.append)
+    sheet.anchor = SimpleNamespace(geometry=lambda _value: None)
+    sheet._temporary_size = None
+    sheet._bottom_action_height = 0
+    sheet.x = 20
+    sheet.y = 30
+
+    assert sheet._geometry() == (760, 480 + CheatSheetWindow.CONTROL_ROW_HEIGHT)
+    assert geometries == ["760x514+20+30"]
+
+
+def test_lianghapi_single_route_sheet_expands_to_image_aspect() -> None:
+    sheet = CheatSheetWindow.__new__(CheatSheetWindow)
+    sheet.project_config = SimpleNamespace(
+        app={
+            "route_map_version": "lianghapi",
+            "lianghapi_cheatsheet_mode": "single",
+            "cheatsheet_width": 757,
+            "cheatsheet_height": 478,
+            "cheatsheet_trim_dark_border": True,
+        }
+    )
+    sheet.master = SimpleNamespace(
+        winfo_screenwidth=lambda: 1920,
+        winfo_screenheight=lambda: 1080,
+    )
+    sheet._temporary_size = None
+    sheet._adaptive_base_size = None
+    sheet._adaptive_reference_scale = None
+    route_image = np.full((837, 903, 3), 64, dtype=np.uint8)
+
+    sheet._configure_image_adaptive_size(route_image, reserved_height=64)
+
+    assert sheet._temporary_size == (757, 766)
+
+
+def test_difficulty_lianghapi_dual_mode_does_not_affect_nightmare_routes() -> None:
+    shared_settings = {
+        "route_map_version": "lianghapi",
+        "lianghapi_cheatsheet_mode": "dual",
+        "nightmare_route_map_version": "lianghapi",
+    }
+
+    assert lianghapi_dual_cheatsheet_enabled({**shared_settings, "recognition_profile": "difficulty"})
+    assert not lianghapi_dual_cheatsheet_enabled({**shared_settings, "recognition_profile": "nightmare"})
+    assert not lianghapi_dual_cheatsheet_enabled(shared_settings, profile_key="nightmare")
+
+
+def test_nightmare_lianghapi_sheet_mode_is_independent_from_difficulty() -> None:
+    app = {
+        "recognition_profile": "nightmare",
+        "route_map_version": "lianghapi",
+        "lianghapi_cheatsheet_mode": "dual",
+        "nightmare_route_map_version": "lianghapi",
+        "nightmare_lianghapi_cheatsheet_mode": "single",
+    }
+    assert nightmare_lianghapi_cheatsheet_mode(app) == "single"
+    assert nightmare_lianghapi_single_cheatsheet_enabled(app)
+    assert not lianghapi_dual_cheatsheet_enabled(app, profile_key="nightmare")
+
+
+def test_crop_route_image_to_template_bounds_uses_reviewed_floor_affine() -> None:
+    route = np.zeros((300, 400, 3), dtype=np.uint8)
+    route[70:231, 100:301] = (10, 20, 30)
+    cropped = crop_route_image_to_template_bounds(
+        route,
+        (200, 160),
+        np.float32([[1.0, 0.0, 100.0], [0.0, 1.0, 70.0]]),
+        padding=0,
+    )
+    assert cropped.shape[:2] == (161, 201)
+    assert np.array_equal(cropped[0, 0], np.array([10, 20, 30], dtype=np.uint8))
+
+
+def test_nightmare_single_sheet_trims_empty_dark_border() -> None:
+    image = np.zeros((300, 500, 3), dtype=np.uint8)
+    image[60:250, 120:420] = 90
+
+    trimmed = trim_dark_image_border(image, padding=8)
+
+    assert trimmed.shape[:2] == (206, 316)
+
+
+def test_nightmare_three_floor_sheet_is_compact_vertical_layout() -> None:
+    images = []
+    for label, width, height in (("B1", 700, 900), ("1F", 1000, 800), ("2F", 900, 700)):
+        image = np.zeros((height, width, 3), dtype=np.uint8)
+        image[20:-20, 20:-20] = 80
+        images.append((label, image))
+
+    sheet = make_nightmare_three_floor_sheet("nightmare_04", images)
+
+    assert sheet.shape[1] == 1000
+    assert sheet.shape[0] > sheet.shape[1]
+    assert nightmare_three_cheatsheet_enabled({"nightmare_cheatsheet_mode": "triple"})
+    assert not nightmare_three_cheatsheet_enabled({"nightmare_cheatsheet_mode": "single"})
+
+
+def test_open_map_floor_detector_rejects_ambiguous_tabs() -> None:
+    image = np.full((1332, 1474, 3), 32, dtype=np.uint8)
+    image[25:80, 1239:1319] = 50
+    image[25:80, 1340:1420] = 55
+
+    with pytest.raises(ValueError, match="unable to determine"):
+        detect_open_map_floor(image)
+
+
+def test_cropped_route_warp_matches_full_canvas_warp() -> None:
+    route = np.zeros((120, 160, 3), dtype=np.uint8)
+    cv2.rectangle(route, (42, 28), (118, 91), (20, 180, 240), -1)
+    cv2.line(route, (50, 80), (108, 35), (255, 255, 255), 3)
+    affine = np.float32([[0.78, 0.06, 31.4], [-0.04, 0.81, 22.7]])
+    roi_size = (240, 180)
+
+    full = cv2.warpAffine(
+        route,
+        affine,
+        roi_size,
+        flags=cv2.INTER_LINEAR,
+        borderMode=cv2.BORDER_CONSTANT,
+        borderValue=(0, 0, 0),
+    )
+    cropped, (offset_x, offset_y) = crop_route_overlay_content(route, black_threshold=16)
+    cropped_affine = affine.copy()
+    cropped_affine[:, 2] += cropped_affine[:, :2] @ np.float32([offset_x, offset_y])
+    visible, (x, y, width, height) = warp_route_overlay_visible_region(
+        cropped,
+        cropped_affine,
+        roi_size,
+    )
+    reconstructed = np.zeros_like(full)
+    reconstructed[y : y + height, x : x + width] = visible
+
+    assert np.array_equal(reconstructed, full)
+    assert width * height < roi_size[0] * roi_size[1]
+
+
+def test_route_warp_reports_empty_region_when_fully_offscreen() -> None:
+    route = np.full((20, 30, 3), 255, dtype=np.uint8)
+    affine = np.float32([[1.0, 0.0, 500.0], [0.0, 1.0, 500.0]])
+
+    _image, visible_roi = warp_route_overlay_visible_region(route, affine, (200, 100))
+
+    assert visible_roi == (0, 0, 0, 0)
 
 
 def test_ambiguous_entry_images_resolve_relative_to_package_root(tmp_path: Path, monkeypatch) -> None:
@@ -89,12 +512,19 @@ def test_game_map_toggle_display_names_support_mouse_and_any_virtual_key() -> No
 
 
 def test_game_map_keyboard_binding_reports_program_hotkey_conflicts() -> None:
-    harness = SimpleNamespace(_hotkeys={"recognize": "F8", "locate_first_floor": "F2"})
+    harness = SimpleNamespace(
+        _hotkeys={
+            "recognize": "F8",
+            "locate_current_floor": "key:71:G",
+            "switch_layout": "key:71:G",
+        }
+    )
 
     assert GameMapIdentifierGUI._game_map_keyboard_conflict(harness, "F8") is not None
-    assert GameMapIdentifierGUI._game_map_keyboard_conflict(harness, "F2") is not None
-    assert GameMapIdentifierGUI._game_map_keyboard_conflict(harness, "F3") == "返回变体布局"
-    assert GameMapIdentifierGUI._game_map_keyboard_conflict(harness, "Return") == "确认并锁定变体布局"
+    assert GameMapIdentifierGUI._game_map_keyboard_conflict(harness, "g", 71) is not None
+    assert GameMapIdentifierGUI._game_map_keyboard_conflict(harness, "F2") == "停止 SCALE 搜索"
+    assert GameMapIdentifierGUI._game_map_keyboard_conflict(harness, "F3") == "返回上一步"
+    assert GameMapIdentifierGUI._game_map_keyboard_conflict(harness, "Return") is None
     assert GameMapIdentifierGUI._game_map_keyboard_conflict(harness, "M") is None
 
     harness._hotkeys["recognize"] = "key:65:A"
@@ -125,19 +555,19 @@ def test_custom_keyboard_hotkey_uses_saved_virtual_key() -> None:
 def test_custom_mouse_hotkey_uses_saved_mouse_button() -> None:
     checked = []
     harness = SimpleNamespace(
-        _hotkeys={"locate_first_floor": "mouse:x2"},
+        _hotkeys={"locate_current_floor": "mouse:x2"},
         _is_global_key_down=lambda key: checked.append(key) or key == 0x06,
     )
 
-    assert GameMapIdentifierGUI._is_hotkey_action_down(harness, "locate_first_floor")
+    assert GameMapIdentifierGUI._is_hotkey_action_down(harness, "locate_current_floor")
     assert checked == [0x06]
 
 
-def test_custom_keyboard_hotkey_triggers_first_floor_action() -> None:
+def test_custom_keyboard_hotkey_triggers_auto_floor_action() -> None:
     actions = []
     harness = SimpleNamespace(
-        _hotkeys={"locate_first_floor": "key:65:A"},
-        _player_relocate_key_down=False,
+        _hotkeys={"locate_current_floor": "key:65:A"},
+        _location_key_down=False,
         _is_global_key_down=lambda key: key == 65,
         _trigger_hotkey_action=actions.append,
     )
@@ -145,10 +575,10 @@ def test_custom_keyboard_hotkey_triggers_first_floor_action() -> None:
         harness, action
     )
 
-    GameMapIdentifierGUI._poll_player_relocate_key(harness)
+    GameMapIdentifierGUI._poll_location_key(harness)
 
-    assert actions == ["locate_first_floor"]
-    assert harness._player_relocate_key_down
+    assert actions == ["locate_current_floor"]
+    assert harness._location_key_down
 
 
 def test_custom_mouse_hotkey_triggers_layout_switch_action() -> None:
@@ -198,8 +628,7 @@ def test_loading_hotkeys_preserves_valid_keyboard_and_mouse_bindings() -> None:
                 "hotkeys": {
                     "recognize": "key:65:A",
                     "switch_layout": "mouse:x1",
-                    "locate_first_floor": "key:9:Tab",
-                    "locate_second_floor": "key:66:B",
+                    "locate_current_floor": "key:9:Tab",
                 },
             }
         )
@@ -220,8 +649,7 @@ def test_loading_hotkeys_does_not_take_f4_from_an_existing_binding() -> None:
                 "hotkeys": {
                     "recognize": "F8",
                     "switch_layout": "F1",
-                    "locate_first_floor": "F2",
-                    "locate_second_floor": "F4",
+                    "locate_current_floor": "F4",
                 },
             }
         )
@@ -229,7 +657,7 @@ def test_loading_hotkeys_does_not_take_f4_from_an_existing_binding() -> None:
 
     loaded = GameMapIdentifierGUI._load_hotkeys(harness)
 
-    assert loaded["locate_second_floor"] == "F4"
+    assert loaded["locate_current_floor"] == "F4"
     assert loaded["confirm_structure"] != "F4"
 
 
@@ -242,8 +670,7 @@ def test_loading_hotkeys_allows_structure_confirmation_to_share_enter() -> None:
                     "recognize": "F8",
                     "confirm_structure": "key:13:Enter",
                     "switch_layout": "F1",
-                    "locate_first_floor": "F2",
-                    "locate_second_floor": "F5",
+                    "locate_current_floor": "G",
                 },
             }
         )
@@ -262,8 +689,7 @@ def test_loading_hotkeys_replaces_conflicts_with_distinct_fallbacks() -> None:
                 "hotkeys": {
                     "recognize": "key:65:A",
                     "switch_layout": "F3",
-                    "locate_first_floor": "key:13:Enter",
-                    "locate_second_floor": "key:27:Escape",
+                    "locate_current_floor": "key:13:Enter",
                 },
             }
         )
@@ -275,7 +701,7 @@ def test_loading_hotkeys_replaces_conflicts_with_distinct_fallbacks() -> None:
     assert len(set(identities)) == len(HOTKEY_DEFAULTS)
     assert ("key", 65) not in identities
     assert ("key", 0x72) not in identities
-    assert ("key", 13) not in identities
+    assert ("key", 13) in identities
     assert ("key", 27) not in identities
 
 
@@ -303,6 +729,26 @@ def test_route_overlay_cached_restore_rejects_mismatched_size() -> None:
     assert overlay.label.calls == []
 
 
+def test_native_route_overlay_bgra_uses_black_threshold_as_pixel_alpha() -> None:
+    image = np.array(
+        [
+            [[0, 0, 0], [16, 16, 16], [17, 0, 0]],
+            [[10, 20, 30], [255, 128, 64], [0, 0, 18]],
+        ],
+        dtype=np.uint8,
+    )
+
+    bgra = RouteMapOverlayWindow._native_overlay_bgra(
+        image,
+        image_is_rgb=True,
+        threshold=16,
+    )
+
+    assert bgra.flags.c_contiguous
+    assert bgra[:, :, 3].tolist() == [[0, 0, 255], [255, 255, 255]]
+    assert bgra[1, 1, :3].tolist() == [64, 128, 255]
+
+
 class _RouteSelectionHarness:
     def __init__(self, layouts: tuple[str, ...]) -> None:
         self._recognition_confirm_pending = True
@@ -310,6 +756,7 @@ class _RouteSelectionHarness:
         self._manual_map_select_active = False
         self._side_door_structure_confirmed = False
         self._layout_selection_locked = False
+        self._first_location_map_zoom_pending = False
         self._active_route_layouts = layouts
         self._active_route_layout_index = 0
         self._active_floor_suffix = "1st"
@@ -353,25 +800,26 @@ def test_accepting_single_layout_enables_location_without_running_alignment() ->
     GameMapIdentifierGUI._accept_recognized_side_door_structure(harness)
 
     assert harness._side_door_structure_confirmed
-    assert harness._layout_selection_locked
+    assert not harness._layout_selection_locked
     assert harness._confirmed_alignment_map_id == "map_02_1st"
+    assert harness._first_location_map_zoom_pending
     assert harness.shown_layouts == ["map_02"]
 
 
-def test_multiple_layouts_require_enter_lock_and_stop_f1_after_lock() -> None:
+def test_multiple_layouts_can_switch_and_locate_without_enter_lock() -> None:
     harness = _RouteSelectionHarness(("map_01", "map_18"))
 
     GameMapIdentifierGUI._accept_recognized_side_door_structure(harness)
     assert not harness._layout_selection_locked
-    assert harness._confirmed_alignment_map_id is None
-
-    harness._active_route_layout_index = 1
-    GameMapIdentifierGUI.confirm_active_route_layout(harness)
-    assert harness._layout_selection_locked
-    assert harness._confirmed_alignment_map_id == "map_18_1st"
+    assert harness._confirmed_alignment_map_id == "map_01_1st"
 
     GameMapIdentifierGUI.cycle_side_door_layout(harness)
     assert harness._active_route_layout_index == 1
+    assert harness._confirmed_alignment_map_id == "map_18_1st"
+
+    GameMapIdentifierGUI.cycle_side_door_layout(harness)
+    assert harness._active_route_layout_index == 0
+    assert harness._confirmed_alignment_map_id == "map_01_1st"
 
 
 def test_rejecting_side_door_structure_disables_location_and_requests_f8() -> None:
@@ -549,65 +997,23 @@ def test_interactive_cheatsheet_miss_does_not_raise_main_window() -> None:
     assert focused == []
 
 
-def test_unlocked_variant_location_prompt_has_return_action() -> None:
+def test_location_prompt_only_requires_side_door_confirmation() -> None:
     shown = {}
     statuses = []
-    returned = []
     harness = SimpleNamespace(
-        _recognition_confirm_pending=False,
-        _side_door_structure_confirmed=True,
+        _recognition_confirm_pending=True,
+        _side_door_structure_confirmed=False,
         _has_multiple_route_layouts=lambda: True,
         status_var=SimpleNamespace(set=statuses.append),
         cheatsheet=SimpleNamespace(
-            show_action_button=lambda message, **kwargs: shown.update(message=message, **kwargs),
-            show_message=lambda *args, **kwargs: shown.update(fallback=True),
+            show_message=lambda message, **kwargs: shown.update(message=message, fallback=True),
         ),
-        _return_to_variant_layout_selection=lambda: returned.append(True),
     )
 
     GameMapIdentifierGUI._show_layout_lock_required(harness, "F2")
 
-    assert shown["button_text"] == "返回变体布局（F3）"
-    assert "F2" in shown["message"]
-    assert "fallback" not in shown
-    shown["on_click"]()
-    assert returned == [True]
-
-
-def test_return_action_restores_current_unlocked_variant_route() -> None:
-    statuses = []
-    shown = []
-    harness = SimpleNamespace(
-        _side_door_structure_confirmed=True,
-        _layout_selection_locked=False,
-        _active_floor_suffix="1st",
-        _can_return_to_variant_layout_selection=lambda: True,
-        _has_multiple_route_layouts=lambda: True,
-        _active_route_layout_id=lambda: "map_18",
-        _show_active_route_layout=lambda: shown.append("map_18") or True,
-        status_var=SimpleNamespace(set=statuses.append),
-    )
-
-    GameMapIdentifierGUI._return_to_variant_layout_selection(harness)
-
-    assert shown == ["map_18"]
-    assert "F1" in statuses[-1]
-    assert "Enter" in statuses[-1]
-
-
-def test_f3_returns_to_variant_layout_from_focused_window() -> None:
-    returned = []
-    harness = SimpleNamespace(
-        _hotkey_configuring=False,
-        _can_return_to_variant_layout_selection=lambda: True,
-        _return_to_variant_layout_selection=lambda: returned.append(True),
-        _action_for_hotkey=lambda _key: None,
-    )
-
-    result = GameMapIdentifierGUI._handle_tk_hotkey(harness, SimpleNamespace(keysym="F3"))
-
-    assert result == "break"
-    assert returned == [True]
+    assert "确认当前侧门结构" in shown["message"]
+    assert "fallback" in shown
 
 
 def test_f3_returns_to_scale_research_sheet_from_focused_window() -> None:
@@ -623,6 +1029,20 @@ def test_f3_returns_to_scale_research_sheet_from_focused_window() -> None:
 
     assert result == "break"
     assert returned == [True]
+
+
+def test_f2_stops_active_scale_search_from_focused_window() -> None:
+    stopped = []
+    harness = SimpleNamespace(
+        _hotkey_configuring=False,
+        _scale_search_active=True,
+        _stop_semantic_cv_scale_search=lambda: stopped.append(True),
+    )
+
+    result = GameMapIdentifierGUI._handle_tk_hotkey(harness, SimpleNamespace(keysym="F2"))
+
+    assert result == "break"
+    assert stopped == [True]
 
 
 def test_confirm_structure_hotkey_accepts_pending_confirmation() -> None:
@@ -680,7 +1100,9 @@ def test_location_hotkey_toggles_map_then_waits_before_first_floor_location() ->
         _active_route_overlay_request_id = None
         _route_overlay_request_id = 0
         _cancelled_route_overlay_request_id = 0
-        _layout_selection_locked = True
+        _side_door_structure_confirmed = True
+        _active_route_layout_id = staticmethod(lambda: "map_02")
+        _first_location_map_zoom_pending = False
         project_config = SimpleNamespace(app={"game_map_open_stable_delay_ms": 100})
         route_overlay = SimpleNamespace(hide=lambda: calls.append("hide"))
         _route_overlay_dismiss_armed = True
@@ -700,6 +1122,117 @@ def test_location_hotkey_toggles_map_then_waits_before_first_floor_location() ->
     assert calls[0:2] == ["hide", "toggle"]
     assert calls[-1][0:2] == ("after", 100)
     assert harness._active_route_overlay_request_id == 1
+
+
+def test_new_location_clears_stale_manual_scale_search_cancellation() -> None:
+    calls = []
+
+    class Harness:
+        _active_route_overlay_request_id = None
+        _route_overlay_request_id = 3
+        _cancelled_route_overlay_request_id = 2
+        _side_door_structure_confirmed = True
+        _active_route_layout_id = staticmethod(lambda: "nightmare_04")
+        _first_location_map_zoom_pending = False
+        _scale_search_active = False
+        _scale_search_cancel_requested = True
+        _scale_search_stop_key_down = True
+        project_config = SimpleNamespace(app={"game_map_open_stable_delay_ms": 0})
+        route_overlay = SimpleNamespace(hide=lambda: calls.append("hide"))
+        _route_overlay_dismiss_armed = False
+        status_var = SimpleNamespace(set=lambda value: calls.append(("status", value)))
+
+        def _send_game_map_toggle(self):
+            calls.append("toggle")
+
+        def after(self, _delay, callback):
+            calls.append("after")
+            callback()
+
+        def _run_delayed_map_location(self, _floor, _request_id):
+            calls.append("cv")
+
+    harness = Harness()
+    GameMapIdentifierGUI._request_map_location_after_toggle(harness, None)
+
+    assert not harness._scale_search_cancel_requested
+    assert not harness._scale_search_stop_key_down
+    assert "toggle" in calls
+    assert "cv" in calls
+
+
+def test_first_location_after_f8_zooms_map_to_minimum_before_cv() -> None:
+    calls = []
+
+    class Harness:
+        _active_route_overlay_request_id = None
+        _route_overlay_request_id = 0
+        _cancelled_route_overlay_request_id = 0
+        _side_door_structure_confirmed = True
+        _active_route_layout_id = staticmethod(lambda: "map_02")
+        _first_location_map_zoom_pending = True
+        project_config = SimpleNamespace(
+            app={
+                "game_map_open_stable_delay_ms": 25,
+                "game_map_first_location_zoom_out_steps": 3,
+                "game_map_first_location_zoom_interval_ms": 7,
+                "game_map_first_location_zoom_settle_delay_ms": 11,
+            }
+        )
+        route_overlay = SimpleNamespace(hide=lambda: calls.append("hide"))
+        _route_overlay_dismiss_armed = True
+        status_var = SimpleNamespace(set=lambda value: calls.append(("status", value)))
+
+        def _send_game_map_toggle(self):
+            calls.append("toggle")
+
+        def _send_game_map_zoom_out_step(self):
+            calls.append("wheel-down")
+
+        def _run_first_location_map_zoom_out(self, floor_suffix, request_id, steps_remaining):
+            GameMapIdentifierGUI._run_first_location_map_zoom_out(
+                self,
+                floor_suffix,
+                request_id,
+                steps_remaining,
+            )
+
+        def after(self, delay, callback):
+            calls.append(("after", delay))
+            callback()
+
+        def _run_delayed_map_location(self, floor_suffix, request_id):
+            calls.append(("cv", floor_suffix, request_id))
+
+        def _cancel_route_overlay_generation(self):
+            calls.append("cancel")
+
+    harness = Harness()
+    GameMapIdentifierGUI._request_map_location_after_toggle(harness, "2nd")
+
+    assert calls.index("toggle") < calls.index("wheel-down") < calls.index(("cv", "2nd", 1))
+    assert calls.count("wheel-down") == 3
+    assert ("after", 25) in calls
+    assert calls.count(("after", 7)) == 2
+    assert ("after", 11) in calls
+    assert not harness._first_location_map_zoom_pending
+
+    calls.clear()
+    GameMapIdentifierGUI._request_map_location_after_toggle(harness, "1st")
+
+    assert "wheel-down" not in calls
+    assert calls.index("toggle") < calls.index(("cv", "1st", 2))
+
+
+def test_map_zoom_out_step_sends_negative_wheel_delta(monkeypatch) -> None:
+    calls = []
+    user32 = SimpleNamespace(mouse_event=lambda *args: calls.append(args))
+    monkeypatch.setattr("src.gui.sys.platform", "win32")
+    monkeypatch.setattr("src.gui.ctypes.windll", SimpleNamespace(user32=user32))
+
+    GameMapIdentifierGUI._send_game_map_zoom_out_step(SimpleNamespace())
+
+    assert calls == [(0x0800, 0, 0, 0xFFFFFF88, 0)]
 
 
 def test_game_map_toggle_sends_configured_keyboard_key(monkeypatch) -> None:
@@ -766,17 +1299,95 @@ def test_overlay_dismiss_uses_configured_map_toggle_edge() -> None:
     assert harness._route_overlay_dismiss_key_down
 
 
+def test_overlay_dismiss_consumes_close_latched_during_cv_after_key_release() -> None:
+    cancelled = []
+    harness = SimpleNamespace(
+        _route_overlay_dismiss_key_down=False,
+        _route_overlay_escape_key_down=False,
+        _route_overlay_dismiss_armed=True,
+        _active_route_overlay_request_id=None,
+        _route_overlay_visible_request_id=7,
+        _route_overlay_close_detected_request_id=7,
+        _is_game_map_toggle_down=lambda: False,
+        _is_global_key_down=lambda key: False,
+        _cancel_route_overlay_generation=lambda: cancelled.append(True),
+    )
+
+    GameMapIdentifierGUI._poll_route_overlay_dismiss_key(harness)
+
+    assert cancelled == [True]
+
+
+def test_cancelling_overlay_clears_visible_and_latched_request_ids() -> None:
+    hidden = []
+    harness = SimpleNamespace(
+        _active_route_overlay_request_id=None,
+        _cancelled_route_overlay_request_id=3,
+        _route_overlay_visible_request_id=3,
+        _route_overlay_close_detected_request_id=3,
+        _route_overlay_dismiss_armed=True,
+        _overlay_scale_research_context={"map_id": "map_02_1st"},
+        route_overlay=SimpleNamespace(hide=lambda: hidden.append(True)),
+        cheatsheet=SimpleNamespace(clear_bottom_action=lambda: None),
+    )
+
+    GameMapIdentifierGUI._cancel_route_overlay_generation(harness)
+
+    assert hidden == [True]
+    assert harness._route_overlay_visible_request_id is None
+    assert harness._route_overlay_close_detected_request_id is None
+
+
+def test_route_version_change_resets_the_old_overlay_session() -> None:
+    events = []
+    close_event = threading.Event()
+    close_event.set()
+    harness = SimpleNamespace(
+        _active_route_overlay_request_id=12,
+        _cancelled_route_overlay_request_id=4,
+        _route_overlay_visible_request_id=12,
+        _route_overlay_close_detected_request_id=12,
+        _route_overlay_dismiss_armed=True,
+        _overlay_scale_research_context={"map_id": "nightmare_05_1st"},
+        _route_overlay_close_requested=close_event,
+        _route_overlay_cancel_reason="unspecified",
+        _route_overlay_dismiss_key_down=False,
+        _route_overlay_escape_key_down=False,
+        route_overlay=SimpleNamespace(
+            hide=lambda: events.append("hide"),
+            reset=lambda: events.append("reset"),
+        ),
+        cheatsheet=SimpleNamespace(clear_bottom_action=lambda: events.append("clear_action")),
+        _is_game_map_toggle_down=lambda: True,
+        _is_global_key_down=lambda key: key == 0x1B,
+    )
+    harness._cancel_route_overlay_generation = lambda: GameMapIdentifierGUI._cancel_route_overlay_generation(harness)
+
+    GameMapIdentifierGUI._reset_route_overlay_for_route_version_change(harness)
+
+    assert harness._active_route_overlay_request_id is None
+    assert harness._cancelled_route_overlay_request_id == 12
+    assert harness._route_overlay_visible_request_id is None
+    assert harness._route_overlay_close_detected_request_id is None
+    assert not harness._route_overlay_dismiss_armed
+    assert not close_event.is_set()
+    assert harness._route_overlay_dismiss_key_down
+    assert harness._route_overlay_escape_key_down
+    assert events == ["hide", "clear_action", "reset"]
+
+
 def test_location_hotkey_is_blocked_before_variant_layout_lock() -> None:
     calls = []
     harness = SimpleNamespace(
-        _layout_selection_locked=False,
+        _side_door_structure_confirmed=False,
+        _active_route_layout_id=lambda: None,
         _show_layout_lock_required=lambda hotkey: calls.append(("blocked", hotkey)),
         _send_game_map_toggle=lambda: calls.append("toggle"),
     )
 
     GameMapIdentifierGUI._request_map_location_after_toggle(harness, "1st")
 
-    assert calls == [("blocked", "F2")]
+    assert calls == [("blocked", "G")]
 
 
 def test_cancelled_delayed_location_never_runs() -> None:
@@ -841,6 +1452,12 @@ def test_reference_screen_uses_available_base_scale_directly() -> None:
     assert semantic_cv_uses_reference_screen_base_scale(app, (2560, 1440), 0.7509118476834682)
 
 
+def test_padded_reference_canvas_uses_available_base_scale_directly() -> None:
+    app = {"alignment_reference_capture_size": [2560, 1440]}
+
+    assert semantic_cv_uses_reference_screen_base_scale(app, (2560, 1600), 0.7509118476834682)
+
+
 def test_reference_screen_still_searches_when_base_scale_is_missing() -> None:
     app = {"alignment_reference_capture_size": [2560, 1440]}
 
@@ -866,7 +1483,7 @@ def test_scale_confirmation_only_runs_on_initial_floor_location_or_retry() -> No
 
 
 def test_scale_search_shows_dedicated_stationary_map_progress_sheet() -> None:
-    shown: list[tuple[str, str]] = []
+    shown = {}
 
     class Status:
         def __init__(self) -> None:
@@ -878,7 +1495,12 @@ def test_scale_search_shows_dedicated_stationary_map_progress_sheet() -> None:
     status = Status()
     harness = SimpleNamespace(
         status_var=status,
-        cheatsheet=SimpleNamespace(show_message=lambda message, title: shown.append((message, title))),
+        _manual_scale_research_return_content=None,
+        cheatsheet=SimpleNamespace(
+            _last_content=("image", ("route", "map_02_1st")),
+            show_action_button=lambda message, **kwargs: shown.update(message=message, **kwargs),
+        ),
+        _stop_semantic_cv_scale_search=lambda: None,
     )
 
     GameMapIdentifierGUI._show_semantic_cv_scale_search_progress(
@@ -889,10 +1511,70 @@ def test_scale_search_shows_dedicated_stationary_map_progress_sheet() -> None:
     )
 
     assert shown
-    assert "正在首次搜索 map_02_1st 一楼的 SCALE" in shown[0][0]
-    assert "保持游戏地图开启，不要移动地图或玩家" in shown[0][0]
-    assert "是否确认保存 SCALE" in shown[0][0]
+    assert "正在首次搜索 map_02_1st 一楼的 SCALE" in shown["message"]
+    assert "保持游戏地图开启，不要移动地图或玩家" in shown["message"]
+    assert "是否确认保存 SCALE" in shown["message"]
+    assert shown["button_text"] == "停止搜索（F2）"
+    assert harness._scale_search_active
+    assert harness._active_scale_search_return_content == ("image", ("route", "map_02_1st"))
     assert "正在首次搜索 map_02_1st 一楼 SCALE" in status.value
+
+
+def test_stopping_scale_search_restores_route_and_stops_worker() -> None:
+    events = []
+    statuses = []
+    content = ("image_with_message", ("route", "nightmare_08_b1", "footer", True))
+    harness = SimpleNamespace(
+        _scale_search_active=True,
+        _scale_search_cancel_requested=False,
+        _active_scale_search_map_id="nightmare_08_b1",
+        _active_scale_search_floor="b1",
+        _active_scale_search_return_content=content,
+        _active_route_overlay_request_id=17,
+        _cancelled_route_overlay_request_id=4,
+        _semantic_cv_scale_confirmation_pending={"pending": True},
+        _scale_research_return_context=None,
+        _route_overlay_dismiss_armed=True,
+        _overlay_scale_research_context={"map_id": "nightmare_08_b1"},
+        _stop_semantic_cv_worker=lambda: events.append("worker_stopped"),
+        route_overlay=SimpleNamespace(hide=lambda: events.append("overlay_hidden")),
+        cheatsheet=SimpleNamespace(
+            restore_content=lambda value: events.append(("restored", value)),
+            show_message=lambda *args, **kwargs: events.append("message"),
+        ),
+        status_var=SimpleNamespace(set=statuses.append),
+        _hotkeys={"locate_current_floor": "G"},
+    )
+    harness._can_return_to_scale_research_sheet = lambda: GameMapIdentifierGUI._can_return_to_scale_research_sheet(harness)
+    harness._return_to_scale_research_sheet = lambda: GameMapIdentifierGUI._return_to_scale_research_sheet(harness)
+
+    GameMapIdentifierGUI._stop_semantic_cv_scale_search(harness)
+
+    assert harness._scale_search_cancel_requested
+    assert not harness._scale_search_active
+    assert harness._cancelled_route_overlay_request_id == 17
+    assert harness._semantic_cv_scale_confirmation_pending is None
+    assert "worker_stopped" in events
+    assert ("restored", content) in events
+    assert "已停止" in statuses[-1]
+
+
+def test_paused_program_blocks_recognition_and_location_hotkeys() -> None:
+    statuses = []
+    harness = SimpleNamespace(
+        _hotkey_configuring=False,
+        _program_paused=True,
+        _hotkey_action_times={},
+        status_var=SimpleNamespace(set=statuses.append),
+        request_recognition_start=lambda **kwargs: (_ for _ in ()).throw(AssertionError("recognition started")),
+        _request_map_location_after_toggle=lambda *_args: (_ for _ in ()).throw(AssertionError("location started")),
+    )
+
+    GameMapIdentifierGUI._trigger_hotkey_action(harness, "recognize")
+    GameMapIdentifierGUI._trigger_hotkey_action(harness, "locate_current_floor")
+
+    assert len(statuses) == 2
+    assert all("暂停锁定" in value for value in statuses)
 
 
 def test_semantic_cv_adaptive_window_is_centered_on_resolution_prediction() -> None:
@@ -926,6 +1608,65 @@ def test_unconfigured_scale_window_keeps_legacy_range_on_reference_roi() -> None
     assert multiplier == 1.0
     assert minimum == 0.5
     assert maximum == 0.8
+
+
+def test_unconfigured_scale_window_supports_nightmare_floor_ranges() -> None:
+    app = {
+        "alignment_map_roi_key": "alignment_map_roi",
+        "alignment_map_roi": [0, 0, 1474, 1332],
+        "semantic_cv_unconfigured_scale_ranges": {
+            "b1": {"min": 0.90, "max": 3.05, "step": 0.03},
+        },
+    }
+
+    minimum, maximum, multiplier = semantic_cv_unconfigured_scale_window(
+        app,
+        (1106, 999),
+        "b1",
+    )
+
+    assert abs(multiplier - 1.333) < 0.002
+    assert abs(minimum - 0.90 * multiplier) < 1e-9
+    assert abs(maximum - 3.05 * multiplier) < 1e-9
+    assert semantic_cv_unconfigured_scale_step(app, "b1") == 0.03
+
+
+def test_estimated_layout_scale_window_precedes_floor_fallback(tmp_path: Path) -> None:
+    path = tmp_path / "config" / "nightmare_estimated_ranges.json"
+    path.parent.mkdir()
+    path.write_text(
+        json.dumps(
+            {
+                "layouts": {
+                    "nightmare_08_b1": {
+                        "min": 2.04,
+                        "max": 2.59,
+                        "step": 0.02,
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    app = {
+        "alignment_map_roi_key": "alignment_map_roi",
+        "alignment_map_roi": [0, 0, 1474, 1332],
+        "semantic_cv_estimated_scale_ranges_path": "config/nightmare_estimated_ranges.json",
+    }
+
+    window = semantic_cv_estimated_scale_window_for_map(
+        tmp_path,
+        app,
+        "NIGHTMARE_08_B1",
+        (1106, 999),
+    )
+
+    assert window is not None
+    minimum, maximum, step, multiplier = window
+    assert abs(multiplier - 1.333) < 0.002
+    assert abs(minimum - 2.04 * multiplier) < 1e-9
+    assert abs(maximum - 2.59 * multiplier) < 1e-9
+    assert abs(step - 0.02 * multiplier) < 1e-9
 
 
 def test_semantic_cv_scale_cache_is_floor_and_roi_specific() -> None:
@@ -1000,7 +1741,7 @@ def test_rejecting_scale_hides_overlay_and_arms_floor_retry() -> None:
         route_overlay=SimpleNamespace(hide=lambda: events.append("hidden")),
         cheatsheet=SimpleNamespace(show_message=lambda *_args, **_kwargs: events.append("message")),
         status_var=Value(),
-        _hotkeys={"locate_second_floor": "F5"},
+        _hotkeys={"locate_current_floor": "G"},
     )
     GameMapIdentifierGUI._reject_semantic_cv_scale_confirmation(harness, pending)
 
@@ -1035,7 +1776,7 @@ def test_rejecting_manual_scale_search_offers_f3_route_return() -> None:
         route_overlay=SimpleNamespace(hide=lambda: None),
         cheatsheet=SimpleNamespace(show_action_button=lambda *args, **kwargs: shown.update(args=args, **kwargs)),
         status_var=Value(),
-        _hotkeys={"locate_first_floor": "F2"},
+        _hotkeys={"locate_current_floor": "G"},
         _return_to_scale_research_sheet=lambda: None,
     )
 
@@ -1068,7 +1809,7 @@ def test_rejecting_initial_scale_search_offers_f3_route_return() -> None:
         route_overlay=SimpleNamespace(hide=lambda: None),
         cheatsheet=SimpleNamespace(show_action_button=lambda *args, **kwargs: shown.update(args=args, **kwargs)),
         status_var=Value(),
-        _hotkeys={"locate_first_floor": "F2"},
+        _hotkeys={"locate_current_floor": "G"},
         _return_to_scale_research_sheet=lambda: None,
     )
 
@@ -1097,7 +1838,7 @@ def test_return_to_scale_research_sheet_restores_route_without_stale_action() ->
         _overlay_scale_research_context=None,
         cheatsheet=SimpleNamespace(restore_content=restored.append),
         status_var=SimpleNamespace(set=statuses.append),
-        _hotkeys={"locate_first_floor": "F2"},
+        _hotkeys={"locate_current_floor": "G"},
     )
     harness._can_return_to_scale_research_sheet = lambda: GameMapIdentifierGUI._can_return_to_scale_research_sheet(harness)
 
@@ -1107,22 +1848,101 @@ def test_return_to_scale_research_sheet_restores_route_without_stale_action() ->
     assert not harness._route_overlay_dismiss_armed
     assert harness._overlay_scale_research_context is None
     assert harness._scale_research_return_context is None
-    assert "F2" in statuses[-1]
+    assert "G" in statuses[-1]
+
+
+def test_basement_can_return_to_scale_research_sheet_by_button_or_f3() -> None:
+    restored = []
+    statuses = []
+    content = (
+        "image_with_message",
+        ("route", "nightmare_07_b1", "footer", True),
+    )
+    harness = SimpleNamespace(
+        _hotkey_configuring=False,
+        _can_return_to_variant_layout_selection=lambda: False,
+        _scale_research_return_context={
+            "map_id": "nightmare_07_b1",
+            "floor_suffix": "b1",
+            "content": content,
+        },
+        _route_overlay_dismiss_armed=False,
+        _overlay_scale_research_context=None,
+        cheatsheet=SimpleNamespace(restore_content=restored.append),
+        status_var=SimpleNamespace(set=statuses.append),
+        _hotkeys={"locate_current_floor": "G"},
+    )
+    harness._can_return_to_scale_research_sheet = lambda: GameMapIdentifierGUI._can_return_to_scale_research_sheet(harness)
+    harness._return_to_scale_research_sheet = lambda: GameMapIdentifierGUI._return_to_scale_research_sheet(harness)
+
+    assert harness._can_return_to_scale_research_sheet()
+    assert GameMapIdentifierGUI._handle_tk_hotkey(harness, SimpleNamespace(keysym="F3")) == "break"
+    assert restored == [content]
+    assert harness._scale_research_return_context is None
+    assert "nightmare_07_b1" in statuses[-1]
+
+
+def test_rejecting_basement_scale_button_restores_route_sheet() -> None:
+    content = (
+        "image_with_message",
+        ("route", "nightmare_07_b1", "footer", True),
+    )
+    pending = {
+        "map_id": "nightmare_07_b1",
+        "floor": "b1",
+        "roi_size": [1474, 1332],
+        "scale": 0.54,
+        "return_content": content,
+    }
+    shown = {}
+    restored = []
+    harness = SimpleNamespace(
+        _semantic_cv_scale_confirmation_pending=pending,
+        _semantic_cv_scale_cache={("nightmare_07_b1", 1474, 1332): 0.54},
+        _semantic_cv_device_multiplier_cache={},
+        _semantic_cv_scale_retry_floors=set(),
+        _scale_research_return_context=None,
+        _route_overlay_dismiss_armed=False,
+        _overlay_scale_research_context=None,
+        route_overlay=SimpleNamespace(hide=lambda: None),
+        cheatsheet=SimpleNamespace(
+            show_action_button=lambda *args, **kwargs: shown.update(args=args, **kwargs),
+            restore_content=restored.append,
+        ),
+        status_var=SimpleNamespace(set=lambda _value: None),
+        _hotkeys={"locate_current_floor": "G"},
+    )
+    harness._can_return_to_scale_research_sheet = lambda: GameMapIdentifierGUI._can_return_to_scale_research_sheet(harness)
+    harness._return_to_scale_research_sheet = lambda: GameMapIdentifierGUI._return_to_scale_research_sheet(harness)
+
+    GameMapIdentifierGUI._reject_semantic_cv_scale_confirmation(harness, pending)
+    shown["on_click"]()
+
+    assert restored == [content]
+    assert harness._scale_research_return_context is None
+    assert harness._semantic_cv_scale_retry_floors == {"b1"}
 
 
 def test_f8_starts_a_new_scale_cache_session() -> None:
     calls = []
+    sheet_events = []
     harness = SimpleNamespace(
         _confirmed_alignment_map_id="map_02_1st",
         _last_unknown_anchor=(1.0, 2.0),
         _first_floor_side_door_constraint_active=True,
         _semantic_cv_scale_cache={("map_02_1st", 1106, 999): 0.8347},
         _semantic_cv_device_multiplier_cache={("map_02", 1106, 999): 1.25},
+        cheatsheet=SimpleNamespace(
+            expand_on_next_show=lambda: sheet_events.append("expand"),
+            clear_click_handler=lambda: sheet_events.append("clear"),
+            hide=lambda: sheet_events.append("hide"),
+        ),
         start_recognition_loop=lambda from_hotkey=False: calls.append(from_hotkey),
     )
     GameMapIdentifierGUI.request_recognition_start(harness, from_hotkey=True)
     assert harness._semantic_cv_scale_cache == {}
     assert harness._semantic_cv_device_multiplier_cache == {}
+    assert sheet_events == ["expand", "clear", "hide"]
     assert calls == [True]
 
 
@@ -1135,7 +1955,6 @@ def test_semantic_cv_weight_overrides_disable_stairs_for_both_map_groups() -> No
                 "corridor_weight": 0.45,
                 "room_weight": 0.3,
                 "edge_weight": 0.2,
-                "door_weight": 0.0,
                 "stair_weight": 0.0,
             },
             {
@@ -1144,7 +1963,6 @@ def test_semantic_cv_weight_overrides_disable_stairs_for_both_map_groups() -> No
                 "corridor_weight": 0.45,
                 "room_weight": 0.3,
                 "edge_weight": 0.2,
-                "door_weight": 0.0,
                 "stair_weight": 0.0,
             },
         ]
@@ -1153,14 +1971,12 @@ def test_semantic_cv_weight_overrides_disable_stairs_for_both_map_groups() -> No
         "corridor_weight": 0.45,
         "room_weight": 0.3,
         "edge_weight": 0.2,
-        "door_weight": 0.0,
         "stair_weight": 0.0,
     }
     assert semantic_cv_weight_overrides_for_map(app, "map_24_1st") == {
         "corridor_weight": 0.45,
         "room_weight": 0.3,
         "edge_weight": 0.2,
-        "door_weight": 0.0,
         "stair_weight": 0.0,
     }
 
@@ -1212,6 +2028,59 @@ def test_route_to_screen_roi_affine_inverts_cv_and_template_route_transforms() -
     assert np.allclose(recovered_roi, roi_points, atol=1e-4)
 
 
+def test_reference_roi_normalization_uses_independent_axis_ratios() -> None:
+    app = {
+        "semantic_cv_reference_map_roi_size": [1474, 1332],
+        "semantic_cv_reference_roi_normalization_enabled": True,
+    }
+    assert semantic_cv_reference_map_roi_size(app) == (1474, 1332)
+    normalization = semantic_cv_reference_roi_normalization(app, (1106, 999), 0.67)
+    assert normalization is not None
+    assert normalization["raw_to_reference_scale"] == [1474 / 1106, 1332 / 999]
+    matrix = reference_normalized_roi_to_template_affine(
+        best_position_full=(100.0, 200.0),
+        best_scale=0.67,
+        raw_to_reference_scale=tuple(normalization["raw_to_reference_scale"]),
+        observation_offset=(0.0, 0.0),
+    )
+    raw_points = np.float32([[0.0, 0.0], [1106.0, 0.0], [0.0, 999.0]])
+    template_points = cv2.transform(raw_points.reshape(1, -1, 2), matrix).reshape(-1, 2)
+    expected = raw_points * np.float32([0.67 * 1474 / 1106, 0.67 * 1332 / 999]) + np.float32([100.0, 200.0])
+    assert np.allclose(template_points, expected, atol=1e-4)
+
+
+def test_reference_scale_falls_back_to_confirmed_reference_roi_record(tmp_path: Path) -> None:
+    confirmed_path = tmp_path / "confirmed.json"
+    confirmed_path.write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "layouts": {"map_13_1st": {"1474x1332": {"scale": 0.6245}}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    app = {
+        "semantic_cv_per_layout_scales": {},
+        "semantic_cv_confirmed_scale_path": str(confirmed_path),
+        "semantic_cv_reference_map_roi_size": [1474, 1332],
+    }
+    assert semantic_cv_reference_scale_for_map(app, "map_13_1st", tmp_path) == pytest.approx(0.6245)
+
+
+def test_player_marker_scale_keeps_cheatsheet_marker_size_stable_across_map_widths() -> None:
+    app = {
+        "semantic_cv_player_marker_reference_width": 1474,
+        "semantic_cv_player_marker_display_scale": 2.0,
+        "semantic_cv_player_marker_min_scale": 2.0,
+        "semantic_cv_player_marker_max_scale": 10.0,
+    }
+
+    assert semantic_cv_player_marker_scale(app, (1474, 1332)) == 2.0
+    assert abs(semantic_cv_player_marker_scale(app, (1920, 1691)) - (2.0 * 1920 / 1474)) < 1e-9
+    assert abs(semantic_cv_player_marker_scale(app, (4096, 4094)) - (2.0 * 4096 / 1474)) < 1e-9
+
+
 def test_route_to_screen_roi_affine_accounts_for_auto_cropped_observation() -> None:
     template_to_route = np.float32([[1.5, 0.0, 20.0], [0.0, 1.5, 40.0]])
     observation_offset = (544.0, 380.0)
@@ -1241,6 +2110,113 @@ def test_calibrated_route_overlay_affine_inverts_roi_template_route_chain() -> N
     route_points = cv2.transform(template_points.reshape(1, -1, 2), template_to_route).reshape(-1, 2)
     recovered_roi = cv2.transform(route_points.reshape(1, -1, 2), route_to_roi).reshape(-1, 2)
     assert np.allclose(recovered_roi, roi_points, atol=1e-4)
+
+
+def test_nightmare_clean_template_does_not_inherit_difficulty_route_setting() -> None:
+    harness = SimpleNamespace(
+        project_config=SimpleNamespace(
+            app={
+                "route_map_version": "zhanshi",
+                "nightmare_route_map_version": "clean_template",
+            }
+        )
+    )
+
+    assert not GameMapIdentifierGUI._uses_versioned_route_for_map(harness, "nightmare_12_1st")
+    assert GameMapIdentifierGUI._uses_versioned_route_for_map(harness, "map_12_1st")
+
+    harness.project_config.app["nightmare_route_map_version"] = "zhanshi"
+    assert GameMapIdentifierGUI._uses_versioned_route_for_map(harness, "nightmare_12_1st")
+
+    harness.project_config.app["nightmare_route_map_version"] = "lianghapi"
+    assert nightmare_route_map_version(harness.project_config.app) == "lianghapi"
+    assert GameMapIdentifierGUI._uses_versioned_route_for_map(harness, "nightmare_12_1st")
+
+
+def test_nightmare_zhanshi_variant_is_normalized_and_independent_from_difficulty() -> None:
+    assert nightmare_zhanshi_route_variant({}) == "fast"
+    assert nightmare_zhanshi_route_variant({"nightmare_zhanshi_route_variant": "full_coffin"}) == "full_coffin"
+    assert nightmare_zhanshi_route_variant({"nightmare_zhanshi_route_variant": "unexpected"}) == "fast"
+
+
+def test_difficulty_zhanshi_variant_is_normalized_and_independent_from_nightmare() -> None:
+    assert difficulty_zhanshi_route_variant({}) == "full_coffin"
+    assert difficulty_zhanshi_route_variant({"difficulty_zhanshi_route_variant": "fast"}) == "fast"
+    assert difficulty_zhanshi_route_variant({"difficulty_zhanshi_route_variant": "unexpected"}) == "full_coffin"
+
+
+def test_nightmare_zhanshi_variant_uses_its_own_asset_and_affine_paths(tmp_path: Path) -> None:
+    fast_path = tmp_path / "nightmare_fast.json"
+    full_path = tmp_path / "nightmare_full.json"
+    difficulty_path = tmp_path / "difficulty_zhanshi.json"
+    fast_path.write_text('{"maps": {"nightmare_01_1st": {"matrix": [[1,0,1],[0,1,1]]}}}', encoding="utf-8")
+    full_path.write_text('{"maps": {"nightmare_01_1st": {"matrix": [[1,0,2],[0,1,2]]}}}', encoding="utf-8")
+    difficulty_path.write_text('{"maps": {"map_01_1st": {"matrix": [[1,0,3],[0,1,3]]}}}', encoding="utf-8")
+    app = {
+        "recognition_profile": "nightmare",
+        "route_map_version": "zhanshi",
+        "nightmare_route_map_version": "zhanshi",
+        "nightmare_zhanshi_route_variant": "full_coffin",
+        "nightmare_zhanshi_fast_route_maps_dir": "fast_assets",
+        "nightmare_zhanshi_full_coffin_route_maps_dir": "full_assets",
+        "nightmare_zhanshi_fast_route_affine_path": fast_path.name,
+        "nightmare_zhanshi_full_coffin_route_affine_path": full_path.name,
+        "zhanshi_route_affine_path": difficulty_path.name,
+    }
+    gui = SimpleNamespace(project_config=SimpleNamespace(root_dir=tmp_path, app=app))
+
+    assert GameMapIdentifierGUI._nightmare_zhanshi_route_root(gui) == tmp_path / "full_assets"
+    assert GameMapIdentifierGUI._nightmare_route_affine_record(gui, "nightmare_01_1st")["matrix"][0][2] == 2
+    assert GameMapIdentifierGUI._route_affine_record(gui, "map_01_1st")["matrix"][0][2] == 3
+
+    app["nightmare_zhanshi_route_variant"] = "fast"
+    assert GameMapIdentifierGUI._nightmare_zhanshi_route_root(gui) == tmp_path / "fast_assets"
+    assert GameMapIdentifierGUI._nightmare_route_affine_record(gui, "nightmare_01_1st")["matrix"][0][2] == 1
+
+
+def test_difficulty_fast_variant_does_not_use_nightmare_paths(tmp_path: Path) -> None:
+    difficulty_fast = tmp_path / "difficulty_fast.json"
+    difficulty_full = tmp_path / "difficulty_full.json"
+    nightmare_fast = tmp_path / "nightmare_fast.json"
+    difficulty_fast.write_text('{"maps": {"map_01_1st": {"matrix": [[1,0,4],[0,1,4]]}}}', encoding="utf-8")
+    difficulty_full.write_text('{"maps": {"map_01_1st": {"matrix": [[1,0,5],[0,1,5]]}}}', encoding="utf-8")
+    nightmare_fast.write_text('{"maps": {"nightmare_01_1st": {"matrix": [[1,0,6],[0,1,6]]}}}', encoding="utf-8")
+    app = {
+        "route_map_version": "zhanshi",
+        "difficulty_zhanshi_route_variant": "fast",
+        "difficulty_zhanshi_fast_route_maps_dir": "difficulty_fast_assets",
+        "difficulty_zhanshi_full_coffin_route_maps_dir": "difficulty_full_assets",
+        "difficulty_zhanshi_fast_route_affine_path": difficulty_fast.name,
+        "difficulty_zhanshi_full_coffin_route_affine_path": difficulty_full.name,
+        "nightmare_zhanshi_route_variant": "fast",
+        "nightmare_zhanshi_fast_route_maps_dir": "nightmare_fast_assets",
+        "nightmare_zhanshi_fast_route_affine_path": nightmare_fast.name,
+    }
+    gui = object.__new__(GameMapIdentifierGUI)
+    gui.project_config = SimpleNamespace(root_dir=tmp_path, app=app)
+
+    assert GameMapIdentifierGUI._route_template_dir(gui) == tmp_path / "difficulty_fast_assets"
+    assert GameMapIdentifierGUI._route_affine_record(gui, "map_01_1st")["matrix"][0][2] == 4
+
+    app["difficulty_zhanshi_route_variant"] = "full_coffin"
+    assert GameMapIdentifierGUI._route_template_dir(gui) == tmp_path / "difficulty_full_assets"
+    assert GameMapIdentifierGUI._route_affine_record(gui, "map_01_1st")["matrix"][0][2] == 5
+
+
+def test_piecewise_route_transform_interpolates_and_remaps_source_image() -> None:
+    piecewise = {
+        "upper_matrix": [[1.0, 0.0, 2.0], [0.0, 1.0, 1.0]],
+        "lower_matrix": [[1.0, 0.0, 2.0], [0.0, 1.0, 3.0]],
+        "source_y_blend": [2, 4],
+    }
+    assert np.allclose(piecewise_diagonal_matrix_at_y(piecewise, 0), [[1.0, 0.0, 2.0], [0.0, 1.0, 1.0]])
+    assert np.allclose(piecewise_diagonal_matrix_at_y(piecewise, 3), [[1.0, 0.0, 2.0], [0.0, 1.0, 2.0]])
+    route = np.zeros((10, 10, 3), dtype=np.uint8)
+    route[1, 2] = (30, 40, 50)
+    route[5, 2] = (60, 70, 80)
+    template = remap_piecewise_route_to_template(route, (8, 8), piecewise)
+    assert tuple(template[0, 0]) == (30, 40, 50)
+    assert tuple(template[3, 0]) == (60, 70, 80)
 
 
 def test_hybrid_overlay_keeps_dynamic_origin_and_calibrated_linear_part() -> None:
@@ -1346,8 +2322,8 @@ def test_worker_delivers_structure_phase_before_complete_result() -> None:
     result = GameMapIdentifierGUI._run_semantic_cv_worker(
         harness,
         SimpleNamespace(),
-        Path("C:/测试/config.json"),
-        Path("C:/测试/input.png"),
+        {"fixed_scale": 0.65},
+        np.zeros((8, 12, 3), dtype=np.uint8),
         "map_02_1st",
         structure_callback=lambda response: callbacks.append(response),
     )
@@ -1356,4 +2332,9 @@ def test_worker_delivers_structure_phase_before_complete_result() -> None:
     assert writes
     request = writes[0]
     assert request.isascii()
-    assert json.loads(request)["image"] == str(Path("C:/测试/input.png"))
+    payload = json.loads(request)
+    assert payload["config_data"]["fixed_scale"] == 0.65
+    assert payload["image_shared_memory"]["shape"] == [8, 12, 3]
+    assert payload["image_shared_memory"]["nbytes"] == 8 * 12 * 3
+    assert "image" not in payload
+    assert "config" not in payload

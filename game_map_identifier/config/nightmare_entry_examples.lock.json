@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "profile": "nightmare",
+  "locked_at": "2026-08-21T04:36:46+08:00",
+  "purpose": "Canonical second-floor side-door confirmation examples for development and future user packages.",
+  "entries": [
+    {
+      "label": "nightmare_01",
+      "source": "nightmare_01_20260821_005458_759.png",
+      "target": "nightmare_01.png",
+      "sha256": "0B39DE98A3DBC3715B8F9B72B47F86B56152F49FB88EAA0ACEF44BD55A66431C"
+    },
+    {
+      "label": "nightmare_02",
+      "source": "nightmare_02_20260821_010003_267.png",
+      "target": "nightmare_02.png",
+      "sha256": "213E291724BABD54ECFEC46BB499FDD72BE0A9729B91B10731BB372E4F0369CC"
+    },
+    {
+      "label": "nightmare_03",
+      "source": "nightmare_03_20260821_010421_532.png",
+      "target": "nightmare_03.png",
+      "sha256": "BDD2B5DCB4A7A8E8E6EB61A11E3D554F8F097F786410D8832F72C6EF60791702"
+    },
+    {
+      "label": "nightmare_04",
+      "source": "nightmare_04_20260821_010806_492.png",
+      "target": "nightmare_04.png",
+      "sha256": "9C69B6C028D167CD1313F9AD0FA5927C29EA585CB03945768A3C4EE38F0C594E"
+    },
+    {
+      "label": "nightmare_05",
+      "source": "nightmare_05_20260821_011207_900.png",
+      "target": "nightmare_05.png",
+      "sha256": "C81B1B93DF2EEFAE67D32C392080253D2AD1CA4A564C35B9EE969EF8F24296DB"
+    },
+    {
+      "label": "nightmare_06",
+      "source": "nightmare_06_20260821_011753_434.png",
+      "target": "nightmare_06.png",
+      "sha256": "E2BCDF3D391B36E29A77A7D8044D9BEB7CB170A3787BB4FC9809EC3904BFE094"
+    },
+    {
+      "label": "nightmare_07",
+      "source": "nightmare_07_20260821_012326_836.png",
+      "target": "nightmare_07.png",
+      "sha256": "B104A2CC50B10126929843E404C5F9D8B3A3380140FD81D6CCBF5957C235A79C"
+    },
+    {
+      "label": "nightmare_08",
+      "source": "nightmare_08_20260821_012922_655.png",
+      "target": "nightmare_08.png",
+      "sha256": "9AF61E48B4A1B9293CF66C2A470BCE20D9D6EC8F4EA2186BAD864F5329A98967"
+    },
+    {
+      "label": "nightmare_09",
+      "source": "nightmare_09_20260821_014327_178.png",
+      "target": "nightmare_09.png",
+      "sha256": "B0B0AF3132D919ED6CB7132B4019C97F8089E06FDD105CAE2BF84417BEFDA8F9"
+    },
+    {
+      "label": "nightmare_10",
+      "source": "nightmare_10_20260821_020945_074.png",
+      "target": "nightmare_10.png",
+      "sha256": "C9D1FFAD433A49BC00CBA55C6D8F648C624887E83ECABCA3D0A9904B0FFBB027"
+    },
+    {
+      "label": "nightmare_11",
+      "source": "nightmare_11_20260821_022307_898.png",
+      "target": "nightmare_11.png",
+      "sha256": "F94B22D727F16DA71E2037B3241AC2976ADBB6E15A2E7C3DBD4AA958587B0D67"
+    },
+    {
+      "label": "nightmare_12",
+      "source": "nightmare_12_20260821_024848_099.png",
+      "target": "nightmare_12.png",
+      "sha256": "3F3F0F22088A4C64A30A4727F8B07F31DCF5CF49657519711EEECEBEB93B2668"
+    },
+    {
+      "label": "nightmare_13",
+      "source": "nightmare_13_20260821_034856_674.png",
+      "target": "nightmare_13.png",
+      "sha256": "493288D9FB73C734DAB4FABC03673FF44213F383F8CA0D0B1E943E4D8786BA07"
+    }
+  ]
+}

@@ -19,6 +19,11 @@ samples/
 outputs/
 logs/
 *.log
+game_map_identifier/assets/debug/
+game_map_identifier/assets/samples/
+game_map_localizer/samples/
+game_map_localizer/outputs/
+game_map_localizer/assets/debug/
 
 # Local calibration/session state
 game_map_identifier/config/confirmed_semantic_cv_scales.json
@@ -26,6 +31,14 @@ game_map_identifier/config/screenshot_samples.json
 game_map_identifier/config/pending_samples.json
 game_map_identifier/config/deleted_samples.json
 game_map_identifier/config/unknown_side_door_clicks.json
+game_map_identifier/config/backup/
+game_map_identifier/config/backups/
+game_map_identifier/config/nightmare_screenshot_samples.json
+game_map_identifier/models/**/*.pt
+game_map_identifier/models/backups/
+game_map_identifier/src/backup/
+game_map_identifier/_tmp_*/
+game_map_identifier/_recalibrated_*/
 
 # Duplicate compatibility mirrors; runtime uses first_floor/second_floor.
 game_map_identifier/assets/clean_templates/一楼/

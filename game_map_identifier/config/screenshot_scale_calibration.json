@@ -20,8 +20,8 @@
         -144.63,
         -101.57
       ],
-      "full_image": "data/templates/first_floor/map_06_1st.png",
-      "unknown_image": null
+      "full_image": "C:\\Users\\LD\\Desktop\\摸金工具\\maps\\map_06_1st.jpg",
+      "unknown_image": "assets/calibration_unknown/full_vision.png"
     },
     "map_08_1st": {
       "scale": 0.63,
@@ -41,8 +41,8 @@
         16.46,
         23.59
       ],
-      "full_image": "data/templates/first_floor/map_08_1st.png",
-      "unknown_image": null
+      "full_image": "C:\\Users\\LD\\Desktop\\摸金工具\\maps\\map_08_1st.jpg",
+      "unknown_image": "assets/calibration_unknown/full_vision.png"
     },
     "global": {
       "scale": 0.67,
@@ -62,8 +62,8 @@
         -72.38,
         -35.07
       ],
-      "full_image": "data/templates/first_floor/map_05_1st.png",
-      "unknown_image": null,
+      "full_image": "C:\\Users\\LD\\Desktop\\摸金工具\\maps\\map_05_1st.jpg",
+      "unknown_image": "assets/calibration_unknown/full_vision.png",
       "source_map_id": "map_05_1st",
       "description": "Global scale used for all map alignments; known template and anchor still use the recognized map id."
     },
@@ -85,8 +85,8 @@
         -72.38,
         -35.07
       ],
-      "full_image": "data/templates/first_floor/map_05_1st.png",
-      "unknown_image": null
+      "full_image": "C:\\Users\\LD\\Desktop\\摸金工具\\maps\\map_05_1st.jpg",
+      "unknown_image": "assets/calibration_unknown/full_vision.png"
     }
   }
 }

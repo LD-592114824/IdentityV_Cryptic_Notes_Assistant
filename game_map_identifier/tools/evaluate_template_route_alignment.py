@@ -24,6 +24,17 @@ from src.gui import GameMapIdentifierGUI, resolve_floor_template_path
 from src.utils import imread_unicode
 
 
+class _RouteAffineHarness:
+    _shared_new_layout_route_affine_matrix = GameMapIdentifierGUI._shared_new_layout_route_affine_matrix
+    _new_layout_route_affine_matrix = GameMapIdentifierGUI._new_layout_route_affine_matrix
+    _route_map_coordinate_override = GameMapIdentifierGUI._route_map_coordinate_override
+    _template_to_route_affine = GameMapIdentifierGUI._template_to_route_affine
+
+    def __init__(self, project) -> None:
+        self.project_config = project
+        self._semantic_cv_affine_cache: dict = {}
+
+
 class AlignmentEvaluator(tk.Tk):
     def __init__(self, config_path: Path, initial_map_id: str) -> None:
         super().__init__()
@@ -89,9 +100,7 @@ class AlignmentEvaluator(tk.Tk):
         self.bind("<Configure>", lambda _event: self.after_idle(self._render))
 
     def _matrix_harness(self):
-        harness = object.__new__(GameMapIdentifierGUI)
-        harness.project_config = self.project
-        return harness
+        return _RouteAffineHarness(self.project)
 
     def _load_current(self) -> None:
         map_id = self.map_ids[self.index]

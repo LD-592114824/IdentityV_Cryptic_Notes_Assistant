@@ -77,7 +77,6 @@ def main() -> int:
         ("room_mask", "Room mask"),
         ("map_mask", "Combined map mask"),
         ("edge_mask", "Edge mask"),
-        ("yellow_door_mask", "Yellow door mask"),
         ("stair_mask", "Stair mask"),
     ):
         mask = imread_unicode(processed / f"{name}.png", cv2.IMREAD_GRAYSCALE)
@@ -103,7 +102,6 @@ def main() -> int:
         ("room_mask", "Room mask"),
         ("map_mask", "Combined map mask"),
         ("edge_mask", "Edge mask"),
-        ("yellow_door_mask", "Yellow door mask"),
         ("stair_mask", "Stair mask"),
         ("visible_mask", "Visible mask"),
         ("valid_mask", "Valid mask"),

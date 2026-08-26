@@ -1,0 +1,605 @@
+{
+  "version": 1,
+  "description": "Per-layout unconfirmed search windows estimated from clean-template geometry ratios against visually accepted nightmare_07 scales at reference ROI 1474x1332. These are search bounds, not confirmed fixed scales.",
+  "reference_layout": "nightmare_07",
+  "reference_roi_size": [
+    1474,
+    1332
+  ],
+  "layouts": {
+    "nightmare_01_1st": {
+      "estimated_scale": 1.606024859530912,
+      "min": 1.477,
+      "max": 1.735,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_shared_first_floor_room_ratio",
+      "shared_room_component_rank": 3,
+      "shared_room_measurement_method": "visible_local_thickness_ratio"
+    },
+    "nightmare_01_2nd": {
+      "estimated_scale": 1.8969918432098065,
+      "min": 1.745,
+      "max": 2.049,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_confirmed_shared_square_stair_room_ratio",
+      "shared_room_component_rank": 0,
+      "shared_room_measurement_method": "internal_divider_left_square_geometric_mean"
+    },
+    "nightmare_01_b1": {
+      "estimated_scale": 1.7861186277331753,
+      "min": 1.643,
+      "max": 1.93,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "dominant_corridor_width_px": 72,
+      "source": "nightmare_07_confirmed_nipple_room_area_ratio",
+      "shared_room_component_rank": 2,
+      "shared_room_measurement_method": "rotation_invariant_area_sqrt_ratio"
+    },
+    "nightmare_02_1st": {
+      "estimated_scale": 1.5340198482718803,
+      "min": 1.411,
+      "max": 1.657,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_shared_first_floor_room_ratio",
+      "shared_room_component_rank": 4,
+      "shared_room_measurement_method": "complete_t_room_geometric_mean_side_ratio"
+    },
+    "nightmare_02_2nd": {
+      "estimated_scale": 1.614124328516396,
+      "min": 1.484,
+      "max": 1.744,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_confirmed_shared_square_stair_room_ratio",
+      "shared_room_component_rank": 0,
+      "shared_room_measurement_method": "internal_divider_lower_left_square_geometric_mean"
+    },
+    "nightmare_02_b1": {
+      "estimated_scale": 1.81913765905333,
+      "min": 1.673,
+      "max": 1.965,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "dominant_corridor_width_px": 74,
+      "source": "nightmare_07_confirmed_nipple_room_area_ratio",
+      "shared_room_component_rank": 2,
+      "shared_room_measurement_method": "rotation_invariant_area_sqrt_ratio"
+    },
+    "nightmare_03_1st": {
+      "estimated_scale": 0.8298048261289687,
+      "min": 0.763,
+      "max": 0.897,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_shared_first_floor_room_ratio",
+      "shared_room_component_rank": 3,
+      "shared_room_measurement_method": "complete_t_room_geometric_mean_side_ratio"
+    },
+    "nightmare_03_2nd": {
+      "estimated_scale": 0.9138470226733567,
+      "min": 0.84,
+      "max": 0.987,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_confirmed_shared_square_stair_room_ratio",
+      "shared_room_component_rank": 1,
+      "shared_room_measurement_method": "canvas_clipped_complete_horizontal_edge"
+    },
+    "nightmare_03_b1": {
+      "estimated_scale": 2.3589322636314494,
+      "min": 2.17,
+      "max": 2.548,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "dominant_corridor_width_px": 96,
+      "source": "nightmare_07_confirmed_nipple_room_area_ratio",
+      "shared_room_component_rank": 2,
+      "shared_room_measurement_method": "rotation_invariant_area_sqrt_ratio"
+    },
+    "nightmare_04_1st": {
+      "estimated_scale": 0.7300112997867781,
+      "min": 0.671,
+      "max": 0.789,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_shared_first_floor_room_ratio",
+      "shared_room_component_rank": 4,
+      "shared_room_measurement_method": "visible_local_thickness_ratio"
+    },
+    "nightmare_04_2nd": {
+      "estimated_scale": 0.7896830250275203,
+      "min": 0.726,
+      "max": 0.853,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_confirmed_shared_square_stair_room_ratio",
+      "shared_room_component_rank": 0,
+      "shared_room_measurement_method": "dominant_square_side_mean"
+    },
+    "nightmare_04_b1": {
+      "estimated_scale": 2.06886438179472,
+      "min": 1.903,
+      "max": 2.235,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "dominant_corridor_width_px": 86,
+      "source": "nightmare_07_confirmed_nipple_room_area_ratio",
+      "shared_room_component_rank": 2,
+      "shared_room_measurement_method": "rotation_invariant_area_sqrt_ratio"
+    },
+    "nightmare_05_1st": {
+      "estimated_scale": 0.8913533678109898,
+      "min": 0.82,
+      "max": 0.963,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_shared_first_floor_room_ratio",
+      "shared_room_component_rank": 3,
+      "shared_room_measurement_method": "complete_t_room_geometric_mean_side_ratio"
+    },
+    "nightmare_05_2nd": {
+      "estimated_scale": 0.9933119811666922,
+      "min": 0.913,
+      "max": 1.073,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_confirmed_shared_square_stair_room_ratio",
+      "shared_room_component_rank": 2,
+      "shared_room_measurement_method": "canvas_clipped_complete_horizontal_edge"
+    },
+    "nightmare_05_b1": {
+      "estimated_scale": 1.033702922623454,
+      "min": 0.951,
+      "max": 1.117,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "dominant_corridor_width_px": 42,
+      "source": "nightmare_07_confirmed_nipple_room_area_ratio",
+      "shared_room_component_rank": 2,
+      "shared_room_measurement_method": "rotation_invariant_area_sqrt_ratio"
+    },
+    "nightmare_06_1st": {
+      "estimated_scale": 0.7786787197725633,
+      "min": 0.716,
+      "max": 0.841,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_shared_first_floor_room_ratio",
+      "shared_room_component_rank": 3,
+      "shared_room_measurement_method": "visible_local_thickness_ratio"
+    },
+    "nightmare_06_2nd": {
+      "estimated_scale": 0.8174958301472056,
+      "min": 0.752,
+      "max": 0.883,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_confirmed_shared_square_stair_room_ratio",
+      "shared_room_component_rank": 3,
+      "shared_room_measurement_method": "shared_cross_room_outer_frame_geometric_mean"
+    },
+    "nightmare_06_b1": {
+      "estimated_scale": 2.011697702624621,
+      "min": 1.85,
+      "max": 2.173,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "dominant_corridor_width_px": 80,
+      "source": "nightmare_07_confirmed_nipple_room_area_ratio",
+      "shared_room_component_rank": 2,
+      "shared_room_measurement_method": "rotation_invariant_area_sqrt_ratio"
+    },
+    "nightmare_07_1st": {
+      "estimated_scale": 0.8273461397583486,
+      "min": 0.761,
+      "max": 0.894,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_shared_first_floor_room_ratio",
+      "shared_room_component_rank": 4,
+      "shared_room_measurement_method": "visible_local_thickness_ratio"
+    },
+    "nightmare_07_2nd": {
+      "estimated_scale": 1.554525316703861,
+      "min": 1.43,
+      "max": 1.679,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_confirmed_shared_square_stair_room_ratio",
+      "shared_room_component_rank": 1,
+      "shared_room_measurement_method": "reference_outer_frame_geometric_mean"
+    },
+    "nightmare_07_b1": {
+      "estimated_scale": 2.2018769551616266,
+      "min": 2.025,
+      "max": 2.379,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "dominant_corridor_width_px": 78,
+      "source": "nightmare_07_confirmed_nipple_room_area_ratio",
+      "shared_room_component_rank": 2,
+      "shared_room_measurement_method": "rotation_invariant_area_sqrt_ratio"
+    },
+    "nightmare_08_1st": {
+      "estimated_scale": 1.5486531193044968,
+      "min": 1.424,
+      "max": 1.673,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_shared_first_floor_room_ratio",
+      "shared_room_component_rank": 2,
+      "shared_room_measurement_method": "complete_t_room_geometric_mean_side_ratio"
+    },
+    "nightmare_08_2nd": {
+      "estimated_scale": 1.6071417544093742,
+      "min": 1.478,
+      "max": 1.736,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_confirmed_shared_square_stair_room_ratio",
+      "shared_room_component_rank": 3,
+      "shared_room_measurement_method": "rotated_shared_cross_room_outer_frame_geometric_mean"
+    },
+    "nightmare_08_b1": {
+      "estimated_scale": 1.9986062747334434,
+      "min": 1.838,
+      "max": 2.159,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "dominant_corridor_width_px": 82,
+      "source": "nightmare_07_confirmed_nipple_room_area_ratio",
+      "shared_room_component_rank": 2,
+      "shared_room_measurement_method": "rotation_invariant_area_sqrt_ratio"
+    },
+    "nightmare_09_1st": {
+      "estimated_scale": 0.9829409871737049,
+      "min": 0.904,
+      "max": 1.062,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_confirmed_corresponding_room_geometry_after_template_09_update",
+      "reference_map_id": "nightmare_07_1st",
+      "reference_room_size_px": [
+        168.0,
+        167.0
+      ],
+      "target_room_size_px": [
+        199.0,
+        199.0
+      ],
+      "scale_ratio_to_reference": 1.1880649947321957,
+      "shared_room_measurement_method": "shared_t_room_outer_frame_geometric_mean"
+    },
+    "nightmare_09_2nd": {
+      "estimated_scale": 1.0537152698322052,
+      "min": 0.969,
+      "max": 1.139,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_confirmed_corresponding_room_geometry_after_template_09_update",
+      "reference_map_id": "nightmare_07_1st",
+      "reference_room_size_px": [
+        101.0,
+        100.0
+      ],
+      "target_room_size_px": [
+        127.0,
+        129.0
+      ],
+      "scale_ratio_to_reference": 1.273608734235437,
+      "shared_room_measurement_method": "shared_trapezoid_outer_frame_geometric_mean"
+    },
+    "nightmare_09_b1": {
+      "estimated_scale": 1.445228297877871,
+      "min": 1.329,
+      "max": 1.561,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_confirmed_corresponding_room_geometry_after_template_09_update",
+      "reference_map_id": "nightmare_07_b1",
+      "reference_room_size_px": [
+        368.0,
+        351.0
+      ],
+      "target_room_size_px": [
+        243.0,
+        229.0
+      ],
+      "scale_ratio_to_reference": 0.656361970858533,
+      "shared_room_measurement_method": "shared_irregular_room_common_body_geometric_mean",
+      "excluded_geometry": "07 right-side spur; 09 upper stem"
+    },
+    "nightmare_10_1st": {
+      "estimated_scale": 0.8692024269463126,
+      "min": 0.799,
+      "max": 0.939,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_shared_first_floor_room_ratio",
+      "shared_room_component_rank": 4,
+      "shared_room_measurement_method": "complete_t_room_geometric_mean_side_ratio"
+    },
+    "nightmare_10_2nd": {
+      "estimated_scale": 0.6382029478995997,
+      "min": 0.587,
+      "max": 0.69,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_confirmed_shared_square_stair_room_ratio",
+      "shared_room_component_rank": 1,
+      "shared_room_measurement_method": "dominant_square_side_mean_excluding_connection"
+    },
+    "nightmare_10_b1": {
+      "estimated_scale": 1.998139062931238,
+      "min": 1.838,
+      "max": 2.158,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "dominant_corridor_width_px": 82,
+      "source": "nightmare_07_confirmed_nipple_room_area_ratio",
+      "shared_room_component_rank": 3,
+      "shared_room_measurement_method": "rotation_invariant_area_sqrt_ratio"
+    },
+    "nightmare_11_1st": {
+      "estimated_scale": 0.8741271259989551,
+      "min": 0.804,
+      "max": 0.945,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_shared_first_floor_room_ratio",
+      "shared_room_component_rank": 2,
+      "shared_room_measurement_method": "complete_t_room_geometric_mean_side_ratio"
+    },
+    "nightmare_11_2nd": {
+      "estimated_scale": 0.948612942014191,
+      "min": 0.872,
+      "max": 1.025,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_confirmed_shared_square_stair_room_ratio",
+      "shared_room_component_rank": 1,
+      "shared_room_measurement_method": "dominant_square_side_excluding_connection"
+    },
+    "nightmare_11_b1": {
+      "estimated_scale": 0.9118065886114103,
+      "min": 0.838,
+      "max": 0.985,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "dominant_corridor_width_px": 36,
+      "source": "nightmare_07_confirmed_nipple_room_area_ratio",
+      "shared_room_component_rank": 2,
+      "shared_room_measurement_method": "rotation_invariant_area_sqrt_ratio"
+    },
+    "nightmare_12_1st": {
+      "estimated_scale": 0.9233741049977181,
+      "min": 0.849,
+      "max": 0.998,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_shared_first_floor_room_ratio",
+      "shared_room_component_rank": 2,
+      "shared_room_measurement_method": "complete_t_room_geometric_mean_side_ratio"
+    },
+    "nightmare_12_2nd": {
+      "estimated_scale": 1.1872826936273204,
+      "min": 1.092,
+      "max": 1.283,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_07_confirmed_rotated_shared_cross_room_after_template_12_update",
+      "reference_map_id": "nightmare_07_2nd",
+      "reference_room_size_px": [
+        244.0,
+        247.0
+      ],
+      "updated_template_room_size_px": [
+        187.0,
+        188.0
+      ],
+      "scale_ratio_to_nightmare_07": 0.7637589950254243,
+      "shared_room_measurement_method": "rotation_invariant_outer_frame_geometric_mean"
+    },
+    "nightmare_12_b1": {
+      "estimated_scale": 1.6305783594265955,
+      "min": 1.5,
+      "max": 1.762,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "dominant_corridor_width_px": 66,
+      "source": "nightmare_07_confirmed_nipple_room_area_ratio",
+      "shared_room_component_rank": 2,
+      "shared_room_measurement_method": "rotation_invariant_area_sqrt_ratio"
+    },
+    "nightmare_13_1st": {
+      "estimated_scale": 0.8224214603550251,
+      "min": 0.756,
+      "max": 0.889,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_14_replaces_removed_nightmare_13_template",
+      "shared_room_component_rank": 2,
+      "shared_room_measurement_method": "complete_t_room_geometric_mean_side_ratio",
+      "replaced_map_id": "nightmare_14_1st"
+    },
+    "nightmare_13_2nd": {
+      "estimated_scale": 0.9138470226733567,
+      "min": 0.84,
+      "max": 0.987,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "source": "nightmare_14_replaces_removed_nightmare_13_template",
+      "shared_room_component_rank": 1,
+      "shared_room_measurement_method": "dominant_square_side_excluding_connection",
+      "replaced_map_id": "nightmare_14_2nd"
+    },
+    "nightmare_13_b1": {
+      "estimated_scale": 1.7268089636094182,
+      "min": 1.588,
+      "max": 1.865,
+      "step": 0.02,
+      "margin_ratio": 0.08,
+      "dominant_corridor_width_px": 62,
+      "source": "nightmare_14_replaces_removed_nightmare_13_template",
+      "shared_room_component_rank": 0,
+      "shared_room_measurement_method": "rotation_invariant_area_sqrt_ratio",
+      "replaced_map_id": "nightmare_14_b1"
+    }
+  },
+  "first_floor_estimation": {
+    "method": "user-confirmed shared T-room geometry ratio against nightmare_07_1st",
+    "reference_scale": 0.8273461397583486,
+    "reference_full_side_px": 168.0,
+    "reference_local_thickness_px": 34.0,
+    "search_margin_ratio": 0.08
+  },
+  "basement_estimation": {
+    "method": "user-confirmed shared nipple room using fixed nightmare_07_b1 scale",
+    "reference_scale": 2.2018769551616266,
+    "reference_room_rank": 2,
+    "reference_room_area_px": 135011,
+    "component_ranks": {
+      "1": 2,
+      "2": 2,
+      "3": 2,
+      "4": 2,
+      "5": 2,
+      "6": 2,
+      "7": 2,
+      "8": 2,
+      "9": 2,
+      "10": 3,
+      "11": 2,
+      "12": 2,
+      "13": 0,
+      "14": 0
+    },
+    "measurement": "sqrt(area ratio)",
+    "margin_ratio": 0.08
+  },
+  "second_floor_estimation": {
+    "method": "user-confirmed shared square-room frame ratio against fixed nightmare_07_2nd scale",
+    "reference_scale": 1.554525316703861,
+    "reference_room_rank": 1,
+    "reference_room_size_px": [
+      312.0,
+      314.0
+    ],
+    "component_ranks": {
+      "1": 0,
+      "2": 0,
+      "3": 1,
+      "4": 0,
+      "5": 2,
+      "6": 3,
+      "7": 1,
+      "8": 3,
+      "9": 1,
+      "10": 1,
+      "11": 1,
+      "12": 0,
+      "13": 0,
+      "14": 1
+    },
+    "not_estimated_layouts": [],
+    "margin_ratio": 0.08
+  },
+  "nightmare_09_updated_template_estimation": {
+    "method": "three user-marked corresponding rooms measured against confirmed nightmare_07 floors",
+    "reference_roi_size": [
+      1474,
+      1332
+    ],
+    "layout_09_template_update": "2026-08-22",
+    "layouts": {
+      "nightmare_09_1st": {
+        "estimated_scale": 0.9829409871737049,
+        "min": 0.904,
+        "max": 1.062,
+        "step": 0.02,
+        "margin_ratio": 0.08,
+        "source": "nightmare_07_confirmed_corresponding_room_geometry_after_template_09_update",
+        "reference_map_id": "nightmare_07_1st",
+        "reference_room_size_px": [
+          168.0,
+          167.0
+        ],
+        "target_room_size_px": [
+          199.0,
+          199.0
+        ],
+        "scale_ratio_to_reference": 1.1880649947321957,
+        "shared_room_measurement_method": "shared_t_room_outer_frame_geometric_mean"
+      },
+      "nightmare_09_2nd": {
+        "estimated_scale": 1.0537152698322052,
+        "min": 0.969,
+        "max": 1.139,
+        "step": 0.02,
+        "margin_ratio": 0.08,
+        "source": "nightmare_07_confirmed_corresponding_room_geometry_after_template_09_update",
+        "reference_map_id": "nightmare_07_1st",
+        "reference_room_size_px": [
+          101.0,
+          100.0
+        ],
+        "target_room_size_px": [
+          127.0,
+          129.0
+        ],
+        "scale_ratio_to_reference": 1.273608734235437,
+        "shared_room_measurement_method": "shared_trapezoid_outer_frame_geometric_mean"
+      },
+      "nightmare_09_b1": {
+        "estimated_scale": 1.445228297877871,
+        "min": 1.329,
+        "max": 1.561,
+        "step": 0.02,
+        "margin_ratio": 0.08,
+        "source": "nightmare_07_confirmed_corresponding_room_geometry_after_template_09_update",
+        "reference_map_id": "nightmare_07_b1",
+        "reference_room_size_px": [
+          368.0,
+          351.0
+        ],
+        "target_room_size_px": [
+          243.0,
+          229.0
+        ],
+        "scale_ratio_to_reference": 0.656361970858533,
+        "shared_room_measurement_method": "shared_irregular_room_common_body_geometric_mean",
+        "excluded_geometry": "07 right-side spur; 09 upper stem"
+      }
+    }
+  },
+  "nightmare_13_replacement": {
+    "source_layout": "nightmare_14",
+    "target_runtime_label": "nightmare_13",
+    "reason": "layout 13 clean templates were removed and superseded by layout 14"
+  },
+  "nightmare_12_2nd_updated_template_estimation": {
+    "reference_map_id": "nightmare_07_2nd",
+    "reference_scale": 1.554525316703861,
+    "method": "rotation-invariant geometric mean of user-marked identical cross-room outer frames",
+    "estimated_scale": 1.1872826936273204,
+    "min": 1.092,
+    "max": 1.283,
+    "step": 0.02,
+    "margin_ratio": 0.08,
+    "source": "nightmare_07_confirmed_rotated_shared_cross_room_after_template_12_update",
+    "reference_room_size_px": [
+      244.0,
+      247.0
+    ],
+    "updated_template_room_size_px": [
+      187.0,
+      188.0
+    ],
+    "scale_ratio_to_nightmare_07": 0.7637589950254243,
+    "shared_room_measurement_method": "rotation_invariant_outer_frame_geometric_mean"
+  }
+}

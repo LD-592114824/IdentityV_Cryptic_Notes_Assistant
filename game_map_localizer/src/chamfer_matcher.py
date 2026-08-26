@@ -25,3 +25,4 @@ def chamfer_score(template_distance: np.ndarray, unknown_edge: np.ndarray, top_l
     distances = template_distance[y1:y2, x1:x2][edge_roi]
     mean_dist = float(np.mean(np.clip(distances, 0.0, 30.0)))
     return float(np.exp(-mean_dist / 8.0))
+

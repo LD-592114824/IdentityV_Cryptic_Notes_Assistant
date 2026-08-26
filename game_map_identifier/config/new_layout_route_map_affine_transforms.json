@@ -69,9 +69,9 @@
           384.94
         ]
       ],
-      "unknown_image": null,
-      "template_image": "data/templates/first_floor/map_25_1st.png",
-      "app_config": "config/config.json",
+      "unknown_image": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\一楼\\map_25_1st(10).jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\maps\\map_25_1st.png",
+      "app_config": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\config\\config.json",
       "created_at": "20260713_200126_933"
     },
     "map_24_2nd": {
@@ -149,9 +149,9 @@
           254.819
         ]
       ],
-      "unknown_image": null,
-      "template_image": "data/templates/second_floor/map_24_2nd.png",
-      "app_config": "config/config.json",
+      "unknown_image": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\二楼\\map_24_2nd.png",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\maps\\map_24_2nd.png",
+      "app_config": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\config\\config.json",
       "created_at": "20260713_211618_925"
     }
   }

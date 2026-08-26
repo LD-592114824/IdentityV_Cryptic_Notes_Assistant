@@ -21,8 +21,8 @@ class ParticleFilterLocalizer:
         self.scale_noise = float(scale_noise)
         self.observation_noise = float(observation_noise)
         self.particles = np.zeros((self.count, 5), dtype=np.float64)
-        self._floor_to_code = {"1st": 0.0, "2nd": 1.0}
-        self._code_to_floor = {0: "1st", 1: "2nd"}
+        self._floor_to_code = {"b1": -1.0, "1st": 0.0, "2nd": 1.0}
+        self._code_to_floor = {-1: "b1", 0: "1st", 1: "2nd"}
         self._walkable_masks: dict[float, np.ndarray] = {}
         self._walkable_points: dict[float, np.ndarray] = {}
         self._walkable_local_radius: float | None = None
@@ -277,12 +277,19 @@ class ParticleFilterLocalizer:
         # the B->A pass and turn a requested 50% chance into about 25%.
         transferred = np.zeros(self.count, dtype=bool)
         for item in transitions:
-            first = item.get("1st") or item.get("first") or item.get("from")
-            second = item.get("2nd") or item.get("second") or item.get("to")
-            if not self._valid_point(first) or not self._valid_point(second):
-                continue
-            self._diffuse_one_transition(first, second, "1st", "2nd", probability, radius2, noise, transferred)
-            self._diffuse_one_transition(second, first, "2nd", "1st", probability, radius2, noise, transferred)
+            floor_pairs = (("b1", "1st"), ("1st", "2nd"))
+            for source_floor, target_floor in floor_pairs:
+                source = item.get(source_floor)
+                target = item.get(target_floor)
+                if not self._valid_point(source) or not self._valid_point(target):
+                    continue
+                self._diffuse_one_transition(
+                    source, target, source_floor, target_floor, probability, radius2, noise, transferred
+                )
+                self._diffuse_one_transition(
+                    target, source, target_floor, source_floor, probability, radius2, noise, transferred
+                )
+                break
         self._constrain_current_walkable(floor=None)
         self._normalize()
 

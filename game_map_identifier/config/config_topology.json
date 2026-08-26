@@ -216,7 +216,7 @@
   "user_feature_area_configured": false,
   "user_location_area_configured": false,
   "player_location_method": "roi_affine",
-  "structure_registration_templates_dir": "data/templates/first_floor",
+  "structure_registration_templates_dir": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\一楼",
   "structure_registration_scales": [
     0.6,
     0.63,
@@ -228,5 +228,5 @@
   "structure_registration_enable_affine_refine": true,
   "app_variant_name": "roi_affine_player_location",
   "roi_to_template_transform_path": "config/roi_to_template_transform.json",
-  "floor_template_maps_dir": "data/templates/first_floor"
+  "floor_template_maps_dir": "C:\\Users\\LD\\Desktop\\摸金工具\\maps"
 }

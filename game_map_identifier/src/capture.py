@@ -91,19 +91,95 @@ def grab_screen_roi(roi: ROI) -> np.ndarray:
     return cv2.cvtColor(frame, cv2.COLOR_BGRA2BGR)
 
 
-def scale_reference_roi(roi: ROI, *, reference_size: tuple[int, int], target_size: tuple[int, int]) -> ROI:
-    """Scale a ROI from a reference game client into a capture target."""
+def reference_canvas_transform(
+    *,
+    reference_size: tuple[int, int],
+    target_size: tuple[int, int],
+) -> tuple[float, float, float]:
+    """Return the uniform scale and centered offset of a reference UI canvas."""
     reference_w, reference_h = (int(value) for value in reference_size)
     target_w, target_h = (int(value) for value in target_size)
     if reference_w <= 0 or reference_h <= 0 or target_w <= 0 or target_h <= 0:
         raise ValueError(f"invalid reference/target sizes: {reference_size} -> {target_size}")
+    scale = min(target_w / reference_w, target_h / reference_h)
+    offset_x = (target_w - reference_w * scale) / 2.0
+    offset_y = (target_h - reference_h * scale) / 2.0
+    return scale, offset_x, offset_y
+
+
+def _scale_roi_with_transform(
+    roi: ROI,
+    *,
+    scale: float,
+    offset_x: float,
+    offset_y: float,
+) -> ROI:
     x, y, width, height = roi
-    return (
-        round(x * target_w / reference_w),
-        round(y * target_h / reference_h),
-        round(width * target_w / reference_w),
-        round(height * target_h / reference_h),
+    left = round(offset_x + x * scale)
+    top = round(offset_y + y * scale)
+    right = round(offset_x + (x + width) * scale)
+    bottom = round(offset_y + (y + height) * scale)
+    return left, top, right - left, bottom - top
+
+
+def scale_reference_roi(roi: ROI, *, reference_size: tuple[int, int], target_size: tuple[int, int]) -> ROI:
+    """Fit a full-window reference ROI into the target's centered game UI canvas."""
+    scale, offset_x, offset_y = reference_canvas_transform(
+        reference_size=reference_size,
+        target_size=target_size,
     )
+    return _scale_roi_with_transform(
+        roi,
+        scale=scale,
+        offset_x=offset_x,
+        offset_y=offset_y,
+    )
+
+
+def scale_reference_local_roi(
+    roi: ROI,
+    *,
+    reference_size: tuple[int, int],
+    target_size: tuple[int, int],
+) -> ROI:
+    """Scale a ROI local to an already transformed reference capture, without canvas offset."""
+    scale, _offset_x, _offset_y = reference_canvas_transform(
+        reference_size=reference_size,
+        target_size=target_size,
+    )
+    return _scale_roi_with_transform(roi, scale=scale, offset_x=0.0, offset_y=0.0)
+
+
+def scale_reference_roi_via_canvas(
+    roi: ROI,
+    *,
+    roi_reference_size: tuple[int, int],
+    canvas_reference_size: tuple[int, int],
+    target_size: tuple[int, int],
+) -> ROI:
+    """Normalize a legacy ROI coordinate space, then fit it into a centered UI canvas."""
+    roi_reference_w, roi_reference_h = (int(value) for value in roi_reference_size)
+    canvas_w, canvas_h = (int(value) for value in canvas_reference_size)
+    if min(roi_reference_w, roi_reference_h, canvas_w, canvas_h) <= 0:
+        raise ValueError(
+            f"invalid ROI/canvas reference sizes: {roi_reference_size} -> {canvas_reference_size}"
+        )
+    scale, offset_x, offset_y = reference_canvas_transform(
+        reference_size=canvas_reference_size,
+        target_size=target_size,
+    )
+    x, y, width, height = roi
+    normalized_roi = (
+        x * canvas_w / roi_reference_w,
+        y * canvas_h / roi_reference_h,
+        width * canvas_w / roi_reference_w,
+        height * canvas_h / roi_reference_h,
+    )
+    left = round(offset_x + normalized_roi[0] * scale)
+    top = round(offset_y + normalized_roi[1] * scale)
+    right = round(offset_x + (normalized_roi[0] + normalized_roi[2]) * scale)
+    bottom = round(offset_y + (normalized_roi[1] + normalized_roi[3]) * scale)
+    return left, top, right - left, bottom - top
 
 
 def _as_strings(value: Any) -> list[str]:

@@ -13,8 +13,10 @@ from .first_run_setup import ensure_first_run_feature_area
 from .gui import GameMapIdentifierGUI
 from .map_database import MapDatabase, MapDatabaseError, create_orb_from_config
 from .preprocess import preprocess_config_from_dict
+from .runtime_diagnostics import diagnostic_event, install_tk_exception_handler, mark_clean_exit
 from .sample_database import ScreenshotSampleDatabase
 from .utils import setup_logging
+from .windows import enable_physical_pixel_coordinates
 
 
 def should_load_runtime_sample_database(app_config: dict) -> bool:
@@ -25,7 +27,9 @@ def should_load_runtime_sample_database(app_config: dict) -> bool:
 
 
 def main(app_config_path: Path | None = None) -> int:
+    enable_physical_pixel_coordinates()
     setup_logging()
+    diagnostic_event("application_initializing", config_path=str(app_config_path) if app_config_path else None)
     try:
         first_run_config_path, first_run_app_config = load_app_config_for_first_run(app_config_path)
         if not ensure_first_run_feature_area(first_run_config_path, first_run_app_config):
@@ -38,12 +42,18 @@ def main(app_config_path: Path | None = None) -> int:
         if should_load_runtime_sample_database(project_config.app):
             sample_db.load()
     except (ConfigError, MapDatabaseError) as exc:
+        diagnostic_event("application_initialization_failed", exception=repr(exc))
         logging.error("%s", exc)
         print(f"启动失败：{exc}", file=sys.stderr)
         return 2
 
+    diagnostic_event("configuration_loaded", root_dir=str(project_config.root_dir))
     app = GameMapIdentifierGUI(project_config, preprocess_config, db, sample_db)
+    install_tk_exception_handler(app)
+    diagnostic_event("mainloop_enter")
     app.mainloop()
+    diagnostic_event("mainloop_returned")
+    mark_clean_exit("mainloop_returned")
     return 0
 
 

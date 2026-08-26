@@ -14,7 +14,7 @@
         2560,
         1440
       ],
-      "confirmed_at": "20260809_125845_695"
+      "confirmed_at": "20260826_021824_901"
     },
     "第五人格|1536x864": {
       "window_title": "第五人格",
@@ -46,7 +46,7 @@
         2560,
         1440
       ],
-      "confirmed_at": "20260809_131006_689"
+      "confirmed_at": "20260826_001950_362"
     },
     "第五人格|2048x1152": {
       "window_title": "第五人格",
@@ -62,13 +62,13 @@
         2560,
         1440
       ],
-      "confirmed_at": "20260809_135336_990"
+      "confirmed_at": "20260814_173053_432"
     },
-    "诡异TV：连五台机的囚徒来 261_第五人格 和另外 3 个页面 - 个人 - Microsoft​ Edge|1920x1032": {
-      "window_title": "诡异TV：连五台机的囚徒来 261_第五人格 和另外 3 个页面 - 个人 - Microsoft​ Edge",
+    "管理员: 第五人格地图识别工具（管理员）|960x480": {
+      "window_title": "管理员: 第五人格地图识别工具（管理员）",
       "client_size": [
-        1920,
-        1032
+        960,
+        480
       ],
       "cnn_reference_size": [
         2560,
@@ -78,13 +78,13 @@
         2560,
         1440
       ],
-      "confirmed_at": "20260808_112714_986"
+      "confirmed_at": "20260815_004655_591"
     },
-    "第五人格|1919x1080": {
-      "window_title": "第五人格",
+    "IdentityV_Cryptic_Notes_Assistant_V5.1 - 文件资源管理器|1347x704": {
+      "window_title": "IdentityV_Cryptic_Notes_Assistant_V5.1 - 文件资源管理器",
       "client_size": [
-        1919,
-        1080
+        1347,
+        704
       ],
       "cnn_reference_size": [
         2560,
@@ -94,7 +94,7 @@
         2560,
         1440
       ],
-      "confirmed_at": "20260809_024833_523"
+      "confirmed_at": "20260826_105221_006"
     }
   }
 }

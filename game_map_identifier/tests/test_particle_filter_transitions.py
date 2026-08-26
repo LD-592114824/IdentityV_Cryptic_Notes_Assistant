@@ -34,3 +34,17 @@ def test_transition_probability_is_half_and_filters_are_independent() -> None:
     transferred = _floor_count(first_player, "2nd")
     assert 160 <= transferred <= 240
     assert _floor_count(second_player, "2nd") == 0
+
+
+def test_transition_diffusion_supports_basement_and_first_floor() -> None:
+    particle_filter = ParticleFilterLocalizer(count=200, motion_noise=0.0, scale_noise=0.0)
+    particle_filter.reset(50.0, 60.0, spread=0.0, floor="b1")
+    particle_filter.diffuse_via_transitions(
+        [{"b1": [50.0, 60.0], "1st": [150.0, 160.0]}],
+        probability=1.0,
+        radius=10.0,
+        noise=0.0,
+    )
+
+    assert _floor_count(particle_filter, "b1") == 0
+    assert _floor_count(particle_filter, "1st") == 200

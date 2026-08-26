@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
 import cv2
@@ -15,6 +16,7 @@ _TEMPLATE_DIRECTIONAL_CACHE: dict[
     tuple[list[np.ndarray], list[np.ndarray | None]],
 ] = {}
 _PADDED_TEMPLATE_CACHE: dict[tuple[int, int], ProcessedTemplate] = {}
+_MATCH_CHANNEL_EXECUTOR = ThreadPoolExecutor(max_workers=3, thread_name_prefix="cv-match-channel")
 
 
 @dataclass
@@ -25,7 +27,6 @@ class MatchCandidate:
     corridor_score: float
     room_score: float
     edge_score: float
-    door_score: float
     stair_score: float
     semantic_consistency: float | None = None
     semantic_extra_structure_rate: float | None = None
@@ -48,6 +49,8 @@ class LocalizationResult:
     player_position_in_template: tuple[float, float] | None
     player_position_in_template_crop: tuple[float, float] | None = None
     observation_shape: tuple[int, int] | None = None
+    geometric_review_applied: bool | None = None
+    geometric_review_stage1_margin: float | None = None
 
     def to_dict(self) -> dict:
         data = asdict(self)
@@ -56,11 +59,31 @@ class LocalizationResult:
 
 
 def _scale_mask(mask: np.ndarray, scale: float) -> np.ndarray:
+    if abs(float(scale) - 1.0) < 1e-9:
+        return mask
     return cv2.resize(
         mask,
         (max(1, int(round(mask.shape[1] * scale))), max(1, int(round(mask.shape[0] * scale)))),
         interpolation=cv2.INTER_NEAREST,
     )
+
+
+def _scale_masks(masks: list[np.ndarray], scale: float) -> list[np.ndarray]:
+    """Resize same-sized binary channels in one OpenCV operation."""
+    if not masks:
+        return []
+    stacked = np.stack(masks, axis=2)
+    scaled = cv2.resize(
+        stacked,
+        (
+            max(1, int(round(stacked.shape[1] * scale))),
+            max(1, int(round(stacked.shape[0] * scale))),
+        ),
+        interpolation=cv2.INTER_NEAREST,
+    )
+    if scaled.ndim == 2:
+        scaled = scaled[:, :, None]
+    return [np.ascontiguousarray(scaled[:, :, index]) for index in range(scaled.shape[2])]
 
 
 def _safe_match(
@@ -79,6 +102,35 @@ def _safe_match(
     return cv2.matchTemplate(template_f, patch_f, cv2.TM_CCORR_NORMED)
 
 
+def _safe_match_in_windows(
+    template: np.ndarray,
+    patch: np.ndarray,
+    windows: list[tuple[int, int, int, int]] | None,
+    mask: np.ndarray | None = None,
+    *,
+    template_float: np.ndarray | None = None,
+) -> np.ndarray | None:
+    """Evaluate matchTemplate only inside inclusive response-coordinate windows."""
+    if windows is None:
+        return _safe_match(template, patch, mask, template_float=template_float)
+    response_h = template.shape[0] - patch.shape[0] + 1
+    response_w = template.shape[1] - patch.shape[1] + 1
+    if response_h <= 0 or response_w <= 0:
+        return None
+    response = np.zeros((response_h, response_w), dtype=np.float32)
+    for x0, y0, x1, y1 in windows:
+        template_region = template[y0 : y1 + patch.shape[0], x0 : x1 + patch.shape[1]]
+        float_region = (
+            template_float[y0 : y1 + patch.shape[0], x0 : x1 + patch.shape[1]]
+            if template_float is not None
+            else None
+        )
+        local = _safe_match(template_region, patch, mask, template_float=float_region)
+        if local is not None:
+            response[y0 : y1 + 1, x0 : x1 + 1] = local
+    return response
+
+
 def _score_at_response(response: np.ndarray | None, x: int, y: int) -> float:
     if response is None or y < 0 or x < 0 or y >= response.shape[0] or x >= response.shape[1]:
         return 0.0
@@ -88,7 +140,13 @@ def _score_at_response(response: np.ndarray | None, x: int, y: int) -> float:
     return max(0.0, min(1.0, value))
 
 
-def _chamfer_response(template_distance: np.ndarray, unknown_edge: np.ndarray, scale: float) -> np.ndarray | None:
+def _chamfer_response(
+    template_distance: np.ndarray,
+    unknown_edge: np.ndarray,
+    scale: float,
+    *,
+    windows: list[tuple[int, int, int, int]] | None = None,
+) -> np.ndarray | None:
     """Return a dense Chamfer score so edge evidence participates in candidate generation."""
     scaled_edge = _scale_mask(unknown_edge, scale)
     if template_distance.shape[0] < scaled_edge.shape[0] or template_distance.shape[1] < scaled_edge.shape[1]:
@@ -98,7 +156,15 @@ def _chamfer_response(template_distance: np.ndarray, unknown_edge: np.ndarray, s
     if edge_count < 20:
         return None
     clipped_distance = np.clip(template_distance, 0.0, 30.0).astype(np.float32)
-    distance_sum = cv2.matchTemplate(clipped_distance, edge, cv2.TM_CCORR)
+    if windows is None:
+        distance_sum = cv2.matchTemplate(clipped_distance, edge, cv2.TM_CCORR)
+    else:
+        response_h = clipped_distance.shape[0] - edge.shape[0] + 1
+        response_w = clipped_distance.shape[1] - edge.shape[1] + 1
+        distance_sum = np.zeros((response_h, response_w), dtype=np.float32)
+        for x0, y0, x1, y1 in windows:
+            region = clipped_distance[y0 : y1 + edge.shape[0], x0 : x1 + edge.shape[1]]
+            distance_sum[y0 : y1 + 1, x0 : x1 + 1] = cv2.matchTemplate(region, edge, cv2.TM_CCORR)
     mean_distance = np.maximum(0.0, distance_sum / float(edge_count))
     return np.exp(-mean_distance / 8.0).astype(np.float32)
 
@@ -297,19 +363,6 @@ def _geometric_review(
     context: dict[str, object],
     cfg: dict,
 ) -> tuple[float | None, float | None, float | None, float | None, float | None, float | None]:
-    chamfer_only = bool(cfg.get("geometric_review_chamfer_only", False))
-    if chamfer_only:
-        directional, precision, recall = _directional_chamfer_review(
-            template_edge_masks=context["template_edge_masks"],  # type: ignore[arg-type]
-            template_distance_fields=context["template_distance_fields"],  # type: ignore[arg-type]
-            observation_edge_masks=context["observation_edge_masks"],  # type: ignore[arg-type]
-            observation_distance_fields=context["observation_distance_fields"],  # type: ignore[arg-type]
-            valid_interior=context["valid_interior"],  # type: ignore[arg-type]
-            top_left=top_left,
-            cfg=cfg,
-        )
-        return directional, None, None, directional, precision, recall
-
     semantic, extra_rate = _semantic_consistency(
         template=template,
         observation=observation,
@@ -358,7 +411,6 @@ def _pad_template_for_matching(template: ProcessedTemplate, padding: int) -> Pro
     distance_transform = cv2.distanceTransform(cv2.bitwise_not(edge_mask), cv2.DIST_L2, 3)
     corridor_mask = pad(template.corridor_mask)
     room_mask = pad(template.room_mask)
-    door_mask = pad(template.yellow_door_mask)
     padded = ProcessedTemplate(
         map_id=template.map_id,
         image=pad(template.image),
@@ -366,14 +418,12 @@ def _pad_template_for_matching(template: ProcessedTemplate, padding: int) -> Pro
         room_mask=room_mask,
         map_mask=pad(template.map_mask),
         edge_mask=edge_mask,
-        yellow_door_mask=door_mask,
         stair_mask=pad(template.stair_mask),
         distance_transform=distance_transform,
         crop_offset=template.crop_offset,
         raw_path=template.raw_path,
         corridor_float=corridor_mask.astype(np.float32) / 255.0,
         room_float=room_mask.astype(np.float32) / 255.0,
-        door_float=door_mask.astype(np.float32) / 255.0,
     )
     _PADDED_TEMPLATE_CACHE[cache_key] = padded
     return padded
@@ -393,6 +443,44 @@ def _top_locations(response: np.ndarray, top_k: int, suppress_radius: int) -> li
         if len(found) >= top_k:
             break
     return found
+
+
+def _select_geometric_review_seeds(
+    seeds: list[tuple[float, float, tuple[int, int], dict[str, object]]],
+    *,
+    review_count: int,
+    spatial_separation: int = 24,
+) -> list[tuple[float, float, tuple[int, int], dict[str, object]]]:
+    """Keep only distinct high-confidence stage-one peaks for costly review."""
+    selected: list[tuple[float, float, tuple[int, int], dict[str, object]]] = []
+    for seed in sorted(seeds, key=lambda item: item[0], reverse=True):
+        _score, scale, top_left, _responses = seed
+        if any(
+            abs(scale - old_scale) < 1e-6
+            and abs(top_left[0] - old_top_left[0]) + abs(top_left[1] - old_top_left[1]) < spatial_separation
+            for _old_score, old_scale, old_top_left, _old_responses in selected
+        ):
+            continue
+        selected.append(seed)
+        if len(selected) >= review_count:
+            break
+    return selected
+
+
+def _stage1_margin_from_seeds(
+    seeds: list[tuple[float, float, tuple[int, int], dict[str, object]]],
+    *,
+    spatial_separation: int = 24,
+) -> float | None:
+    """Return the stage-one gap between the two distinct best locations."""
+    distinct = _select_geometric_review_seeds(
+        sorted(seeds, key=lambda item: item[0], reverse=True),
+        review_count=2,
+        spatial_separation=spatial_separation,
+    )
+    if len(distinct) < 2:
+        return None
+    return max(0.0, float(distinct[0][0] - distinct[1][0]))
 
 
 def _allowed_player_points(cfg: dict) -> list[tuple[float, float]]:
@@ -444,34 +532,113 @@ def _restrict_response_to_player_points(
     return local
 
 
+def _merge_response_windows(
+    windows: list[tuple[int, int, int, int]],
+) -> list[tuple[int, int, int, int]]:
+    merged: list[tuple[int, int, int, int]] = []
+    for candidate in windows:
+        x0, y0, x1, y1 = candidate
+        changed = True
+        while changed:
+            changed = False
+            remaining: list[tuple[int, int, int, int]] = []
+            for old_x0, old_y0, old_x1, old_y1 in merged:
+                if x0 <= old_x1 + 1 and old_x0 <= x1 + 1 and y0 <= old_y1 + 1 and old_y0 <= y1 + 1:
+                    x0 = min(x0, old_x0)
+                    y0 = min(y0, old_y0)
+                    x1 = max(x1, old_x1)
+                    y1 = max(y1, old_y1)
+                    changed = True
+                else:
+                    remaining.append((old_x0, old_y0, old_x1, old_y1))
+            merged = remaining
+        merged.append((x0, y0, x1, y1))
+    return merged
+
+
+def _allowed_response_windows(
+    response_shape: tuple[int, int],
+    *,
+    player_roi: tuple[float, float] | None,
+    scale: float,
+    allowed_points: list[tuple[float, float]],
+    radius: float,
+) -> list[tuple[int, int, int, int]] | None:
+    """Return square bounds enclosing the existing circular player constraint."""
+    if player_roi is None or not allowed_points:
+        return None
+    height, width = response_shape
+    radius = max(1.0, float(radius))
+    player_x = float(player_roi[0]) * float(scale)
+    player_y = float(player_roi[1]) * float(scale)
+    windows: list[tuple[int, int, int, int]] = []
+    for point_x, point_y in allowed_points:
+        center_x = float(point_x) - player_x
+        center_y = float(point_y) - player_y
+        x0 = max(0, int(np.floor(center_x - radius)))
+        x1 = min(width - 1, int(np.ceil(center_x + radius)))
+        y0 = max(0, int(np.floor(center_y - radius)))
+        y1 = min(height - 1, int(np.ceil(center_y + radius)))
+        if x0 <= x1 and y0 <= y1:
+            windows.append((x0, y0, x1, y1))
+    return _merge_response_windows(windows)
+
+
 def _candidate_seed_response(
     template: ProcessedTemplate,
     obs: SegmentationResult,
     scale: float,
     *,
+    scaled_corridor: np.ndarray | None = None,
+    scaled_room: np.ndarray | None = None,
+    scaled_edge: np.ndarray | None = None,
+    parallel_channels: bool = True,
     stair_seed_weight: float = 0.0,
     stair_min_score: float = 0.0,
-    geometry_only: bool = False,
+    scaled_stairs: np.ndarray | None = None,
+    response_windows: list[tuple[int, int, int, int]] | None = None,
 ) -> tuple[np.ndarray | None, dict[str, np.ndarray | None]]:
-    scaled_corridor = _scale_mask(obs.corridor_mask, scale)
-    scaled_room = _scale_mask(obs.room_mask, scale)
-    scaled_map = _scale_mask(obs.map_mask, scale)
+    if scaled_corridor is None:
+        scaled_corridor = _scale_mask(obs.corridor_mask, scale)
+    if scaled_room is None:
+        scaled_room = _scale_mask(obs.room_mask, scale)
+    if scaled_edge is None:
+        scaled_edge = _scale_mask(obs.edge_mask, scale)
     # 只用当前已观测到的语义结构作为 match mask，避免迷雾/背景参与匹配。
-    corridor_resp = (
-        _safe_match(template.corridor_mask, scaled_corridor, scaled_corridor, template_float=template.corridor_float)
-        if cv2.countNonZero(scaled_corridor) >= 20
-        else None
-    ) if not geometry_only else None
-    room_resp = (
-        _safe_match(template.room_mask, scaled_room, scaled_room, template_float=template.room_float)
-        if cv2.countNonZero(scaled_room) >= 20
-        else None
-    ) if not geometry_only else None
+    jobs = {}
+    if cv2.countNonZero(scaled_corridor) >= 20:
+        jobs["corridor"] = lambda: _safe_match_in_windows(
+            template.corridor_mask,
+            scaled_corridor,
+            response_windows,
+            scaled_corridor,
+            template_float=template.corridor_float,
+        )
+    if cv2.countNonZero(scaled_room) >= 20:
+        jobs["room"] = lambda: _safe_match_in_windows(
+            template.room_mask,
+            scaled_room,
+            response_windows,
+            scaled_room,
+            template_float=template.room_float,
+        )
+    jobs["edge"] = lambda: _chamfer_response(
+        template.distance_transform,
+        scaled_edge,
+        1.0,
+        windows=response_windows,
+    )
+    if parallel_channels and len(jobs) > 1:
+        futures = {name: _MATCH_CHANNEL_EXECUTOR.submit(job) for name, job in jobs.items()}
+        matched = {name: future.result() for name, future in futures.items()}
+    else:
+        matched = {name: job() for name, job in jobs.items()}
     stair_resp = None
     if stair_seed_weight > 0 and cv2.countNonZero(obs.stair_mask) >= 12:
-        scaled_stairs = _scale_mask(obs.stair_mask, scale)
+        if scaled_stairs is None:
+            scaled_stairs = _scale_mask(obs.stair_mask, scale)
         stair_resp = _safe_match(template.stair_mask, scaled_stairs)
-    patch_h, patch_w = scaled_map.shape
+    patch_h, patch_w = scaled_corridor.shape
     response_h = template.map_mask.shape[0] - patch_h + 1
     response_w = template.map_mask.shape[1] - patch_w + 1
     if response_h <= 0 or response_w <= 0:
@@ -487,10 +654,10 @@ def _candidate_seed_response(
         stair_evidence = np.maximum(0.0, stair_resp - float(stair_min_score))
         seed = np.minimum(1.0, seed + weight * stair_evidence)
     return seed, {
-        "corridor": corridor_resp,
-        "room": room_resp,
+        "corridor": matched.get("corridor"),
+        "room": matched.get("room"),
+        "edge": matched.get("edge"),
         "stairs": stair_resp,
-        "scaled_map": scaled_map,
     }
 
 
@@ -527,18 +694,19 @@ def match_single_frame(
     top_k = int(cfg.get("top_k", 8))
     candidate_pool_size = max(top_k, int(cfg.get("candidate_pool_size", top_k)))
     candidate_border_padding = max(0, int(cfg.get("candidate_border_padding", 0)))
-    chamfer_only = bool(cfg.get("geometric_review_chamfer_only", False))
-    geometric_review_enabled = bool(cfg.get("geometric_review_enabled", False)) or chamfer_only
+    geometric_review_enabled = bool(cfg.get("geometric_review_enabled", False))
+    review_skip_margin = max(0.0, float(cfg.get("geometric_review_skip_if_stage1_margin_at_least", 0.0)))
+    configured_review_count = int(cfg.get("geometric_review_candidate_count", top_k))
+    geometric_review_candidate_count = (
+        max(top_k, configured_review_count) if configured_review_count > 0 else None
+    )
     geometric_review_strength = max(0.0, min(1.0, float(cfg.get("geometric_review_strength", 0.50))))
-    if chamfer_only:
-        geometric_review_strength = 1.0
     matching_template = _pad_template_for_matching(template, candidate_border_padding)
     weights = {
-        "corridor": 0.0 if chamfer_only else float(cfg.get("corridor_weight", 0.45)),
-        "room": 0.0 if chamfer_only else float(cfg.get("room_weight", 0.30)),
-        "edge": 1.0 if chamfer_only else float(cfg.get("edge_weight", 0.20)),
-        "door": 0.0 if chamfer_only else float(cfg.get("door_weight", 0.05)),
-        "stairs": 0.0 if chamfer_only else float(cfg.get("stair_weight", 0.0)),
+        "corridor": float(cfg.get("corridor_weight", 0.45)),
+        "room": float(cfg.get("room_weight", 0.30)),
+        "edge": float(cfg.get("edge_weight", 0.20)),
+        "stairs": float(cfg.get("stair_weight", 0.0)),
     }
     # Keep configured weights fixed for every observation. Missing evidence
     # contributes zero instead of redistributing its weight to another channel.
@@ -556,33 +724,44 @@ def match_single_frame(
     allowed_radius = float(cfg.get("allowed_player_template_radius", 160.0))
     seeds: list[tuple[float, float, tuple[int, int], dict[str, object]]] = []
     for scale in scales:
+        scale_value = float(scale)
+        mask_names = ["corridor", "room", "edge"]
+        masks = [observation.corridor_mask, observation.room_mask, observation.edge_mask]
+        if weights["stairs"] > 0:
+            mask_names.append("stairs")
+            masks.append(observation.stair_mask)
+        scaled_masks = dict(zip(mask_names, _scale_masks(masks, scale_value)))
+        scaled_height, scaled_width = scaled_masks["corridor"].shape
+        response_shape = (
+            matching_template.map_mask.shape[0] - scaled_height + 1,
+            matching_template.map_mask.shape[1] - scaled_width + 1,
+        )
+        response_windows = None
+        if bool(cfg.get("pre_match_search_windows_enabled", True)) and response_shape[0] > 0 and response_shape[1] > 0:
+            response_windows = _allowed_response_windows(
+                response_shape,
+                player_roi=player_roi,
+                scale=scale_value,
+                allowed_points=allowed_points,
+                radius=allowed_radius,
+            )
         semantic_seed, responses = _candidate_seed_response(
             matching_template,
             observation,
-            float(scale),
+            scale_value,
+            scaled_corridor=scaled_masks["corridor"],
+            scaled_room=scaled_masks["room"],
+            scaled_edge=scaled_masks["edge"],
+            parallel_channels=bool(cfg.get("parallel_match_channels_enabled", True)),
             stair_seed_weight=weights["stairs"],
             stair_min_score=stair_min_score,
-            geometry_only=chamfer_only,
+            scaled_stairs=scaled_masks.get("stairs"),
+            response_windows=response_windows,
         )
         if semantic_seed is None:
             continue
-        responses["edge"] = _chamfer_response(matching_template.distance_transform, observation.edge_mask, float(scale))
-        if weights["door"] > 0:
-            scaled_door = _scale_mask(observation.yellow_door_mask, float(scale))
-            responses["door"] = (
-                _safe_match(
-                    matching_template.yellow_door_mask,
-                    scaled_door,
-                    scaled_door,
-                    template_float=matching_template.door_float,
-                )
-                if cv2.countNonZero(scaled_door) >= 12
-                else None
-            )
-        else:
-            responses["door"] = None
         combined = np.zeros_like(semantic_seed, dtype=np.float32)
-        for name in ("corridor", "room", "edge", "door"):
+        for name in ("corridor", "room", "edge"):
             component = responses.get(name)
             if component is not None and weights[name] > 0:
                 combined += float(weights[name] / base_total) * component
@@ -594,7 +773,7 @@ def match_single_frame(
         combined = _restrict_response_to_player_points(
             combined,
             player_roi=player_roi,
-            scale=float(scale),
+            scale=scale_value,
             allowed_points=allowed_points,
             radius=allowed_radius,
         )
@@ -602,22 +781,33 @@ def match_single_frame(
         patch_h = int(round(observation.map_mask.shape[0] * scale))
         suppress = max(12, min(patch_w, patch_h) // 6)
         responses["combined"] = combined
-        if geometric_review_enabled:
-            responses["geometric_context"] = _build_geometric_review_context(
-                matching_template,
-                observation,
-                float(scale),
-                cfg,
-            )
         for seed_score, loc in _top_locations(combined, candidate_pool_size, suppress):
-            seeds.append((seed_score, float(scale), loc, responses))
+            seeds.append((seed_score, scale_value, loc, responses))
+    stage1_margin = None
+    if geometric_review_enabled and review_skip_margin > 0.0:
+        stage1_margin = _stage1_margin_from_seeds(seeds)
+        if stage1_margin is not None and stage1_margin >= review_skip_margin:
+            geometric_review_enabled = False
+    if geometric_review_enabled and geometric_review_candidate_count is not None:
+        seeds = _select_geometric_review_seeds(
+            seeds,
+            review_count=geometric_review_candidate_count,
+        )
+    if geometric_review_enabled:
+        for _seed, scale, _top_left, responses in seeds:
+            if "geometric_context" not in responses:
+                responses["geometric_context"] = _build_geometric_review_context(
+                    matching_template,
+                    observation,
+                    scale,
+                    cfg,
+                )
     candidates: list[MatchCandidate] = []
     for _seed, scale, top_left, responses in seeds:
         x, y = top_left
         corridor_score = _score_at_response(responses.get("corridor"), x, y)
         room_score = _score_at_response(responses.get("room"), x, y)
         edge = _score_at_response(responses.get("edge"), x, y)
-        door_score = _score_at_response(responses.get("door"), x, y)
         stair_score = _score_at_response(responses.get("stairs"), x, y)
         stage1_score = _score_at_response(responses.get("combined"), x, y)  # type: ignore[arg-type]
         review_score = None
@@ -655,7 +845,6 @@ def match_single_frame(
                 corridor_score=corridor_score,
                 room_score=room_score,
                 edge_score=edge,
-                door_score=door_score,
                 stair_score=stair_score,
                 semantic_consistency=semantic_consistency,
                 semantic_extra_structure_rate=semantic_extra_structure_rate,
@@ -689,4 +878,17 @@ def match_single_frame(
         center = (observation.map_mask.shape[1] / 2.0, observation.map_mask.shape[0] / 2.0)
         player_template_crop = map_roi_point_to_template(center, top_left=best.top_left, scale=best.scale, template_crop_offset=(0, 0))
         player_template = map_roi_point_to_template(center, top_left=best.top_left, scale=best.scale, template_crop_offset=template.crop_offset)
-    return LocalizationResult(template.map_id, best.top_left, best.scale, confidence, low_conf, unique, player_roi, player_template, player_template_crop, observation.map_mask.shape)
+    return LocalizationResult(
+        template.map_id,
+        best.top_left,
+        best.scale,
+        confidence,
+        low_conf,
+        unique,
+        player_roi,
+        player_template,
+        player_template_crop,
+        observation.map_mask.shape,
+        geometric_review_applied=geometric_review_enabled,
+        geometric_review_stage1_margin=stage1_margin,
+    )

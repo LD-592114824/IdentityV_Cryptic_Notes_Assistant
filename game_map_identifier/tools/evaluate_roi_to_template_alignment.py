@@ -63,9 +63,17 @@ def _recommendation_roi_path(item: dict) -> Path | None:
 def _layout_ids(project) -> list[str]:
     ids: set[str] = set()
     for path in (LOCALIZER_ROOT / "templates_processed").iterdir():
-        if path.is_dir() and path.name.startswith("map_"):
+        if path.is_dir() and path.name.startswith(("map_", "nightmare_")):
             ids.add(path.name)
-    return sorted(ids, key=lambda value: (int(value.split("_")[1]), value.endswith("_2nd"), value))
+    return sorted(
+        ids,
+        key=lambda value: (
+            value.startswith("nightmare_"),
+            int(value.split("_")[1]),
+            {"b1": 0, "1st": 1, "2nd": 2}.get(value.rsplit("_", 1)[-1], 3),
+            value,
+        ),
+    )
 
 
 def _sample_score(sample_dir: Path) -> int:
@@ -221,8 +229,14 @@ class RoiTemplateEvaluator(tk.Tk):
         result = _read_json(sample_dir / "result.json")
         roi_path = Path(str(recommendation["_resolved_roi_path"])) if recommendation is not None else sample_dir / "input_roi.png"
         roi = imread_unicode(roi_path)
-        floor = "2nd" if map_id.endswith("_2nd") else "1st"
-        template_path = resolve_floor_template_path(self.project.app, map_id, floor)
+        floor = map_id.rsplit("_", 1)[-1]
+        if floor not in {"b1", "1st", "2nd"}:
+            floor = "1st"
+        # Semantic CV localizes against this normalized cache, which can be
+        # newer than the workspace route-image copy after a template update.
+        # Review the actual localization reference for nightmare layouts.
+        cache_path = LOCALIZER_ROOT / "templates_nightmare_clean" / f"{map_id}.png"
+        template_path = cache_path if map_id.startswith("nightmare_") and cache_path.exists() else resolve_floor_template_path(self.project.app, map_id, floor)
         template = imread_unicode(template_path) if template_path is not None else None
         if roi is None or template is None:
             raise RuntimeError(f"读取布局素材失败：{map_id}")

@@ -1,0 +1,61 @@
+{
+  "labels": [
+    "nightmare_01",
+    "nightmare_02",
+    "nightmare_03",
+    "nightmare_04",
+    "nightmare_05",
+    "nightmare_06",
+    "nightmare_07",
+    "nightmare_08",
+    "nightmare_09",
+    "nightmare_10",
+    "nightmare_11",
+    "nightmare_12",
+    "nightmare_13"
+  ],
+  "image_size": [
+    192,
+    128
+  ],
+  "mean": [
+    0.15739963948726654,
+    0.1917552947998047,
+    0.23571784794330597
+  ],
+  "std": [
+    0.06856641173362732,
+    0.06245608255267143,
+    0.06192252039909363
+  ],
+  "architecture": "resnet18",
+  "best_val_per_label": {
+    "nightmare_01": 1.0,
+    "nightmare_02": 1.0,
+    "nightmare_03": 1.0,
+    "nightmare_04": 1.0,
+    "nightmare_05": 1.0,
+    "nightmare_06": 1.0,
+    "nightmare_07": 1.0,
+    "nightmare_08": 1.0,
+    "nightmare_09": 1.0,
+    "nightmare_10": 1.0,
+    "nightmare_11": 1.0,
+    "nightmare_12": 1.0,
+    "nightmare_13": 1.0
+  },
+  "sample_count": 5953,
+  "epochs": 35,
+  "best_val_accuracy": 1.0,
+  "best_val_top3_accuracy": 1.0,
+  "checkpoint_epoch": 1,
+  "pretrained": true,
+  "profile": "nightmare",
+  "entry_floor": "2nd",
+  "entry_door": "second_floor_side_door",
+  "floors": [
+    "b1",
+    "1st",
+    "2nd"
+  ]
+}

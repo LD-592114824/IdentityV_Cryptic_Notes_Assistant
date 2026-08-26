@@ -9,9 +9,9 @@ map_roi:
 - 1292
 per_layout_scale_path: ../game_map_identifier/config/per_layout_semantic_cv_scales.json
 static_ignore_rois:
-- - 0.76
+- - 0.71
   - 0.0
-  - 0.24
+  - 0.29
   - 0.13
 - - 0.0
   - 0.86
@@ -25,8 +25,12 @@ top_k: 8
 corridor_weight: 0.45
 room_weight: 0.3
 edge_weight: 0.2
-door_weight: 0.0
 stair_weight: 0.0
+parallel_match_channels_enabled: true
+pre_match_search_windows_enabled: true
+local_segmentation_static_ignore_crop_enabled: true
+opencv_threads: auto
+opencv_threads_max: 4
 stair_min_score: 0.10
 player_is_map_center: false
 enable_particle_filter: false
@@ -36,6 +40,11 @@ scale_noise: 0.006
 observation_noise: 45.0
 confidence_threshold: 0.08
 geometric_review_enabled: false
+geometric_review_candidate_count: 32
+geometric_review_sparse_semantic_only_enabled: true
+geometric_review_sparse_semantic_component_max: 2
+geometric_review_semantic_component_min_area: 60
+geometric_review_sparse_semantic_min_stage1_margin: 0.01
 geometric_review_strength: 0.50
 geometric_review_semantic_weight: 0.55
 geometric_review_directional_weight: 0.45
@@ -45,15 +54,6 @@ geometric_review_hit_distance: 3.0
 geometric_review_max_distance: 20.0
 geometric_review_valid_erosion: 3
 geometric_review_edge_support_radius: 4
-overlay_affine_refine_enabled: true
-overlay_affine_refine_iterations: 3
-overlay_affine_refine_max_points: 3000
-overlay_affine_refine_min_points: 60
-overlay_affine_refine_max_edge_distance: 10.0
-overlay_affine_refine_ransac_threshold: 2.5
-overlay_affine_refine_max_linear_change: 0.025
-overlay_affine_refine_max_anchor_shift: 12.0
-overlay_affine_refine_min_improvement: 0.15
 preprocess:
   crop_padding: 16
   min_map_area: 300
@@ -82,13 +82,6 @@ colors:
     - 28
     - 230
     - 190
-  yellow_door_hsv:
-  - - 18
-    - 85
-    - 95
-    - 38
-    - 255
-    - 255
   player_hsv:
   - - 15
     - 80
@@ -185,3 +178,10 @@ player_detector:
   yolo_server_enabled: false
   yolo_server_host: 127.0.0.1
   yolo_server_port: 49285
+
+
+
+
+
+
+

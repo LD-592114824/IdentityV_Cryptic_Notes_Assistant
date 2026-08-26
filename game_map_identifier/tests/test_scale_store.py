@@ -5,6 +5,7 @@ from src.scale_store import (
     add_confirmed_scale,
     delete_saved_scale,
     scale_resolution_display,
+    scale_profile_app_config,
     saved_scale_records,
     update_saved_scale,
 )
@@ -132,3 +133,70 @@ def test_scale_store_sorts_records_by_map_number_and_floor(tmp_path) -> None:
     records = saved_scale_records(tmp_path, app)
 
     assert [record.map_id for record in records] == ["map_02_1st", "map_02_2nd", "map_10_1st"]
+
+
+def test_nightmare_scale_profile_uses_isolated_files(tmp_path) -> None:
+    app = _app_config()
+    app["nightmare_semantic_cv_per_layout_scale_path"] = "config/nightmare_baseline.json"
+    app["nightmare_semantic_cv_confirmed_scale_path"] = "config/nightmare_confirmed.json"
+    nightmare_app = scale_profile_app_config(app, "nightmare")
+
+    saved = add_confirmed_scale(tmp_path, nightmare_app, "nightmare_14_b1", "1474x1332", 0.71)
+
+    assert saved.map_id == "nightmare_14_b1"
+    assert not (tmp_path / "config" / "confirmed.json").exists()
+    data = json.loads((tmp_path / "config" / "nightmare_confirmed.json").read_text(encoding="utf-8"))
+    assert data["layouts"]["nightmare_14_b1"]["1474x1332"]["scale"] == 0.71
+
+
+def test_nightmare_scale_profile_requires_layout_search_ranges() -> None:
+    app = _app_config()
+    app["nightmare_semantic_cv_estimated_scale_ranges_path"] = "config/nightmare_ranges.json"
+    app["nightmare_semantic_cv_estimated_scale_ranges_required"] = True
+
+    nightmare_app = scale_profile_app_config(app, "nightmare")
+    difficulty_app = scale_profile_app_config(app, "difficulty")
+
+    assert nightmare_app["semantic_cv_estimated_scale_ranges_path"] == "config/nightmare_ranges.json"
+    assert nightmare_app["semantic_cv_estimated_scale_ranges_required"] is True
+    assert "semantic_cv_estimated_scale_ranges_required" not in difficulty_app
+
+
+def test_nightmare_scale_records_sort_by_layout_then_floor(tmp_path) -> None:
+    app = _app_config()
+    app["nightmare_semantic_cv_per_layout_scale_path"] = "config/nightmare_baseline.json"
+    app["nightmare_semantic_cv_confirmed_scale_path"] = "config/nightmare_confirmed.json"
+    nightmare_app = scale_profile_app_config(app, "nightmare")
+    config = tmp_path / "config"
+    config.mkdir()
+    (config / "nightmare_baseline.json").write_text(
+        json.dumps(
+            {
+                "layouts": {
+                    "nightmare_10_2nd": {"scale": 0.73},
+                    "nightmare_02_2nd": {"scale": 0.72},
+                    "nightmare_02_b1": {"scale": 0.70},
+                    "nightmare_02_1st": {"scale": 0.71},
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    records = saved_scale_records(tmp_path, nightmare_app)
+
+    assert [record.map_id for record in records] == [
+        "nightmare_02_b1",
+        "nightmare_02_1st",
+        "nightmare_02_2nd",
+        "nightmare_10_2nd",
+    ]
+
+
+def test_difficulty_scale_profile_keeps_existing_paths() -> None:
+    app = _app_config()
+
+    difficulty_app = scale_profile_app_config(app, "difficulty")
+
+    assert difficulty_app["semantic_cv_per_layout_scale_path"] == "config/baseline.json"
+    assert difficulty_app["semantic_cv_confirmed_scale_path"] == "config/confirmed.json"

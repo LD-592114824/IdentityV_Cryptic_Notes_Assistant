@@ -25,7 +25,7 @@ def test_main_window_background_asset_is_packaged() -> None:
     background_path = project_root / "assets" / "ui" / "main_window_background.png"
     assert background_path.is_file()
     with Image.open(background_path) as image:
-        assert image.size == (2000, 1413)
+        assert image.size == (1279, 1720)
 
 
 def test_settings_window_background_asset_is_packaged() -> None:

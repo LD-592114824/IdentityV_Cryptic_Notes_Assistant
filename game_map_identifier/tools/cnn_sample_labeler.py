@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import argparse
 import json
 import ctypes
 import shutil
 import sys
 import tkinter as tk
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from tkinter import messagebox, ttk
@@ -24,8 +26,37 @@ from src.cnn_sample_capture import (
     capture_fixed_cnn_sample_roi,
 )
 from src.config import ConfigError, load_project_config
-from src.sample_database import ScreenshotSampleDatabase
+from src.recognition_profiles import RecognitionProfile, get_recognition_profile
 from src.utils import ensure_dir, imread_unicode, imwrite_unicode, timestamp
+
+
+MIN_SAMPLE_INTERVAL_SECONDS = 0.1
+DEFAULT_SAMPLE_INTERVAL_SECONDS = 1.2
+
+
+def collection_profile(profile: RecognitionProfile) -> RecognitionProfile:
+    """Expose pending classes to collectors without changing model inference labels."""
+    if profile.key != "nightmare" or "nightmare_14" in profile.labels:
+        return profile
+    return replace(profile, labels=profile.labels + ("nightmare_14",))
+
+
+def normalize_profile_label(raw: str, profile: RecognitionProfile) -> str:
+    value = str(raw).strip().split()[0] if str(raw).strip() else ""
+    if value.isdigit():
+        prefix = "nightmare" if profile.key == "nightmare" else "map"
+        value = f"{prefix}_{int(value):02d}"
+    return value
+
+
+def validate_sample_interval(value: object) -> float:
+    try:
+        interval = float(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("采样间隔必须是数字。") from exc
+    if interval < MIN_SAMPLE_INTERVAL_SECONDS:
+        raise ValueError(f"采样间隔至少 {MIN_SAMPLE_INTERVAL_SECONDS:.1f} 秒。")
+    return interval
 
 
 class ImagePanel(ttk.Frame):
@@ -57,12 +88,14 @@ class ImagePanel(ttk.Frame):
 class CNNSampleLabeler(tk.Tk):
     """Manual labelling and continuous sampling tool for CNN map recognition."""
 
-    def __init__(self) -> None:
+    def __init__(self, profile: RecognitionProfile) -> None:
         super().__init__()
+        self.profile = profile
         self.project = load_project_config(ROOT)
-        self.manifest_path = ROOT / "config" / "screenshot_samples.json"
-        self.sample_dir = ROOT / "assets" / "samples" / "game_roi"
-        self.deleted_dir = ROOT / "assets" / "samples" / "deleted_roi"
+        self.manifest_path = profile.manifest_path(ROOT)
+        self.sample_dir = profile.sample_dir(ROOT)
+        deleted_dir_name = "nightmare_deleted_roi" if profile.key == "nightmare" else "deleted_roi"
+        self.deleted_dir = ROOT / "assets" / "samples" / deleted_dir_name
         self.samples: list[dict[str, Any]] = []
         self.last_capture: Optional[CaptureInfo] = None
         self.last_roi: Optional[np.ndarray] = None
@@ -75,16 +108,16 @@ class CNNSampleLabeler(tk.Tk):
         self._hotkey_down: dict[int, bool] = {}
         self.tree_iid_to_index: dict[str, int] = {}
 
-        self.map_ids = sorted(self.project.maps)
+        self.map_ids = list(profile.labels)
         self.map_var = tk.StringVar(value=self.map_ids[0] if self.map_ids else "")
         self.quick_label_var = tk.StringVar(value="")
-        self.interval_var = tk.DoubleVar(value=1.2)
+        self.interval_var = tk.DoubleVar(value=DEFAULT_SAMPLE_INTERVAL_SECONDS)
         self.status_var = tk.StringVar(value="")
         self.run_var = tk.StringVar(value="Stopped")
         self.filter_var = tk.StringVar(value="全部")
         self.counts_var = tk.StringVar(value="")
 
-        self.title("CNN地图样本标注与连续采样")
+        self.title(f"CNN地图样本标注与连续采样 - {profile.display_name}")
         self.geometry("1320x820")
         self.minsize(1180, 720)
         self._load_manifest()
@@ -108,7 +141,14 @@ class CNNSampleLabeler(tk.Tk):
             self.map_combo.set(values[0])
         self.map_combo.pack(side="left")
         ttk.Label(top, text="采样间隔秒").pack(side="left", padx=(16, 4))
-        ttk.Spinbox(top, textvariable=self.interval_var, from_=0.5, to=10.0, increment=0.1, width=6).pack(side="left")
+        ttk.Spinbox(
+            top,
+            textvariable=self.interval_var,
+            from_=MIN_SAMPLE_INTERVAL_SECONDS,
+            to=10.0,
+            increment=0.1,
+            width=6,
+        ).pack(side="left")
         ttk.Button(top, text="开始连续采样 (F6)", command=self.start_sampling).pack(side="left", padx=(12, 4))
         ttk.Button(top, text="暂停/继续 (F7)", command=self.toggle_pause).pack(side="left", padx=4)
         ttk.Button(top, text="停止 (F8)", command=self.stop_sampling).pack(side="left", padx=4)
@@ -118,7 +158,8 @@ class CNNSampleLabeler(tk.Tk):
         hint = ttk.Label(
             root,
             text=(
-                "先输入 1-22 或选择 map_XX，确认后开始采样。采样 ROI 使用主程序 CNN 识别同一套 screen_capture_roi + current_map_feature_roi。"
+                f"当前为{self.profile.display_name}，先输入 1-{len(self.map_ids)} 或选择布局标签，确认后开始采样。"
+                f"入口：{self.profile.entry_floor} / {self.profile.entry_door}；最短采样间隔 {MIN_SAMPLE_INTERVAL_SECONDS:.1f} 秒。"
                 "下方样本列表支持重标注和删除。"
             ),
         )
@@ -189,10 +230,11 @@ class CNNSampleLabeler(tk.Tk):
         ttk.Label(root, textvariable=self.status_var, relief="sunken", anchor="w").pack(fill="x", pady=(8, 0))
 
     def _bind_keys(self) -> None:
-        self.bind_all("<F6>", lambda _event: self.start_sampling())
-        self.bind_all("<F7>", lambda _event: self.toggle_pause())
-        self.bind_all("<F8>", lambda _event: self.stop_sampling())
-        self.bind_all("<F10>", lambda _event: self.capture_and_save_once())
+        if sys.platform != "win32":
+            self.bind_all("<F6>", lambda _event: self.start_sampling())
+            self.bind_all("<F7>", lambda _event: self.toggle_pause())
+            self.bind_all("<F8>", lambda _event: self.stop_sampling())
+            self.bind_all("<F10>", lambda _event: self.capture_and_save_once())
         self.bind_all("<Delete>", lambda _event: self.delete_selected())
         self.bind_all("<Escape>", lambda _event: self.on_close())
         self._poll_global_hotkeys()
@@ -213,33 +255,29 @@ class CNNSampleLabeler(tk.Tk):
             if is_down and not was_down:
                 action()
             self._hotkey_down[vk] = is_down
-        self._hotkey_job = self.after(80, self._poll_global_hotkeys)
+        self._hotkey_job = self.after(30, self._poll_global_hotkeys)
 
     def _label_text(self, map_id: str) -> str:
+        return f"{map_id} {self._map_name(map_id)}"
+
+    def _map_name(self, map_id: str) -> str:
         cfg = self.project.maps.get(map_id)
-        return f"{map_id} {cfg.name}" if cfg else map_id
+        return cfg.name if cfg else self.profile.label_name(map_id)
 
     def _selected_map_id(self) -> str:
-        raw = self.map_var.get().strip()
-        if raw.startswith("map_"):
-            return raw.split()[0]
-        if raw.isdigit():
-            return f"map_{int(raw):02d}"
-        return raw
+        return normalize_profile_label(self.map_var.get(), self.profile)
+
+    def _is_valid_map_id(self, map_id: str) -> bool:
+        return map_id in self.map_ids
 
     def apply_quick_label(self) -> None:
         raw = self.quick_label_var.get().strip()
         if not raw:
             return
-        if raw.isdigit():
-            map_id = f"map_{int(raw):02d}"
-        elif raw.startswith("map_"):
-            map_id = raw.split()[0]
-        else:
-            messagebox.showerror("编号无效", "请输入 1-22 或 map_01 这种格式。")
-            return
-        if map_id not in self.project.maps:
-            messagebox.showerror("编号不存在", f"maps.json 中没有 {map_id}")
+        map_id = normalize_profile_label(raw, self.profile)
+        if not self._is_valid_map_id(map_id):
+            example = "nightmare_01" if self.profile.key == "nightmare" else "map_01"
+            messagebox.showerror("编号无效", f"请输入 1-{len(self.map_ids)} 或 {example} 这种格式。")
             return
         self.map_combo.set(self._label_text(map_id))
         self.quick_label_var.set("")
@@ -256,7 +294,15 @@ class CNNSampleLabeler(tk.Tk):
 
     def _write_manifest(self) -> None:
         ensure_dir(self.manifest_path.parent)
-        payload = {"version": 1, "samples": self.samples}
+        payload = {
+            "version": 1,
+            "profile": self.profile.key,
+            "labels": list(self.profile.labels),
+            "entry_floor": self.profile.entry_floor,
+            "entry_door": self.profile.entry_door,
+            "floors": list(self.profile.floors),
+            "samples": self.samples,
+        }
         self.manifest_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     def _sample_path(self, item: dict[str, Any]) -> Path:
@@ -314,7 +360,7 @@ class CNNSampleLabeler(tk.Tk):
         return capture_fixed_cnn_sample_roi()
 
     def _save_roi_sample(self, map_id: str, roi: np.ndarray, note: str) -> dict[str, Any]:
-        if map_id not in self.project.maps:
+        if not self._is_valid_map_id(map_id):
             raise RuntimeError(f"未知地图标签：{map_id}")
         ensure_dir(self.sample_dir)
         sample_id = f"{map_id}_{timestamp()}"
@@ -324,11 +370,14 @@ class CNNSampleLabeler(tk.Tk):
         item = {
             "sample_id": sample_id,
             "map_id": map_id,
-            "map_name": self.project.maps[map_id].name,
+            "map_name": self._map_name(map_id),
             "image": image_path.relative_to(ROOT).as_posix(),
             "created_at": datetime.now().isoformat(timespec="seconds"),
             "note": note,
             "roi_version": FIXED_CNN_SAMPLE_ROI_VERSION,
+            "profile": self.profile.key,
+            "entry_floor": self.profile.entry_floor,
+            "entry_door": self.profile.entry_door,
         }
         self.samples.append(item)
         self._write_manifest()
@@ -337,7 +386,7 @@ class CNNSampleLabeler(tk.Tk):
     def capture_and_save_once(self) -> None:
         self.apply_quick_label()
         map_id = self._selected_map_id()
-        if map_id not in self.project.maps:
+        if not self._is_valid_map_id(map_id):
             messagebox.showerror("标签无效", f"请选择或输入有效标签：{map_id}")
             return
         try:
@@ -360,16 +409,14 @@ class CNNSampleLabeler(tk.Tk):
             return
         self.apply_quick_label()
         map_id = self._selected_map_id()
-        if map_id not in self.project.maps:
+        if not self._is_valid_map_id(map_id):
             messagebox.showerror("标签无效", f"请选择或输入有效标签：{map_id}")
             return
         try:
-            interval = float(self.interval_var.get())
-        except Exception:
-            interval = 1.2
-            self.interval_var.set(interval)
-        if interval < 0.5:
-            messagebox.showerror("间隔过短", "采样间隔至少 0.5 秒。")
+            interval = validate_sample_interval(self.interval_var.get())
+        except ValueError as exc:
+            self.interval_var.set(DEFAULT_SAMPLE_INTERVAL_SECONDS)
+            messagebox.showerror("采样间隔无效", str(exc))
             return
         self.active_map_id = map_id
         self.running = True
@@ -402,6 +449,7 @@ class CNNSampleLabeler(tk.Tk):
             return
         self.paused = not self.paused
         if self.paused:
+            self._cancel_capture_job()
             self.run_var.set("Paused")
             self.status_var.set("已暂停。")
         else:
@@ -412,10 +460,21 @@ class CNNSampleLabeler(tk.Tk):
     def _schedule_next(self) -> None:
         if not self.running or self.paused:
             return
-        interval_ms = max(500, int(float(self.interval_var.get()) * 1000))
+        self._cancel_capture_job()
+        interval_ms = max(100, int(validate_sample_interval(self.interval_var.get()) * 1000))
         self._capture_job = self.after(interval_ms, self._capture_once_for_loop)
 
+    def _cancel_capture_job(self) -> None:
+        if self._capture_job is None:
+            return
+        try:
+            self.after_cancel(self._capture_job)
+        except tk.TclError:
+            pass
+        self._capture_job = None
+
     def _capture_once_for_loop(self) -> None:
+        self._capture_job = None
         if not self.running or self.paused:
             return
         try:
@@ -461,7 +520,7 @@ class CNNSampleLabeler(tk.Tk):
             return
         self.apply_quick_label()
         target = self._selected_map_id()
-        if target not in self.project.maps:
+        if not self._is_valid_map_id(target):
             messagebox.showerror("标签无效", f"请选择有效目标标签：{target}")
             return
         if not messagebox.askyesno("确认重标注", f"将 {len(items)} 个样本重标注为 {target}？"):
@@ -470,7 +529,7 @@ class CNNSampleLabeler(tk.Tk):
         for item in items:
             old = str(item.get("map_id", ""))
             item["map_id"] = target
-            item["map_name"] = self.project.maps[target].name
+            item["map_name"] = self._map_name(target)
             item["relabel_note"] = f"relabelled from {old} at {now}"
         self._write_manifest()
         self._refresh_all()
@@ -510,9 +569,12 @@ class CNNSampleLabeler(tk.Tk):
         self.destroy()
 
 
-def main() -> int:
+def main(argv: Optional[list[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="CNN地图样本标注与连续采样工具")
+    parser.add_argument("--profile", default="difficulty", choices=("difficulty", "nightmare"))
+    args = parser.parse_args(argv)
     try:
-        app = CNNSampleLabeler()
+        app = CNNSampleLabeler(collection_profile(get_recognition_profile(args.profile)))
     except ConfigError as exc:
         print(f"Startup failed: {exc}", file=sys.stderr)
         return 2

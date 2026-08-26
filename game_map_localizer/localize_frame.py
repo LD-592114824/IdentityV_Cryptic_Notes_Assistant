@@ -6,7 +6,9 @@ from dataclasses import replace
 import cv2
 import json
 import math
+from multiprocessing import shared_memory
 import numpy as np
+import os
 import time
 import traceback
 import threading
@@ -14,12 +16,11 @@ from pathlib import Path
 from typing import Callable
 
 from src.color_segmenter import SegmentationResult
-from src.color_segmenter import apply_additional_ignore_mask, segment_map
+from src.color_segmenter import add_known_background_evidence, segment_map, semantic_component_counts
 from src.coordinate_mapper import map_roi_point_to_template
 from src.icon_detector import detect_player_icon, preload_opencv_dnn
 from src.ignore_regions import build_static_ignore_mask
 from src.masked_matcher import LocalizationResult, match_single_frame
-from src.overlay_affine_refiner import refine_overlay_roi_to_template_affine
 from src.per_layout_scales import fixed_scale_for_map
 from src.roi_extractor import component_content_bbox, extract_map_roi
 from src.template_preprocessor import load_processed_template
@@ -30,6 +31,34 @@ from src.visualization import save_debug_images
 
 _PROCESSED_TEMPLATE_CACHE: dict[tuple[str, str], ProcessedTemplate] = {}
 _PROCESSED_TEMPLATE_CACHE_LOCK = threading.Lock()
+_OPENCV_THREAD_COUNT: int | None = None
+
+
+def _resolve_opencv_thread_count(cfg: dict, logical_cpus: int | None = None) -> int:
+    cpu_count = max(1, int(logical_cpus if logical_cpus is not None else (os.cpu_count() or 1)))
+    raw = cfg.get("opencv_threads", "auto")
+    if str(raw).strip().lower() == "auto":
+        try:
+            maximum = int(cfg.get("opencv_threads_max", 4))
+        except (TypeError, ValueError):
+            maximum = 4
+        requested = min(max(1, maximum), max(1, cpu_count // 2))
+    else:
+        try:
+            requested = int(raw)
+        except (TypeError, ValueError):
+            requested = min(4, max(1, cpu_count // 2))
+    return max(1, min(64, requested))
+
+
+def _configure_opencv_threads(cfg: dict) -> int:
+    """Set one process-wide OpenCV budget for parallel channel matching."""
+    global _OPENCV_THREAD_COUNT
+    requested = _resolve_opencv_thread_count(cfg)
+    if _OPENCV_THREAD_COUNT != requested:
+        cv2.setNumThreads(requested)
+        _OPENCV_THREAD_COUNT = requested
+    return requested
 
 
 def _load_cached_processed_template(template_dir: Path, map_id: str) -> ProcessedTemplate:
@@ -46,19 +75,19 @@ def _load_cached_processed_template(template_dir: Path, map_id: str) -> Processe
 
 def _crop_segmentation(segmentation: SegmentationResult, bbox: tuple[int, int, int, int]) -> SegmentationResult:
     x, y, w, h = bbox
+    region = np.s_[y : y + h, x : x + w]
     return SegmentationResult(
-        corridor_mask=segmentation.corridor_mask[y : y + h, x : x + w].copy(),
-        room_mask=segmentation.room_mask[y : y + h, x : x + w].copy(),
-        map_mask=segmentation.map_mask[y : y + h, x : x + w].copy(),
-        edge_mask=segmentation.edge_mask[y : y + h, x : x + w].copy(),
-        yellow_door_mask=segmentation.yellow_door_mask[y : y + h, x : x + w].copy(),
-        stair_mask=segmentation.stair_mask[y : y + h, x : x + w].copy(),
-        visible_mask=segmentation.visible_mask[y : y + h, x : x + w].copy(),
-        valid_mask=segmentation.valid_mask[y : y + h, x : x + w].copy() if segmentation.valid_mask is not None else None,
-        unknown_mask=segmentation.unknown_mask[y : y + h, x : x + w].copy() if segmentation.unknown_mask is not None else None,
-        ignore_mask=segmentation.ignore_mask[y : y + h, x : x + w].copy() if segmentation.ignore_mask is not None else None,
+        corridor_mask=segmentation.corridor_mask[region],
+        room_mask=segmentation.room_mask[region],
+        map_mask=segmentation.map_mask[region],
+        edge_mask=segmentation.edge_mask[region],
+        stair_mask=segmentation.stair_mask[region],
+        visible_mask=segmentation.visible_mask[region],
+        valid_mask=segmentation.valid_mask[region] if segmentation.valid_mask is not None else None,
+        unknown_mask=segmentation.unknown_mask[region] if segmentation.unknown_mask is not None else None,
+        ignore_mask=segmentation.ignore_mask[region] if segmentation.ignore_mask is not None else None,
         known_background_mask=(
-            segmentation.known_background_mask[y : y + h, x : x + w].copy()
+            segmentation.known_background_mask[region]
             if segmentation.known_background_mask is not None
             else None
         ),
@@ -79,7 +108,6 @@ def _resize_segmentation(segmentation: SegmentationResult, factor: float) -> Seg
         room_mask=resize(segmentation.room_mask),
         map_mask=resize(segmentation.map_mask),
         edge_mask=resize(segmentation.edge_mask),
-        yellow_door_mask=resize(segmentation.yellow_door_mask),
         stair_mask=resize(segmentation.stair_mask),
         visible_mask=resize(segmentation.visible_mask),
         valid_mask=resize(segmentation.valid_mask),
@@ -87,6 +115,40 @@ def _resize_segmentation(segmentation: SegmentationResult, factor: float) -> Seg
         ignore_mask=resize(segmentation.ignore_mask),
         known_background_mask=resize(segmentation.known_background_mask),
     )
+
+
+def _structure_constraint_anchor(
+    observation_bbox: tuple[int, int, int, int],
+    cfg: dict,
+) -> tuple[float, float] | None:
+    if not cfg.get("allowed_player_template_points"):
+        return None
+    _x, _y, width, height = observation_bbox
+    return (float(width) / 2.0, float(height) / 2.0)
+
+
+def _apply_sparse_structure_constraint(cfg: dict, component_counts: dict[str, int]) -> dict:
+    """Keep a requested transition constraint only for sparse observations."""
+    maximum_value = cfg.get("allowed_player_constraint_semantic_component_max")
+    if maximum_value is None:
+        return {"requested": False, "applied": bool(cfg.get("allowed_player_template_points"))}
+
+    maximum = max(0, int(maximum_value))
+    total = int(component_counts.get("total_components", 0))
+    applied = bool(cfg.get("allowed_player_template_points")) and total <= maximum
+    if applied:
+        constrained_top_k = cfg.get("allowed_player_constraint_top_k")
+        if constrained_top_k is not None:
+            cfg["top_k"] = max(int(cfg.get("top_k", 1)), int(constrained_top_k))
+    else:
+        cfg.pop("allowed_player_template_points", None)
+        cfg.pop("allowed_player_template_radius", None)
+    return {
+        "requested": True,
+        "applied": applied,
+        "maximum_components": maximum,
+        "total_components": total,
+    }
 
 
 def _resize_processed_template(template: ProcessedTemplate, factor: float) -> ProcessedTemplate:
@@ -103,7 +165,6 @@ def _resize_processed_template(template: ProcessedTemplate, factor: float) -> Pr
         room_mask=resize(template.room_mask),
         map_mask=resize(template.map_mask),
         edge_mask=resize(template.edge_mask),
-        yellow_door_mask=resize(template.yellow_door_mask),
         stair_mask=resize(template.stair_mask),
         distance_transform=resize(template.distance_transform, cv2.INTER_LINEAR),
         crop_offset=(int(round(template.crop_offset[0] * factor)), int(round(template.crop_offset[1] * factor))),
@@ -163,7 +224,6 @@ def _fast_coarse_config(cfg: dict) -> dict:
         int(cfg.get("adaptive_scale_coarse_fast_candidate_pool_size", 16)),
     )
     coarse["geometric_review_enabled"] = False
-    coarse["overlay_affine_refine_enabled"] = False
     return coarse
 
 
@@ -176,7 +236,6 @@ def _fast_fine_config(cfg: dict) -> dict:
         fine["candidate_pool_size"] = 4
         fine["candidate_border_padding"] = 0
         fine["geometric_review_enabled"] = False
-        fine["door_weight"] = 0.0
     else:
         fine["top_k"] = max(4, int(cfg.get("adaptive_scale_fine_fast_top_k", 8)))
         fine["candidate_pool_size"] = max(
@@ -184,7 +243,6 @@ def _fast_fine_config(cfg: dict) -> dict:
             int(cfg.get("adaptive_scale_fine_fast_candidate_pool_size", 16)),
         )
     fine["geometric_review_enabled"] = False
-    fine["overlay_affine_refine_enabled"] = False
     return fine
 
 
@@ -450,13 +508,17 @@ def localize_image(
     image_path: str,
     map_id: str,
     *,
+    config_data: dict | None = None,
+    image_data: np.ndarray | None = None,
+    write_result: bool = True,
     emit_console: bool = True,
     progress_callback: Callable[[dict], None] | None = None,
 ) -> dict:
     started_at = time.perf_counter()
     timings: dict[str, float] = {}
     root = project_root()
-    cfg = load_yaml(resolve_path(root, config_path))
+    cfg = dict(config_data) if config_data is not None else load_yaml(resolve_path(root, config_path))
+    _configure_opencv_threads(cfg)
     scale_path = str(cfg.get("per_layout_scale_path", "")).strip()
     if scale_path:
         fixed_scale = fixed_scale_for_map(resolve_path(root, scale_path), map_id)
@@ -464,7 +526,7 @@ def localize_image(
             cfg.pop("fixed_scale", None)
         else:
             cfg["fixed_scale"] = fixed_scale
-    screenshot = imread_unicode(resolve_path(root, image_path))
+    screenshot = image_data if image_data is not None else imread_unicode(resolve_path(root, image_path))
     if screenshot is None:
         raise RuntimeError(f"无法读取截图: {image_path}")
     roi, roi_rect = extract_map_roi(screenshot, cfg)
@@ -483,14 +545,10 @@ def localize_image(
         timings["player_detection_ms"] = (time.perf_counter() - step_started) * 1000.0
         return detected
 
-    early_structure_mode = (
-        progress_callback is not None and _early_structure_overlay_enabled(cfg)
-    )
+    # Route alignment is deliberately structure-only. Player YOLO runs only
+    # after the final affine overlay has been published.
+    early_structure_mode = False
     with ThreadPoolExecutor(max_workers=2, thread_name_prefix="localizer-preprocess") as executor:
-        # Player markers are irrelevant to the structure-only ROI alignment.
-        # Defer YOLO in this mode so it cannot contend with segmentation and
-        # template matching before the first overlay is shown.
-        player_future = None if early_structure_mode else executor.submit(detect_player_timed)
         template_dir = resolve_path(root, cfg["processed_template_dir"])
         template_future = executor.submit(_load_cached_processed_template, template_dir, map_id)
         # Dynamic icon/player masks are intentionally excluded from both the
@@ -502,7 +560,9 @@ def localize_image(
             roi,
             cfg,
             ignore_mask=base_ignore_mask,
+            infer_known_background=False,
             structure_only=early_structure_mode,
+            include_stairs=float(cfg.get("stair_weight", 0.0)) > 0.0,
         )
         timings["segmentation_ms"] = (time.perf_counter() - segmentation_started) * 1000.0
         if early_structure_mode:
@@ -537,8 +597,6 @@ def localize_image(
                     "fast_mode": "structure_before_player",
                     "fast_fallback_performed": False,
                 }
-                early_payload["overlay_roi_to_template_affine"] = None
-                early_payload["overlay_affine_refine"] = {"accepted": False, "skipped_for_early_overlay": True}
                 early_payload["players"] = []
                 early_payload["roi_rect"] = list(roi_rect)
                 early_payload["observation_bbox"] = [int(value) for value in early_bbox]
@@ -552,9 +610,6 @@ def localize_image(
                 progress_callback(early_payload)
             timings["early_structure_publish_ms"] = (time.perf_counter() - early_started) * 1000.0
             timings["player_detection_deferred_ms"] = (time.perf_counter() - started_at) * 1000.0
-            player = detect_player_timed()
-        else:
-            player = player_future.result()
         parallel_coarse_future = None
         parallel_coarse_requested = (
             bool(cfg.get("adaptive_scale_parallel_structure_coarse_enabled", False))
@@ -590,17 +645,48 @@ def localize_image(
                 timings["parallel_structure_coarse_failed"] = 1.0
     timings["parallel_preprocess_wall_ms"] = (time.perf_counter() - started_at) * 1000.0
     ignore_mask = static_ignore_mask
-    segmentation = apply_additional_ignore_mask(roi, segmentation, ignore_mask, cfg)
     obs_bbox = component_content_bbox(segmentation.map_mask, padding=padding, min_area=min_area)
     ox, oy, ow, oh = obs_bbox
-    match_roi = roi[oy : oy + oh, ox : ox + ow].copy()
-    match_ignore_mask = ignore_mask[oy : oy + oh, ox : ox + ow].copy()
     match_segmentation = _crop_segmentation(segmentation, obs_bbox)
-    match_player_center = None
-    if player.center is not None:
-        px, py = player.center
-        if ox <= px < ox + ow and oy <= py < oy + oh:
-            match_player_center = (float(px - ox), float(py - oy))
+    semantic_component_review = {
+        "enabled": bool(cfg.get("geometric_review_enabled", False)),
+        "sparse_only": bool(cfg.get("geometric_review_sparse_semantic_only_enabled", False)),
+    }
+    sparse_review_requested = semantic_component_review["enabled"] and semantic_component_review["sparse_only"]
+    sparse_constraint_requested = cfg.get("allowed_player_constraint_semantic_component_max") is not None
+    component_counts = None
+    if sparse_review_requested or sparse_constraint_requested:
+        component_counts = semantic_component_counts(
+            match_segmentation,
+            min_area=int(cfg.get("geometric_review_semantic_component_min_area", 60)),
+        )
+        semantic_component_review.update(component_counts)
+    if sparse_review_requested:
+        assert component_counts is not None
+        maximum = max(0, int(cfg.get("geometric_review_sparse_semantic_component_max", 2)))
+        review_applied = component_counts["total_components"] <= maximum
+        semantic_component_review["maximum_components"] = maximum
+        semantic_component_review["review_applied"] = review_applied
+        if review_applied:
+            evidence_started = time.perf_counter()
+            segmentation = add_known_background_evidence(roi, segmentation, cfg)
+            match_segmentation = _crop_segmentation(segmentation, obs_bbox)
+            timings["geometric_evidence_ms"] = (time.perf_counter() - evidence_started) * 1000.0
+        else:
+            cfg["geometric_review_enabled"] = False
+    else:
+        semantic_component_review["review_applied"] = semantic_component_review["enabled"]
+    if sparse_constraint_requested:
+        assert component_counts is not None
+        constraint_state = _apply_sparse_structure_constraint(cfg, component_counts)
+        semantic_component_review["structure_constraint_requested"] = constraint_state["requested"]
+        semantic_component_review["structure_constraint_applied"] = constraint_state["applied"]
+        semantic_component_review["structure_constraint_maximum_components"] = constraint_state["maximum_components"]
+    match_player_center = _structure_constraint_anchor(obs_bbox, cfg)
+    if match_player_center is not None:
+        # The map viewport is player-centered. Keep transition binding usable
+        # without running player recognition before structural alignment.
+        semantic_component_review["structure_constraint_anchor"] = list(match_player_center)
     if template is None:
         template = template_future.result()
 
@@ -613,15 +699,10 @@ def localize_image(
             "fine_best_scale": preview_result.best_scale,
             "fine_search_performed": True,
         }
-        preview_payload["overlay_roi_to_template_affine"] = None
-        preview_payload["overlay_affine_refine"] = {
-            "accepted": False,
-            "pending_for_shortlist_overlay": True,
-        }
-        preview_payload["players"] = _map_detected_players(player, preview_result, obs_bbox, template)
+        preview_payload["players"] = []
         preview_payload["roi_rect"] = list(roi_rect)
         preview_payload["observation_bbox"] = [int(value) for value in obs_bbox]
-        preview_payload["player_roi_original"] = list(player.center) if player.center is not None else None
+        preview_payload["player_roi_original"] = None
         preview_payload["debug_paths"] = {}
         preview_payload["result_phase"] = "shortlist"
         preview_payload["timings"] = {
@@ -685,66 +766,52 @@ def localize_image(
             shortlist_callback=publish_shortlist_preview if progress_callback is not None else None,
         )
     timings.update(scale_timings)
-    output_base = ensure_dir(resolve_path(root, cfg.get("output_dir", "outputs")))
+    if semantic_component_review["enabled"] and semantic_component_review["sparse_only"]:
+        semantic_component_review["review_applied"] = bool(result.geometric_review_applied)
+        semantic_component_review["stage1_margin"] = result.geometric_review_stage1_margin
+        semantic_component_review["minimum_stage1_margin_to_skip"] = float(
+            cfg.get("geometric_review_skip_if_stage1_margin_at_least", 0.0)
+        )
+    save_debug = _debug_images_enabled(cfg)
+    output_base = resolve_path(root, cfg.get("output_dir", "outputs"))
+    if save_debug or write_result:
+        output_base = ensure_dir(output_base)
     if bool(cfg.get("output_dir_direct", False)):
         out_dir = output_base
     else:
-        out_dir = ensure_dir(output_base / f"{timestamp()}_{map_id}")
+        out_dir = output_base / f"{timestamp()}_{map_id}"
+        if save_debug or write_result:
+            out_dir = ensure_dir(out_dir)
     payload = result.to_dict()
     payload["scale_search"] = scale_search
-    mapped_players = _map_detected_players(player, result, obs_bbox, template)
-    if (
-        progress_callback is not None
-        and bool(cfg.get("early_matched_overlay_enabled", False))
-        and result.best_position is not None
-        and result.best_scale is not None
-        and _best_score(result) >= float(cfg.get("early_matched_overlay_min_score", 0.30))
-    ):
-        matched_started = time.perf_counter()
-        matched_payload = dict(payload)
-        matched_payload["overlay_roi_to_template_affine"] = None
-        matched_payload["overlay_affine_refine"] = {
-            "accepted": False,
-            "pending_for_matched_overlay": True,
-        }
-        matched_payload["players"] = mapped_players
-        matched_payload["roi_rect"] = list(roi_rect)
-        matched_payload["observation_bbox"] = [int(value) for value in obs_bbox]
-        matched_payload["player_roi_original"] = list(player.center) if player.center is not None else None
-        matched_payload["debug_paths"] = {}
-        matched_payload["result_phase"] = "matched"
-        matched_payload["timings"] = {
-            key: round(value, 3) for key, value in timings.items()
-        }
-        matched_payload["timings"]["matched_total_ms"] = round(
-            (time.perf_counter() - started_at) * 1000.0,
-            3,
-        )
-        progress_callback(matched_payload)
-        timings["matched_publish_ms"] = (time.perf_counter() - matched_started) * 1000.0
-    overlay_affine = None
-    overlay_affine_diagnostics: dict = {"accepted": False}
-    if result.best_position is not None and result.best_scale is not None:
-        affine_started = time.perf_counter()
-        overlay_affine, overlay_affine_diagnostics = refine_overlay_roi_to_template_affine(
-            observation_edge_mask=match_segmentation.edge_mask,
-            observation_bbox=obs_bbox,
-            template=template,
-            best_position=result.best_position,
-            best_scale=result.best_scale,
-            cfg=match_cfg,
-        )
-        timings["overlay_affine_ms"] = (time.perf_counter() - affine_started) * 1000.0
-    payload["overlay_roi_to_template_affine"] = overlay_affine.tolist() if overlay_affine is not None else None
-    payload["overlay_affine_refine"] = overlay_affine_diagnostics
-    payload["players"] = mapped_players
+    payload["semantic_component_review"] = semantic_component_review
+    payload["players"] = []
     payload["roi_rect"] = list(roi_rect)
     payload["observation_bbox"] = [int(v) for v in obs_bbox]
+    payload["player_roi_original"] = None
+    timings["alignment_before_player_detection_ms"] = (time.perf_counter() - started_at) * 1000.0
+    if progress_callback is not None:
+        aligned_payload = dict(payload)
+        aligned_payload["debug_paths"] = {}
+        aligned_payload["result_phase"] = "aligned"
+        aligned_payload["timings"] = {
+            key: round(value, 3) for key, value in timings.items()
+        }
+        progress_callback(aligned_payload)
+        timings["aligned_publish_ms"] = (time.perf_counter() - started_at) * 1000.0 - timings[
+            "alignment_before_player_detection_ms"
+        ]
+
+    timings["player_detection_started_after_alignment_ms"] = (time.perf_counter() - started_at) * 1000.0
+    player = detect_player_timed()
+    mapped_players = _map_detected_players(player, result, obs_bbox, template)
+    payload["players"] = mapped_players
     payload["player_roi_original"] = list(player.center) if player.center is not None else None
-    save_debug = _debug_images_enabled(cfg)
     debug_paths: dict[str, str] = {}
     if save_debug:
         debug_started = time.perf_counter()
+        match_roi = roi[oy : oy + oh, ox : ox + ow]
+        match_ignore_mask = ignore_mask[oy : oy + oh, ox : ox + ow]
         debug_paths = save_debug_images(
             out_dir,
             roi=match_roi,
@@ -760,7 +827,8 @@ def localize_image(
     payload["debug_paths"] = debug_paths
     timings["total_before_result_write_ms"] = (time.perf_counter() - started_at) * 1000.0
     payload["timings"] = {key: round(value, 3) for key, value in timings.items()}
-    save_json(out_dir / "result.json", payload)
+    if write_result:
+        save_json(out_dir / "result.json", payload)
     if emit_console:
         print(f"saved: {out_dir}")
         print(payload)
@@ -797,14 +865,39 @@ def run_worker() -> int:
                     ),
                     flush=True,
                 )
+                if phase == "aligned" and bool(request.get("wait_for_alignment_visible_ack", False)):
+                    acknowledgement = json.loads(input())
+                    if str(acknowledgement.get("operation", "")) != "alignment_visible":
+                        raise ValueError("expected alignment_visible acknowledgement before player detection")
 
-            result = localize_image(
-                str(request["config"]),
-                str(request["image"]),
-                str(request["map_id"]),
-                emit_console=False,
-                progress_callback=publish_progress,
-            )
+            config_data = request.get("config_data")
+            image_spec = request.get("image_shared_memory")
+            image_memory = None
+            try:
+                image_data = None
+                if isinstance(image_spec, dict):
+                    shape = tuple(int(value) for value in image_spec["shape"])
+                    dtype = np.dtype(str(image_spec["dtype"]))
+                    expected_nbytes = int(np.prod(shape, dtype=np.int64)) * dtype.itemsize
+                    if expected_nbytes != int(image_spec["nbytes"]):
+                        raise ValueError("shared image byte size does not match shape and dtype")
+                    image_memory = shared_memory.SharedMemory(name=str(image_spec["name"]))
+                    if image_memory.size < expected_nbytes:
+                        raise ValueError("shared image memory is smaller than requested image")
+                    image_data = np.ndarray(shape, dtype=dtype, buffer=image_memory.buf)
+                result = localize_image(
+                    str(request.get("config", "config.yaml")),
+                    str(request.get("image", "")),
+                    str(request["map_id"]),
+                    config_data=config_data if isinstance(config_data, dict) else None,
+                    image_data=image_data,
+                    write_result=bool(request.get("write_result", True)),
+                    emit_console=False,
+                    progress_callback=publish_progress,
+                )
+            finally:
+                if image_memory is not None:
+                    image_memory.close()
             print(json.dumps({"ok": True, "phase": "complete", "result": result}, ensure_ascii=False), flush=True)
         except Exception as exc:
             print(

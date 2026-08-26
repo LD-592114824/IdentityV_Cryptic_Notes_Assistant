@@ -26,3 +26,4 @@ def weighted_mean_position(points: list[tuple[float, float, float]]) -> tuple[fl
     xs = np.array([p[0] for p in points], dtype=np.float64)
     ys = np.array([p[1] for p in points], dtype=np.float64)
     return float((xs * weights).sum() / total), float((ys * weights).sum() / total)
+

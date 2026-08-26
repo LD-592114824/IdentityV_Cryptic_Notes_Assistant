@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import ctypes
 from ctypes import wintypes
 import json
@@ -7,6 +8,7 @@ import sys
 import threading
 import time
 import tkinter as tk
+from dataclasses import replace
 from pathlib import Path
 from tkinter import messagebox, ttk
 from typing import Optional
@@ -24,9 +26,8 @@ from src.cnn_sample_capture import (
     FIXED_CNN_SAMPLE_APP_CONFIG,
     capture_fixed_cnn_sample_roi,
 )
-from src.config import ConfigError, load_project_config
-from src.preprocess import preprocess_config_from_dict
-from src.sample_database import ScreenshotSampleDatabase
+from src.profile_sample_store import ProfileSampleStore
+from src.recognition_profiles import RecognitionProfile, get_recognition_profile
 
 
 HOTKEY_ID = 0x5151
@@ -34,6 +35,13 @@ MOD_ALT = 0x0001
 MOD_CONTROL = 0x0002
 VK_P = 0x50
 WM_HOTKEY = 0x0312
+
+
+def collection_profile(profile: RecognitionProfile) -> RecognitionProfile:
+    """Extend collection-only labels without changing the deployed model profile."""
+    if profile.key != "nightmare" or "nightmare_14" in profile.labels:
+        return profile
+    return replace(profile, labels=profile.labels + ("nightmare_14",))
 
 
 class ImagePanel(ttk.Frame):
@@ -69,6 +77,7 @@ class GlobalPauseHotkey:
         self.thread: Optional[threading.Thread] = None
         self.ready = False
         self.error = ""
+        self.thread_id: Optional[int] = None
 
     def start(self) -> None:
         self.thread = threading.Thread(target=self._run, name="collector-hotkey", daemon=True)
@@ -77,12 +86,14 @@ class GlobalPauseHotkey:
     def stop(self) -> None:
         self.stop_event.set()
         try:
-            ctypes.windll.user32.PostThreadMessageW(threading.get_native_id(), 0, 0, 0)
+            if self.thread_id is not None:
+                ctypes.windll.user32.PostThreadMessageW(self.thread_id, 0, 0, 0)
         except Exception:
             pass
 
     def _run(self) -> None:
         user32 = ctypes.windll.user32
+        self.thread_id = int(ctypes.windll.kernel32.GetCurrentThreadId())
         if not user32.RegisterHotKey(None, HOTKEY_ID, MOD_CONTROL | MOD_ALT, VK_P):
             self.error = "Failed to register Ctrl+Alt+P. Run as administrator or close other apps using this hotkey."
             return
@@ -97,6 +108,7 @@ class GlobalPauseHotkey:
                     self.callback()
         finally:
             user32.UnregisterHotKey(None, HOTKEY_ID)
+            self.thread_id = None
 
 
 class ContinuousSampleCollector(tk.Tk):
@@ -107,13 +119,12 @@ class ContinuousSampleCollector(tk.Tk):
     them as labelled samples.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, profile: RecognitionProfile) -> None:
         super().__init__()
-        self.project = load_project_config(ROOT)
-        self.preprocess_config = preprocess_config_from_dict(self.project.app.get("preprocess"))
-        self.sample_db = ScreenshotSampleDatabase(ROOT, self.project.maps, self.preprocess_config).load()
+        self.profile = profile
+        self.sample_store = ProfileSampleStore(ROOT, profile)
 
-        first_map = next(iter(self.project.maps.keys()), "")
+        first_map = profile.labels[0] if profile.labels else ""
         self.map_var = tk.StringVar(value=first_map)
         self.interval_var = tk.DoubleVar(value=2.5)
         self.running = False
@@ -124,11 +135,12 @@ class ContinuousSampleCollector(tk.Tk):
         self.last_control_mtime = 0.0
         self.last_capture: Optional[CaptureInfo] = None
         self.last_roi: Optional[np.ndarray] = None
+        self._capture_job: Optional[str] = None
 
         self.status_var = tk.StringVar(value="")
         self.run_var = tk.StringVar(value="Stopped")
 
-        self.title("Continuous Sample Collector - no recognition")
+        self.title(f"Continuous Sample Collector - {profile.display_name} - no recognition")
         self.geometry("1120x760")
         self.minsize(980, 680)
         self._build()
@@ -148,14 +160,14 @@ class ContinuousSampleCollector(tk.Tk):
         toolbar = ttk.Frame(root)
         toolbar.pack(fill="x")
         ttk.Label(toolbar, text="Map group").pack(side="left")
-        values = [f"{map_id} {cfg.name}" for map_id, cfg in self.project.maps.items()]
+        values = [f"{label} {self.profile.label_name(label)}" for label in self.profile.labels]
         self.map_combo = ttk.Combobox(toolbar, textvariable=self.map_var, values=values, width=22, state="readonly")
         if values:
             self.map_combo.set(values[0])
         self.map_combo.pack(side="left", padx=(4, 12))
 
         ttk.Label(toolbar, text="Interval seconds").pack(side="left")
-        ttk.Spinbox(toolbar, textvariable=self.interval_var, from_=1.0, to=10.0, increment=0.5, width=6).pack(side="left", padx=(4, 12))
+        ttk.Spinbox(toolbar, textvariable=self.interval_var, from_=0.1, to=10.0, increment=0.1, width=6).pack(side="left", padx=(4, 12))
         ttk.Button(toolbar, text="Start (F6)", command=self.start_sampling).pack(side="left")
         ttk.Button(toolbar, text="Pause/Resume (Ctrl+Alt+P / F7)", command=self.toggle_pause).pack(side="left", padx=8)
         ttk.Button(toolbar, text="Stop (F8)", command=self.stop_sampling).pack(side="left")
@@ -163,7 +175,10 @@ class ContinuousSampleCollector(tk.Tk):
 
         ttk.Label(
             root,
-            text="Select the known map group before Start. Every captured ROI will be saved to that group until you Stop. File commands: pause/resume/toggle/stop.",
+            text=(
+                f"Profile: {self.profile.display_name}; entry: {self.profile.entry_floor} / {self.profile.entry_door}. "
+                "Select the known layout before Start. File commands: pause/resume/toggle/stop."
+            ),
         ).pack(fill="x", pady=(8, 6))
 
         state_row = ttk.Frame(root)
@@ -202,13 +217,11 @@ class ContinuousSampleCollector(tk.Tk):
         return raw.split()[0] if raw else ""
 
     def _refresh_counts(self) -> None:
-        counts: dict[str, int] = {map_id: 0 for map_id in self.project.maps}
-        for sample in self.sample_db.samples:
-            counts[sample.map_id] = counts.get(sample.map_id, 0) + 1
-        lines = [f"Total: {len(self.sample_db.samples)}", ""]
+        counts = self.sample_store.counts()
+        lines = [f"Profile: {self.profile.key}", f"Total: {sum(counts.values())}", ""]
         for map_id in sorted(counts):
-            lines.append(f"{map_id:6s} {counts[map_id]:3d}  {self.project.maps[map_id].name}")
-        lines.extend(["", f"Pending: {self.sample_db.pending_count()}", f"This run: {self.saved_this_run}"])
+            lines.append(f"{map_id:12s} {counts[map_id]:3d}  {self.profile.label_name(map_id)}")
+        lines.extend(["", f"This run: {self.saved_this_run}"])
         self.counts_text.configure(state="normal")
         self.counts_text.delete("1.0", "end")
         self.counts_text.insert("1.0", "\n".join(lines))
@@ -257,7 +270,7 @@ class ContinuousSampleCollector(tk.Tk):
         if self.running:
             return
         map_id = self._selected_map_id()
-        if map_id not in self.project.maps:
+        if map_id not in self.profile.labels:
             messagebox.showerror("Invalid map", f"Please select a valid map group: {map_id}")
             return
         try:
@@ -265,8 +278,8 @@ class ContinuousSampleCollector(tk.Tk):
         except Exception:
             interval = 2.5
             self.interval_var.set(interval)
-        if interval < 1.0:
-            messagebox.showerror("Interval too short", "Please use an interval of at least 1.0 second.")
+        if interval < 0.1:
+            messagebox.showerror("Interval too short", "Please use an interval of at least 0.1 second.")
             return
         self.active_map_id = map_id
         self.running = True
@@ -282,6 +295,7 @@ class ContinuousSampleCollector(tk.Tk):
             return
         self.running = False
         self.paused = False
+        self._cancel_capture_job()
         self.active_map_id = ""
         self.map_combo.configure(state="readonly")
         self.run_var.set("Stopped")
@@ -292,6 +306,8 @@ class ContinuousSampleCollector(tk.Tk):
             self.status_var.set("Not running. Press F6 or Start first.")
             return
         self.paused = not self.paused
+        if self.paused:
+            self._cancel_capture_job()
         self.run_var.set("Paused" if self.paused else f"Running -> {self.active_map_id}, every {float(self.interval_var.get()):.1f}s")
         self.status_var.set("Paused." if self.paused else "Resumed.")
         if not self.paused:
@@ -300,19 +316,30 @@ class ContinuousSampleCollector(tk.Tk):
     def _schedule_next(self) -> None:
         if not self.running or self.paused:
             return
-        interval_ms = max(1000, int(float(self.interval_var.get()) * 1000))
-        self.after(interval_ms, self._capture_once)
+        self._cancel_capture_job()
+        interval_ms = max(100, int(float(self.interval_var.get()) * 1000))
+        self._capture_job = self.after(interval_ms, self._capture_once)
+
+    def _cancel_capture_job(self) -> None:
+        if self._capture_job is None:
+            return
+        try:
+            self.after_cancel(self._capture_job)
+        except tk.TclError:
+            pass
+        self._capture_job = None
 
     def _capture_once(self) -> None:
+        self._capture_job = None
         if not self.running or self.paused:
             return
         try:
             capture, roi = capture_fixed_cnn_sample_roi()
-            sample = self.sample_db.save_sample(
+            sample = self.sample_store.save(
                 self.active_map_id,
                 roi,
+                roi_version=str(FIXED_CNN_SAMPLE_APP_CONFIG["current_map_feature_roi_version"]),
                 note="continuous_collector_no_match",
-                app_config=FIXED_CNN_SAMPLE_APP_CONFIG,
             )
         except (CaptureError, ValueError, RuntimeError) as exc:
             self.status_var.set(f"Capture/save failed: {exc}")
@@ -325,11 +352,12 @@ class ContinuousSampleCollector(tk.Tk):
         self.raw_panel.set_image(capture.image)
         self.roi_panel.set_image(roi)
         self._refresh_counts()
-        self.status_var.set(f"Saved {sample.sample_id} -> {sample.map_id}.")
+        self.status_var.set(f"Saved {sample['sample_id']} -> {sample['map_id']}.")
         self._schedule_next()
 
     def on_close(self) -> None:
         self.running = False
+        self._cancel_capture_job()
         try:
             self.hotkey.stop()
         except Exception:
@@ -337,12 +365,39 @@ class ContinuousSampleCollector(tk.Tk):
         self.destroy()
 
 
-def main() -> int:
-    try:
-        app = ContinuousSampleCollector()
-    except ConfigError as exc:
-        print(f"Startup failed: {exc}", file=sys.stderr)
-        return 2
+def validate_collector_setup(profile: RecognitionProfile) -> dict[str, object]:
+    store = ProfileSampleStore(ROOT, profile)
+    manifest = store.read_manifest()
+    x, y, width, height = FIXED_CNN_SAMPLE_APP_CONFIG["screen_capture_roi"]
+    if min(int(x), int(y)) < 0 or min(int(width), int(height)) <= 0:
+        raise ValueError("fixed CNN capture ROI is invalid")
+    manifest_labels = tuple(manifest.get("labels", profile.labels))
+    accepted_labels = {profile.labels}
+    if profile.key == "nightmare" and profile.labels[-1:] == ("nightmare_14",):
+        accepted_labels.add(profile.labels[:-1])
+    if manifest_labels not in accepted_labels:
+        raise ValueError(f"manifest labels do not match profile {profile.key}")
+    return {
+        "profile": profile.key,
+        "labels": len(profile.labels),
+        "manifest": str(store.manifest_path),
+        "sample_dir": str(store.sample_dir),
+        "entry_floor": profile.entry_floor,
+        "entry_door": profile.entry_door,
+        "capture_roi": [int(x), int(y), int(width), int(height)],
+    }
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="Continuously capture labelled CNN map samples without recognition.")
+    parser.add_argument("--profile", default="difficulty", choices=("difficulty", "nightmare"))
+    parser.add_argument("--check", action="store_true", help="Validate the selected profile without opening the GUI or capturing the screen.")
+    args = parser.parse_args(argv)
+    profile = collection_profile(get_recognition_profile(args.profile))
+    if args.check:
+        print(json.dumps(validate_collector_setup(profile), ensure_ascii=False, indent=2))
+        return 0
+    app = ContinuousSampleCollector(profile)
     app.mainloop()
     return 0
 

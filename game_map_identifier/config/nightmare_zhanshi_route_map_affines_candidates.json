@@ -1,0 +1,7288 @@
+{
+  "version": 1,
+  "description": "Review-only Nightmare clean-template to Zhanshi route transforms. Every floor evaluates a global independent-X/Y-scale transform and a vertically blended piecewise candidate; structure residual selects the result.",
+  "created_at": "2026-08-24T17:25:20",
+  "maps": {
+    "nightmare_01_b1": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\1.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\1\\负一楼.jpg",
+      "matrix": [
+        [
+          1.0205045158157693,
+          0.0,
+          174.4424810452219
+        ],
+        [
+          0.0,
+          1.013530688934131,
+          200.18532133288033
+        ]
+      ],
+      "template_points": [
+        [
+          880.8783569335938,
+          545.5367431640625
+        ],
+        [
+          1426.0030517578125,
+          609.344482421875
+        ],
+        [
+          1766.951416015625,
+          1115.351806640625
+        ],
+        [
+          279.9493103027344,
+          992.3577880859375
+        ],
+        [
+          861.1181030273438,
+          1389.5599365234375
+        ],
+        [
+          524.7344360351562,
+          881.494140625
+        ],
+        [
+          573.4437255859375,
+          530.1937255859375
+        ],
+        [
+          1580.758544921875,
+          891.0734252929688
+        ],
+        [
+          830.23583984375,
+          1389.7333984375
+        ],
+        [
+          272.17572021484375,
+          1149.357666015625
+        ],
+        [
+          1212.802734375,
+          540.9767456054688
+        ]
+      ],
+      "route_points": [
+        [
+          1072.9425048828125,
+          751.8817749023438
+        ],
+        [
+          1629.3656005859375,
+          819.0579223632812
+        ],
+        [
+          1978.6671142578125,
+          1330.026123046875
+        ],
+        [
+          460.087158203125,
+          1204.71533203125
+        ],
+        [
+          1053.577880859375,
+          1607.271484375
+        ],
+        [
+          716.073486328125,
+          1095.83935546875
+        ],
+        [
+          757.63525390625,
+          736.776123046875
+        ],
+        [
+          1790.125,
+          1103.8397216796875
+        ],
+        [
+          1021.4476318359375,
+          1606.7413330078125
+        ],
+        [
+          450.76812744140625,
+          1369.4378662109375
+        ],
+        [
+          1406.5604248046875,
+          747.2115478515625
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 11,
+        "rms_px": 3.2951633233701605,
+        "median_px": 1.997685569359479,
+        "max_px": 6.530647012584693,
+        "scale_x": 1.0205045158157693,
+        "scale_y": 1.013530688934131,
+        "source_span_fraction": [
+          0.7785290082295736,
+          0.5083025859559802
+        ],
+        "structure_forward_residual_px": 0.01810929924249649,
+        "diagonal_ransac_inlier_count": 15,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.01810929924249649,
+          "metrics": {
+            "point_pair_count": 11,
+            "rms_px": 3.2951633233701605,
+            "median_px": 1.997685569359479,
+            "max_px": 6.530647012584693,
+            "scale_x": 1.0205045158157693,
+            "scale_y": 1.013530688934131,
+            "source_span_fraction": [
+              0.7785290082295736,
+              0.5083025859559802
+            ],
+            "structure_forward_residual_px": 0.01810929924249649
+          }
+        },
+        "automatic_piecewise": {
+          "unavailable": "insufficient upper/lower structural matches"
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.01810929924249649,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_01_1st": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\1.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\1\\雷同图1楼.jpg",
+      "matrix": [
+        [
+          1.1317800761782022,
+          0.0,
+          93.1703922071593
+        ],
+        [
+          0.0,
+          1.1361104548823178,
+          1721.0188902142459
+        ]
+      ],
+      "template_points": [
+        [
+          1663.3739013671875,
+          908.02587890625
+        ],
+        [
+          320.7298889160156,
+          642.73828125
+        ],
+        [
+          1550.6964111328125,
+          786.15771484375
+        ],
+        [
+          1106.8631591796875,
+          1141.9058837890625
+        ],
+        [
+          1023.42138671875,
+          1434.1309814453125
+        ],
+        [
+          496.700927734375,
+          1080.95361328125
+        ],
+        [
+          184.70834350585938,
+          63.598297119140625
+        ],
+        [
+          1161.88671875,
+          433.2793884277344
+        ],
+        [
+          606.5859375,
+          802.3560180664062
+        ],
+        [
+          319.4127197265625,
+          1465.984130859375
+        ],
+        [
+          1192.5738525390625,
+          1149.842529296875
+        ],
+        [
+          1048.26171875,
+          1312.353271484375
+        ]
+      ],
+      "route_points": [
+        [
+          1976.17724609375,
+          2752.472412109375
+        ],
+        [
+          455.8683776855469,
+          2451.522216796875
+        ],
+        [
+          1848.89794921875,
+          2614.310791015625
+        ],
+        [
+          1346.567626953125,
+          3019.135986328125
+        ],
+        [
+          1252.170654296875,
+          3351.40673828125
+        ],
+        [
+          655.510986328125,
+          2950.299560546875
+        ],
+        [
+          302.6070556640625,
+          1793.5526123046875
+        ],
+        [
+          1405.9351806640625,
+          2213.515380859375
+        ],
+        [
+          778.813720703125,
+          2630.228515625
+        ],
+        [
+          455.45318603515625,
+          3384.589599609375
+        ],
+        [
+          1443.057861328125,
+          3026.54541015625
+        ],
+        [
+          1278.98046875,
+          3213.313232421875
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 1.4087286929727811,
+        "median_px": 1.1229056269528526,
+        "max_px": 2.51394618659487,
+        "scale_x": 1.1317800761782022,
+        "scale_y": 1.1361104548823178,
+        "source_span_fraction": [
+          0.7701383113861084,
+          0.8167651914619886
+        ],
+        "structure_forward_residual_px": 0.02201131358742714,
+        "diagonal_ransac_inlier_count": 27,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.02201131358742714,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 1.4087286929727811,
+            "median_px": 1.1229056269528526,
+            "max_px": 2.51394618659487,
+            "scale_x": 1.1317800761782022,
+            "scale_y": 1.1361104548823178,
+            "source_span_fraction": [
+              0.7701383113861084,
+              0.8167651914619886
+            ],
+            "structure_forward_residual_px": 0.02201131358742714
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.022787844762206078,
+          "metrics": {
+            "point_pair_count": 13,
+            "upper_point_pair_count": 7,
+            "lower_point_pair_count": 6,
+            "rms_px": 1.3338830306211449,
+            "median_px": 1.0951881227621252,
+            "max_px": 2.7405523209758758,
+            "upper_scale_x": 1.13143407906535,
+            "upper_scale_y": 1.1342217132967802,
+            "lower_scale_x": 1.1322609638767598,
+            "lower_scale_y": 1.1316040981308333,
+            "source_span_fraction": [
+              0.7701383113861084,
+              0.8167651914619886
+            ],
+            "structure_forward_residual_px": 0.022787844762206078
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                1.13143407906535,
+                0.0,
+                92.81748894745607
+              ],
+              [
+                0.0,
+                1.1342217132967802,
+                1721.7036927875881
+              ]
+            ],
+            "lower_matrix": [
+              [
+                1.1322609638767598,
+                0.0,
+                93.49808103362281
+              ],
+              [
+                0.0,
+                1.1316040981308333,
+                1727.3545794421182
+              ]
+            ],
+            "source_y_blend": [
+              917,
+              1080
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.02201131358742714,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_01_2nd": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\1.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\1\\雷同图2楼.jpg",
+      "matrix": [
+        [
+          1.000252043867642,
+          0.0,
+          2195.8250294331897
+        ],
+        [
+          0.0,
+          0.9995888239024543,
+          1569.409545012736
+        ]
+      ],
+      "template_points": [
+        [
+          1662.77392578125,
+          150.78001403808594
+        ],
+        [
+          678.5664672851562,
+          1646.532470703125
+        ],
+        [
+          500.593505859375,
+          1126.2728271484375
+        ],
+        [
+          218.3712615966797,
+          514.0847778320312
+        ],
+        [
+          498.9689636230469,
+          936.2368774414062
+        ],
+        [
+          1321.046630859375,
+          151.0703125
+        ],
+        [
+          1347.05419921875,
+          1712.161376953125
+        ],
+        [
+          1459.8489990234375,
+          958.0105590820312
+        ],
+        [
+          1419.7430419921875,
+          1402.81591796875
+        ],
+        [
+          223.33349609375,
+          1240.4505615234375
+        ],
+        [
+          491.53741455078125,
+          1767.700927734375
+        ],
+        [
+          521.1819458007812,
+          1306.5048828125
+        ]
+      ],
+      "route_points": [
+        [
+          3859.225830078125,
+          1719.4490966796875
+        ],
+        [
+          2875.397705078125,
+          3215.870361328125
+        ],
+        [
+          2697.804931640625,
+          2695.728515625
+        ],
+        [
+          2413.447509765625,
+          2082.8408203125
+        ],
+        [
+          2695.431396484375,
+          2506.66162109375
+        ],
+        [
+          3519.010498046875,
+          1719.513427734375
+        ],
+        [
+          3543.077880859375,
+          3278.812255859375
+        ],
+        [
+          3654.912353515625,
+          2528.683349609375
+        ],
+        [
+          3613.93408203125,
+          2972.1572265625
+        ],
+        [
+          2415.997802734375,
+          2808.658203125
+        ],
+        [
+          2687.85498046875,
+          3335.38916015625
+        ],
+        [
+          2719.43212890625,
+          2876.462646484375
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 1.8583108277105285,
+        "median_px": 1.7481275395806293,
+        "max_px": 3.290568375704499,
+        "scale_x": 1.000252043867642,
+        "scale_y": 0.9995888239024543,
+        "source_span_fraction": [
+          0.752293054262797,
+          0.7918319851597889
+        ],
+        "structure_forward_residual_px": 0.036960117518901825,
+        "diagonal_ransac_inlier_count": 15,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.036960117518901825,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 1.8583108277105285,
+            "median_px": 1.7481275395806293,
+            "max_px": 3.290568375704499,
+            "scale_x": 1.000252043867642,
+            "scale_y": 0.9995888239024543,
+            "source_span_fraction": [
+              0.752293054262797,
+              0.7918319851597889
+            ],
+            "structure_forward_residual_px": 0.036960117518901825
+          }
+        },
+        "automatic_piecewise": {
+          "unavailable": "insufficient upper/lower structural matches"
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.036960117518901825,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_02_b1": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\2.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\2\\负一楼.jpg",
+      "matrix": [
+        [
+          0.9155885523465069,
+          0.0,
+          319.685794341366
+        ],
+        [
+          0.0,
+          0.9163795665524872,
+          400.1136876222842
+        ]
+      ],
+      "template_points": [
+        [
+          619.8331909179688,
+          275.727783203125
+        ],
+        [
+          1583.1474609375,
+          1251.339111328125
+        ],
+        [
+          1394.19287109375,
+          614.6569213867188
+        ],
+        [
+          893.6802368164062,
+          724.5018920898438
+        ],
+        [
+          764.8853759765625,
+          1183.6978759765625
+        ],
+        [
+          1496.7913818359375,
+          752.6232299804688
+        ],
+        [
+          383.2129821777344,
+          1258.533935546875
+        ],
+        [
+          587.8947143554688,
+          276.0709533691406
+        ],
+        [
+          494.8280334472656,
+          692.0882568359375
+        ],
+        [
+          594.420166015625,
+          673.4854125976562
+        ],
+        [
+          1566.098388671875,
+          895.2638549804688
+        ],
+        [
+          1221.205810546875,
+          606.3583374023438
+        ]
+      ],
+      "route_points": [
+        [
+          886.459716796875,
+          652.3253784179688
+        ],
+        [
+          1768.6680908203125,
+          1547.4840087890625
+        ],
+        [
+          1598.6156005859375,
+          964.4389038085938
+        ],
+        [
+          1140.4847412109375,
+          1063.4034423828125
+        ],
+        [
+          1022.281982421875,
+          1487.2332763671875
+        ],
+        [
+          1685.778076171875,
+          1090.5401611328125
+        ],
+        [
+          669.6419677734375,
+          1548.1519775390625
+        ],
+        [
+          857.1068115234375,
+          652.0169067382812
+        ],
+        [
+          773.125,
+          1031.6907958984375
+        ],
+        [
+          860.2516479492188,
+          1017.5164184570312
+        ],
+        [
+          1750.9052734375,
+          1224.9039306640625
+        ],
+        [
+          1443.912353515625,
+          956.3350830078125
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 3.662259443957866,
+        "median_px": 2.9877138977212936,
+        "max_px": 6.130775026645911,
+        "scale_x": 0.9155885523465069,
+        "scale_y": 0.9163795665524872,
+        "source_span_fraction": [
+          0.6249658743540446,
+          0.5811981977195446
+        ],
+        "structure_forward_residual_px": 0.04367414861917496,
+        "diagonal_ransac_inlier_count": 17,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.04367414861917496,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 3.662259443957866,
+            "median_px": 2.9877138977212936,
+            "max_px": 6.130775026645911,
+            "scale_x": 0.9155885523465069,
+            "scale_y": 0.9163795665524872,
+            "source_span_fraction": [
+              0.6249658743540446,
+              0.5811981977195446
+            ],
+            "structure_forward_residual_px": 0.04367414861917496
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.06660564988851547,
+          "metrics": {
+            "point_pair_count": 11,
+            "upper_point_pair_count": 6,
+            "lower_point_pair_count": 5,
+            "rms_px": 3.1991069186044356,
+            "median_px": 2.543543186978732,
+            "max_px": 6.474320531357601,
+            "upper_scale_x": 0.9263073818421091,
+            "upper_scale_y": 0.9162163912188551,
+            "lower_scale_x": 0.9131401482661947,
+            "lower_scale_y": 0.908888653044933,
+            "source_span_fraction": [
+              0.6249658743540446,
+              0.5811981977195446
+            ],
+            "structure_forward_residual_px": 0.06660564988851547
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                0.9263073818421091,
+                0.0,
+                312.43329863940164
+              ],
+              [
+                0.0,
+                0.9162163912188551,
+                399.53400696116904
+              ]
+            ],
+            "lower_matrix": [
+              [
+                0.9131401482661947,
+                0.0,
+                321.28351185271487
+              ],
+              [
+                0.0,
+                0.908888653044933,
+                408.70455609508195
+              ]
+            ],
+            "source_y_blend": [
+              687,
+              793
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.04367414861917496,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_02_1st": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\2.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\2\\1楼.jpg",
+      "matrix": [
+        [
+          1.0877193068409565,
+          0.0,
+          34.964168434473635
+        ],
+        [
+          0.0,
+          1.0909491442051087,
+          1768.0715778266847
+        ]
+      ],
+      "template_points": [
+        [
+          212.41622924804688,
+          1292.741455078125
+        ],
+        [
+          211.48355102539062,
+          856.9966430664062
+        ],
+        [
+          1336.1800537109375,
+          1268.109619140625
+        ],
+        [
+          339.2037658691406,
+          82.33932495117188
+        ],
+        [
+          948.9649047851562,
+          161.60292053222656
+        ],
+        [
+          1183.3553466796875,
+          705.006103515625
+        ],
+        [
+          533.2637329101562,
+          641.829833984375
+        ],
+        [
+          171.43849182128906,
+          571.7301025390625
+        ],
+        [
+          583.284912109375,
+          1288.3087158203125
+        ],
+        [
+          980.6830444335938,
+          338.7704772949219
+        ],
+        [
+          1325.044677734375,
+          1350.2777099609375
+        ],
+        [
+          431.57354736328125,
+          951.724365234375
+        ]
+      ],
+      "route_points": [
+        [
+          265.77044677734375,
+          3178.745361328125
+        ],
+        [
+          265.3643493652344,
+          2702.327392578125
+        ],
+        [
+          1489.583251953125,
+          3150.180908203125
+        ],
+        [
+          402.3235778808594,
+          1856.9632568359375
+        ],
+        [
+          1065.113037109375,
+          1943.9066162109375
+        ],
+        [
+          1320.064697265625,
+          2536.25927734375
+        ],
+        [
+          612.2249145507812,
+          2467.874267578125
+        ],
+        [
+          222.42225646972656,
+          2388.74853515625
+        ],
+        [
+          671.5354614257812,
+          3175.6826171875
+        ],
+        [
+          1101.9376220703125,
+          2143.4619140625
+        ],
+        [
+          1477.86279296875,
+          3242.111572265625
+        ],
+        [
+          506.5487365722656,
+          2804.90966796875
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 2.7138348287115304,
+        "median_px": 2.1861113090679245,
+        "max_px": 5.8150414438444935,
+        "scale_x": 1.0877193068409565,
+        "scale_y": 1.0909491442051087,
+        "source_span_fraction": [
+          0.6066362301508585,
+          0.7498157214723629
+        ],
+        "structure_forward_residual_px": 0.03444439545273781,
+        "diagonal_ransac_inlier_count": 25,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.03444439545273781,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 2.7138348287115304,
+            "median_px": 2.1861113090679245,
+            "max_px": 5.8150414438444935,
+            "scale_x": 1.0877193068409565,
+            "scale_y": 1.0909491442051087,
+            "source_span_fraction": [
+              0.6066362301508585,
+              0.7498157214723629
+            ],
+            "structure_forward_residual_px": 0.03444439545273781
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.039501436054706573,
+          "metrics": {
+            "point_pair_count": 13,
+            "upper_point_pair_count": 7,
+            "lower_point_pair_count": 6,
+            "rms_px": 2.410283181783287,
+            "median_px": 1.7469053256710154,
+            "max_px": 5.829444812842532,
+            "upper_scale_x": 1.08623734331795,
+            "upper_scale_y": 1.087106208879879,
+            "lower_scale_x": 1.0883191542885529,
+            "lower_scale_y": 1.0976252105655029,
+            "source_span_fraction": [
+              0.6008365551630656,
+              0.8594929736299249
+            ],
+            "structure_forward_residual_px": 0.039501436054706573
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                1.08623734331795,
+                0.0,
+                35.417051547359065
+              ],
+              [
+                0.0,
+                1.087106208879879,
+                1769.4921167557823
+              ]
+            ],
+            "lower_matrix": [
+              [
+                1.0883191542885529,
+                0.0,
+                35.36337418763218
+              ],
+              [
+                0.0,
+                1.0976252105655029,
+                1760.3987353124176
+              ]
+            ],
+            "source_y_blend": [
+              647,
+              856
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.03444439545273781,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_02_2nd": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\2.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\2\\2楼.jpg",
+      "matrix": [
+        [
+          1.0275632177757341,
+          0.0,
+          2057.744047199336
+        ],
+        [
+          0.0,
+          1.0373897557888803,
+          1882.845835275785
+        ]
+      ],
+      "template_points": [
+        [
+          1412.9193115234375,
+          1156.9442138671875
+        ],
+        [
+          1871.4013671875,
+          943.05078125
+        ],
+        [
+          314.90338134765625,
+          1130.9276123046875
+        ],
+        [
+          511.0575256347656,
+          1025.9117431640625
+        ],
+        [
+          476.15789794921875,
+          701.5659790039062
+        ],
+        [
+          714.066650390625,
+          251.85647583007812
+        ],
+        [
+          1387.9444580078125,
+          1520.6666259765625
+        ],
+        [
+          1526.3297119140625,
+          1557.6431884765625
+        ],
+        [
+          655.2222290039062,
+          1288.066162109375
+        ],
+        [
+          1521.0345458984375,
+          582.1317138671875
+        ],
+        [
+          193.89535522460938,
+          1481.432861328125
+        ],
+        [
+          150.40771484375,
+          343.1265563964844
+        ],
+        [
+          423.2508850097656,
+          1031.3056640625
+        ]
+      ],
+      "route_points": [
+        [
+          3509.727294921875,
+          3083.3955078125
+        ],
+        [
+          3980.6142578125,
+          2862.15576171875
+        ],
+        [
+          2381.2490234375,
+          3056.918701171875
+        ],
+        [
+          2583.40576171875,
+          2947.69189453125
+        ],
+        [
+          2547.684326171875,
+          2610.294677734375
+        ],
+        [
+          2790.636962890625,
+          2144.185791015625
+        ],
+        [
+          3486.07763671875,
+          3460.19140625
+        ],
+        [
+          3627.693115234375,
+          3496.157958984375
+        ],
+        [
+          2728.151123046875,
+          3218.918212890625
+        ],
+        [
+          3618.212158203125,
+          2486.417236328125
+        ],
+        [
+          2259.65771484375,
+          3420.3173828125
+        ],
+        [
+          2210.6318359375,
+          2237.434814453125
+        ],
+        [
+          2493.089111328125,
+          2954.159912109375
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 13,
+        "rms_px": 1.8906095786234633,
+        "median_px": 1.5100761292661078,
+        "max_px": 3.0014374198689038,
+        "scale_x": 1.0275632177757341,
+        "scale_y": 1.0373897557888803,
+        "source_span_fraction": [
+          0.8963508605957031,
+          0.772197937697507
+        ],
+        "structure_forward_residual_px": 0.01465141773223877,
+        "diagonal_ransac_inlier_count": 35,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.01465141773223877,
+          "metrics": {
+            "point_pair_count": 13,
+            "rms_px": 1.8906095786234633,
+            "median_px": 1.5100761292661078,
+            "max_px": 3.0014374198689038,
+            "scale_x": 1.0275632177757341,
+            "scale_y": 1.0373897557888803,
+            "source_span_fraction": [
+              0.8963508605957031,
+              0.772197937697507
+            ],
+            "structure_forward_residual_px": 0.01465141773223877
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.014912281185388565,
+          "metrics": {
+            "point_pair_count": 14,
+            "upper_point_pair_count": 7,
+            "lower_point_pair_count": 7,
+            "rms_px": 1.6892050125573714,
+            "median_px": 1.4005567342959249,
+            "max_px": 2.6775753567926355,
+            "upper_scale_x": 1.0269827716544555,
+            "upper_scale_y": 1.0354566313747318,
+            "lower_scale_x": 1.0285104844743775,
+            "lower_scale_y": 1.0327696513764568,
+            "source_span_fraction": [
+              0.8745389064153035,
+              0.8194328050934867
+            ],
+            "structure_forward_residual_px": 0.014912281185388565
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                1.0269827716544555,
+                0.0,
+                2057.8606698408344
+              ],
+              [
+                0.0,
+                1.0354566313747318,
+                1884.7388463890659
+              ]
+            ],
+            "lower_matrix": [
+              [
+                1.0285104844743775,
+                0.0,
+                2056.7231575460046
+              ],
+              [
+                0.0,
+                1.0327696513764568,
+                1888.422533411292
+              ]
+            ],
+            "source_y_blend": [
+              957,
+              1102
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.01465141773223877,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_03_1st": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\3.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\3\\1楼.jpg",
+      "matrix": [
+        [
+          2.2773198096474685,
+          0.0,
+          170.39573346864321
+        ],
+        [
+          0.0,
+          2.2711365657437055,
+          1513.1276809789083
+        ]
+      ],
+      "template_points": [
+        [
+          115.3666763305664,
+          544.2235717773438
+        ],
+        [
+          713.738525390625,
+          251.50064086914062
+        ],
+        [
+          513.9736328125,
+          508.80706787109375
+        ],
+        [
+          537.5440063476562,
+          937.5142822265625
+        ],
+        [
+          145.1398468017578,
+          301.7624816894531
+        ],
+        [
+          356.5644836425781,
+          734.2902221679688
+        ],
+        [
+          297.43560791015625,
+          201.5626983642578
+        ],
+        [
+          291.33453369140625,
+          475.4015197753906
+        ],
+        [
+          720.7384033203125,
+          205.84014892578125
+        ],
+        [
+          193.75880432128906,
+          287.83087158203125
+        ],
+        [
+          628.163818359375,
+          446.71337890625
+        ],
+        [
+          512.7166748046875,
+          240.06922912597656
+        ]
+      ],
+      "route_points": [
+        [
+          431.2482604980469,
+          2750.38671875
+        ],
+        [
+          1795.9779052734375,
+          2086.075927734375
+        ],
+        [
+          1339.0457763671875,
+          2668.552490234375
+        ],
+        [
+          1396.392822265625,
+          3642.02490234375
+        ],
+        [
+          502.10107421875,
+          2199.951171875
+        ],
+        [
+          985.3211059570312,
+          3180.83251953125
+        ],
+        [
+          848.941650390625,
+          1966.87890625
+        ],
+        [
+          828.5538940429688,
+          2594.1787109375
+        ],
+        [
+          1810.046142578125,
+          1978.6129150390625
+        ],
+        [
+          613.8406372070312,
+          2165.913818359375
+        ],
+        [
+          1602.6614990234375,
+          2524.09814453125
+        ],
+        [
+          1337.5091552734375,
+          2063.484375
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 3.286423179113006,
+        "median_px": 2.504178569965683,
+        "max_px": 5.472676852749661,
+        "scale_x": 2.2773198096474685,
+        "scale_y": 2.2711365657437055,
+        "source_span_fraction": [
+          0.5911833271384239,
+          0.7187027186155319
+        ],
+        "structure_forward_residual_px": 0.03161466866731644,
+        "diagonal_ransac_inlier_count": 23,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.03161466866731644,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 3.286423179113006,
+            "median_px": 2.504178569965683,
+            "max_px": 5.472676852749661,
+            "scale_x": 2.2773198096474685,
+            "scale_y": 2.2711365657437055,
+            "source_span_fraction": [
+              0.5911833271384239,
+              0.7187027186155319
+            ],
+            "structure_forward_residual_px": 0.03161466866731644
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.057395171374082565,
+          "metrics": {
+            "point_pair_count": 13,
+            "upper_point_pair_count": 6,
+            "lower_point_pair_count": 7,
+            "rms_px": 2.987031647720659,
+            "median_px": 2.948642312614918,
+            "max_px": 4.413190102743275,
+            "upper_scale_x": 2.2685877051643875,
+            "upper_scale_y": 2.2880601417829616,
+            "lower_scale_x": 2.2890584287804154,
+            "lower_scale_y": 2.272697708040672,
+            "source_span_fraction": [
+              0.5911833271384239,
+              0.7187027186155319
+            ],
+            "structure_forward_residual_px": 0.057395171374082565
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                2.2685877051643875,
+                0.0,
+                173.13116828746163
+              ],
+              [
+                0.0,
+                2.2880601417829616,
+                1506.7099876576358
+              ]
+            ],
+            "lower_matrix": [
+              [
+                2.2890584287804154,
+                0.0,
+                164.71248916466558
+              ],
+              [
+                0.0,
+                2.272697708040672,
+                1511.8973783568117
+              ]
+            ],
+            "source_y_blend": [
+              328,
+              437
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.03161466866731644,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_03_2nd": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\3.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\3\\2楼.jpg",
+      "matrix": [
+        [
+          2.1580075655477873,
+          0.0,
+          1946.4813889766206
+        ],
+        [
+          0.0,
+          2.152471247692038,
+          1581.780828664668
+        ]
+      ],
+      "template_points": [
+        [
+          851.6236572265625,
+          409.62701416015625
+        ],
+        [
+          449.51800537109375,
+          913.2146606445312
+        ],
+        [
+          799.3343505859375,
+          585.8499145507812
+        ],
+        [
+          168.03921508789062,
+          537.0801391601562
+        ],
+        [
+          592.9520874023438,
+          460.070556640625
+        ],
+        [
+          881.4129028320312,
+          794.1172485351562
+        ],
+        [
+          419.67022705078125,
+          670.7274780273438
+        ],
+        [
+          418.3780517578125,
+          291.64666748046875
+        ],
+        [
+          428.3761901855469,
+          788.255126953125
+        ],
+        [
+          902.6893920898438,
+          680.3700561523438
+        ],
+        [
+          783.4212646484375,
+          651.084716796875
+        ]
+      ],
+      "route_points": [
+        [
+          3784.26611328125,
+          2463.20458984375
+        ],
+        [
+          2918.328857421875,
+          3546.217041015625
+        ],
+        [
+          3673.25048828125,
+          2843.570068359375
+        ],
+        [
+          2311.0859375,
+          2739.993408203125
+        ],
+        [
+          3225.80517578125,
+          2568.107666015625
+        ],
+        [
+          3850.665771484375,
+          3293.92333984375
+        ],
+        [
+          2850.829833984375,
+          3028.986328125
+        ],
+        [
+          2845.14501953125,
+          2209.764892578125
+        ],
+        [
+          2871.5751953125,
+          3275.07958984375
+        ],
+        [
+          3892.422607421875,
+          3041.70751953125
+        ],
+        [
+          3636.67724609375,
+          2987.1884765625
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 11,
+        "rms_px": 3.4339901474569574,
+        "median_px": 3.515670015498897,
+        "max_px": 4.998724408996886,
+        "scale_x": 2.1580075655477873,
+        "scale_y": 2.152471247692038,
+        "source_span_fraction": [
+          0.7174318134784698,
+          0.5976615318885217
+        ],
+        "structure_forward_residual_px": 0.05616394057869911,
+        "diagonal_ransac_inlier_count": 15,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.05616394057869911,
+          "metrics": {
+            "point_pair_count": 11,
+            "rms_px": 3.4339901474569574,
+            "median_px": 3.515670015498897,
+            "max_px": 4.998724408996886,
+            "scale_x": 2.1580075655477873,
+            "scale_y": 2.152471247692038,
+            "source_span_fraction": [
+              0.7174318134784698,
+              0.5976615318885217
+            ],
+            "structure_forward_residual_px": 0.05616394057869911
+          }
+        },
+        "automatic_piecewise": {
+          "unavailable": "insufficient upper/lower structural matches"
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.05616394057869911,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_04_b1": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\4.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\4\\负一楼.jpg",
+      "matrix": [
+        [
+          0.840479069057182,
+          0.0,
+          2497.1488593088625
+        ],
+        [
+          0.0,
+          0.8377647203460075,
+          261.76191328395396
+        ]
+      ],
+      "template_points": [
+        [
+          350.6854248046875,
+          1100.0947265625
+        ],
+        [
+          1439.3209228515625,
+          768.3641967773438
+        ],
+        [
+          205.8226318359375,
+          898.2282104492188
+        ],
+        [
+          602.6563110351562,
+          1263.2674560546875
+        ],
+        [
+          743.3342895507812,
+          788.6846313476562
+        ],
+        [
+          284.48223876953125,
+          1066.3988037109375
+        ],
+        [
+          358.548583984375,
+          1231.450439453125
+        ],
+        [
+          434.4670715332031,
+          669.8016967773438
+        ],
+        [
+          450.4154052734375,
+          794.4075927734375
+        ]
+      ],
+      "route_points": [
+        [
+          2792.168701171875,
+          1184.0457763671875
+        ],
+        [
+          3707.640869140625,
+          904.354736328125
+        ],
+        [
+          2670.64892578125,
+          1012.6257934570312
+        ],
+        [
+          3002.203369140625,
+          1318.0887451171875
+        ],
+        [
+          3122.490234375,
+          919.7361450195312
+        ],
+        [
+          2739.0029296875,
+          1154.8944091796875
+        ],
+        [
+          2800.475341796875,
+          1295.39892578125
+        ],
+        [
+          2857.4140625,
+          822.36474609375
+        ],
+        [
+          2875.203857421875,
+          932.9537963867188
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 9,
+        "rms_px": 3.1869462966790176,
+        "median_px": 2.7648421358875686,
+        "max_px": 5.6881129244343995,
+        "scale_x": 0.840479069057182,
+        "scale_y": 0.8377647203460075,
+        "source_span_fraction": [
+          0.642447026570638,
+          0.30909674962361655
+        ],
+        "structure_forward_residual_px": 0.04758858308196068,
+        "diagonal_ransac_inlier_count": 10,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.04758858308196068,
+          "metrics": {
+            "point_pair_count": 9,
+            "rms_px": 3.1869462966790176,
+            "median_px": 2.7648421358875686,
+            "max_px": 5.6881129244343995,
+            "scale_x": 0.840479069057182,
+            "scale_y": 0.8377647203460075,
+            "source_span_fraction": [
+              0.642447026570638,
+              0.30909674962361655
+            ],
+            "structure_forward_residual_px": 0.04758858308196068
+          }
+        },
+        "automatic_piecewise": {
+          "unavailable": "insufficient upper/lower structural matches"
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.04758858308196068,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_04_1st": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\4.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\4\\1楼.jpg",
+      "matrix": [
+        [
+          2.400340102566981,
+          0.0,
+          273.55272091719223
+        ],
+        [
+          0.0,
+          2.361004455862333,
+          125.50645268503501
+        ]
+      ],
+      "template_points": [
+        [
+          352.1473388671875,
+          685.7871704101562
+        ],
+        [
+          426.52301025390625,
+          572.046630859375
+        ],
+        [
+          976.8970336914062,
+          706.7216186523438
+        ],
+        [
+          684.6918334960938,
+          679.2056884765625
+        ],
+        [
+          220.09837341308594,
+          89.1015396118164
+        ],
+        [
+          634.2530517578125,
+          590.034423828125
+        ],
+        [
+          163.93104553222656,
+          372.7588195800781
+        ],
+        [
+          375.75146484375,
+          444.98052978515625
+        ],
+        [
+          717.9780883789062,
+          387.014892578125
+        ],
+        [
+          831.34375,
+          389.6177062988281
+        ],
+        [
+          837.34765625,
+          521.2650756835938
+        ],
+        [
+          343.2992858886719,
+          762.3400268554688
+        ]
+      ],
+      "route_points": [
+        [
+          1119.23779296875,
+          1746.2098388671875
+        ],
+        [
+          1297.409423828125,
+          1478.420654296875
+        ],
+        [
+          2621.999267578125,
+          1792.85205078125
+        ],
+        [
+          1919.6004638671875,
+          1731.5460205078125
+        ],
+        [
+          802.4077758789062,
+          337.5158996582031
+        ],
+        [
+          1796.32666015625,
+          1515.7281494140625
+        ],
+        [
+          670.3428955078125,
+          1005.6718139648438
+        ],
+        [
+          1172.4520263671875,
+          1173.65087890625
+        ],
+        [
+          1995.93505859375,
+          1043.2813720703125
+        ],
+        [
+          2265.65234375,
+          1043.2894287109375
+        ],
+        [
+          2282.580810546875,
+          1350.8853759765625
+        ],
+        [
+          1095.1492919921875,
+          1927.3173828125
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 3.465257496979513,
+        "median_px": 3.41392918149875,
+        "max_px": 5.404210960046623,
+        "scale_x": 2.400340102566981,
+        "scale_y": 2.361004455862333,
+        "source_span_fraction": [
+          0.7939120978116989,
+          0.7463841321991711
+        ],
+        "structure_forward_residual_px": 0.055409375578165054,
+        "diagonal_ransac_inlier_count": 27,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.055409375578165054,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 3.465257496979513,
+            "median_px": 3.41392918149875,
+            "max_px": 5.404210960046623,
+            "scale_x": 2.400340102566981,
+            "scale_y": 2.361004455862333,
+            "source_span_fraction": [
+              0.7939120978116989,
+              0.7463841321991711
+            ],
+            "structure_forward_residual_px": 0.055409375578165054
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.061298929154872894,
+          "metrics": {
+            "point_pair_count": 13,
+            "upper_point_pair_count": 7,
+            "lower_point_pair_count": 6,
+            "rms_px": 2.5064040027343184,
+            "median_px": 2.3635957996594277,
+            "max_px": 4.1807730819719024,
+            "upper_scale_x": 2.39381769061653,
+            "upper_scale_y": 2.352689898373371,
+            "lower_scale_x": 2.408131351087731,
+            "lower_scale_y": 2.367020074088577,
+            "source_span_fraction": [
+              0.7939120978116989,
+              0.6868968464582829
+            ],
+            "structure_forward_residual_px": 0.061298929154872894
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                2.39381769061653,
+                0.0,
+                275.56815656743584
+              ],
+              [
+                0.0,
+                2.352689898373371,
+                127.50888760572508
+              ]
+            ],
+            "lower_matrix": [
+              [
+                2.408131351087731,
+                0.0,
+                270.4978292511958
+              ],
+              [
+                0.0,
+                2.367020074088577,
+                122.17178164830696
+              ]
+            ],
+            "source_y_blend": [
+              520,
+              590
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.055409375578165054,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_04_2nd": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\4.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\4\\2楼.jpg",
+      "matrix": [
+        [
+          2.221275154387237,
+          0.0,
+          86.45119207367672
+        ],
+        [
+          0.0,
+          2.2519818165168206,
+          1886.6779976646733
+        ]
+      ],
+      "template_points": [
+        [
+          666.1940307617188,
+          639.1808471679688
+        ],
+        [
+          873.8280029296875,
+          597.7918090820312
+        ],
+        [
+          970.010498046875,
+          400.8138122558594
+        ],
+        [
+          476.0575256347656,
+          212.8472900390625
+        ],
+        [
+          245.1965789794922,
+          318.297119140625
+        ],
+        [
+          557.4932861328125,
+          259.1995544433594
+        ],
+        [
+          413.8341369628906,
+          528.41455078125
+        ],
+        [
+          351.49896240234375,
+          302.1656188964844
+        ],
+        [
+          844.6752319335938,
+          724.2824096679688
+        ],
+        [
+          106.72938537597656,
+          516.2656860351562
+        ],
+        [
+          602.1876831054688,
+          509.3492126464844
+        ],
+        [
+          1013.0665893554688,
+          396.79840087890625
+        ]
+      ],
+      "route_points": [
+        [
+          1567.2130126953125,
+          3323.546142578125
+        ],
+        [
+          2028.2984619140625,
+          3230.063232421875
+        ],
+        [
+          2240.075927734375,
+          2787.77734375
+        ],
+        [
+          1144.5379638671875,
+          2364.400146484375
+        ],
+        [
+          627.9891967773438,
+          2605.513671875
+        ],
+        [
+          1325.914306640625,
+          2467.840576171875
+        ],
+        [
+          1009.2520141601562,
+          3076.81982421875
+        ],
+        [
+          865.7080688476562,
+          2571.53759765625
+        ],
+        [
+          1961.87255859375,
+          3519.453857421875
+        ],
+        [
+          322.75726318359375,
+          3053.38623046875
+        ],
+        [
+          1426.1298828125,
+          3034.215087890625
+        ],
+        [
+          2334.859375,
+          2778.458984375
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 3.0356660914789417,
+        "median_px": 2.7572429627804667,
+        "max_px": 4.6436053747765955,
+        "scale_x": 2.221275154387237,
+        "scale_y": 2.2519818165168206,
+        "source_span_fraction": [
+          0.8518206804318535,
+          0.5458218992837847
+        ],
+        "structure_forward_residual_px": 0.036711111664772034,
+        "diagonal_ransac_inlier_count": 31,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.036711111664772034,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 3.0356660914789417,
+            "median_px": 2.7572429627804667,
+            "max_px": 4.6436053747765955,
+            "scale_x": 2.221275154387237,
+            "scale_y": 2.2519818165168206,
+            "source_span_fraction": [
+              0.8518206804318535,
+              0.5458218992837847
+            ],
+            "structure_forward_residual_px": 0.036711111664772034
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.03554635867476463,
+          "metrics": {
+            "point_pair_count": 13,
+            "upper_point_pair_count": 7,
+            "lower_point_pair_count": 6,
+            "rms_px": 3.4157439545053383,
+            "median_px": 2.920842294439788,
+            "max_px": 5.978913067048561,
+            "upper_scale_x": 2.2258000121552257,
+            "upper_scale_y": 2.239144062441352,
+            "lower_scale_x": 2.221031152700248,
+            "lower_scale_y": 2.244637883196269,
+            "source_span_fraction": [
+              0.8113544292019722,
+              0.5458218992837847
+            ],
+            "structure_forward_residual_px": 0.03554635867476463
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                2.2258000121552257,
+                0.0,
+                83.74030084931978
+              ],
+              [
+                0.0,
+                2.239144062441352,
+                1890.428895986852
+              ]
+            ],
+            "lower_matrix": [
+              [
+                2.221031152700248,
+                0.0,
+                87.5618121039207
+              ],
+              [
+                0.0,
+                2.244637883196269,
+                1891.1572635938153
+              ]
+            ],
+            "source_y_blend": [
+              405,
+              512
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.036711111664772034,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_05_b1": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\5.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\5\\负一楼.png",
+      "matrix": [
+        [
+          1.8902671518442489,
+          0.0,
+          370.8876964685487
+        ],
+        [
+          0.0,
+          1.875263299276196,
+          -17.270682906817452
+        ]
+      ],
+      "template_points": [
+        [
+          111.39614868164062,
+          505.3948669433594
+        ],
+        [
+          849.2161865234375,
+          579.8917846679688
+        ],
+        [
+          576.1849975585938,
+          537.5758666992188
+        ],
+        [
+          440.0638732910156,
+          592.6727294921875
+        ],
+        [
+          568.4170532226562,
+          482.7427673339844
+        ],
+        [
+          176.92648315429688,
+          470.5423889160156
+        ],
+        [
+          411.8157958984375,
+          478.6266174316406
+        ],
+        [
+          292.1316833496094,
+          321.0730895996094
+        ],
+        [
+          631.0364379882812,
+          545.4468383789062
+        ],
+        [
+          311.7138977050781,
+          459.7715759277344
+        ]
+      ],
+      "route_points": [
+        [
+          581.4256591796875,
+          930.3977661132812
+        ],
+        [
+          1976.6104736328125,
+          1069.913818359375
+        ],
+        [
+          1460.685546875,
+          991.47802734375
+        ],
+        [
+          1204.5352783203125,
+          1093.3939208984375
+        ],
+        [
+          1447.571044921875,
+          886.1019287109375
+        ],
+        [
+          704.0028076171875,
+          867.6275024414062
+        ],
+        [
+          1152.3751220703125,
+          878.7197875976562
+        ],
+        [
+          927.825927734375,
+          584.2951049804688
+        ],
+        [
+          1558.613037109375,
+          1006.253173828125
+        ],
+        [
+          953.6250610351562,
+          846.1814575195312
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 10,
+        "rms_px": 3.550735240360488,
+        "median_px": 2.8788766725980115,
+        "max_px": 6.606326836210664,
+        "scale_x": 1.8902671518442489,
+        "scale_y": 1.875263299276196,
+        "source_span_fraction": [
+          0.7378200378417968,
+          0.2715996398925781
+        ],
+        "structure_forward_residual_px": 0.04200933128595352,
+        "diagonal_ransac_inlier_count": 14,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.04200933128595352,
+          "metrics": {
+            "point_pair_count": 10,
+            "rms_px": 3.550735240360488,
+            "median_px": 2.8788766725980115,
+            "max_px": 6.606326836210664,
+            "scale_x": 1.8902671518442489,
+            "scale_y": 1.875263299276196,
+            "source_span_fraction": [
+              0.7378200378417968,
+              0.2715996398925781
+            ],
+            "structure_forward_residual_px": 0.04200933128595352
+          }
+        },
+        "automatic_piecewise": {
+          "unavailable": "insufficient upper/lower structural matches"
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.04200933128595352,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_05_1st": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\5.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\5\\1楼.png",
+      "matrix": [
+        [
+          2.1300023164459523,
+          0.0,
+          60.8716643387017
+        ],
+        [
+          0.0,
+          2.187879453251657,
+          1679.3409704281605
+        ]
+      ],
+      "template_points": [
+        [
+          367.5583190917969,
+          599.7723999023438
+        ],
+        [
+          576.1130981445312,
+          935.1188354492188
+        ],
+        [
+          648.1261596679688,
+          680.9446411132812
+        ],
+        [
+          412.3609619140625,
+          306.35430908203125
+        ],
+        [
+          195.0159912109375,
+          554.1192626953125
+        ],
+        [
+          372.9985656738281,
+          914.2344360351562
+        ],
+        [
+          708.4920043945312,
+          487.0693054199219
+        ],
+        [
+          211.508056640625,
+          350.6200256347656
+        ],
+        [
+          277.4526062011719,
+          430.39837646484375
+        ],
+        [
+          692.7953491210938,
+          859.2493286132812
+        ],
+        [
+          695.191650390625,
+          647.4411010742188
+        ],
+        [
+          417.4312438964844,
+          609.94189453125
+        ]
+      ],
+      "route_points": [
+        [
+          843.903076171875,
+          2991.693603515625
+        ],
+        [
+          1288.752685546875,
+          3723.478271484375
+        ],
+        [
+          1443.0260009765625,
+          3169.44189453125
+        ],
+        [
+          937.2785034179688,
+          2349.598388671875
+        ],
+        [
+          474.2210998535156,
+          2890.7119140625
+        ],
+        [
+          856.6195678710938,
+          3682.1796875
+        ],
+        [
+          1567.0120849609375,
+          2742.725341796875
+        ],
+        [
+          513.4310913085938,
+          2451.5517578125
+        ],
+        [
+          649.5704956054688,
+          2619.337646484375
+        ],
+        [
+          1535.8497314453125,
+          3561.609375
+        ],
+        [
+          1542.525634765625,
+          3092.583251953125
+        ],
+        [
+          953.1266479492188,
+          3013.368896484375
+        ]
+      ],
+      "source": "lianghapi_existing_manual_piecewise_structure_residual_selected",
+      "fit_model": "piecewise_diagonal_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 2.931568824500975,
+        "median_px": 2.6247875208752154,
+        "max_px": 5.492082274490496,
+        "source_span_fraction": [
+          0.5134760131835937,
+          0.6287645263671875
+        ],
+        "upper_scale_x": 2.1549999999999994,
+        "upper_scale_y": 2.3599999999999977,
+        "lower_scale_x": 2.1300023164459523,
+        "lower_scale_y": 2.187879453251657,
+        "structure_forward_residual_px": 0.0593181848526001
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.12012738734483719,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 3.0262511599462796,
+            "median_px": 2.7263427622624956,
+            "max_px": 5.690782085527646,
+            "scale_x": 2.1321818333960265,
+            "scale_y": 2.186064837990518,
+            "source_span_fraction": [
+              0.5134760131835937,
+              0.6287645263671875
+            ],
+            "structure_forward_residual_px": 0.12012738734483719
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.12487597018480301,
+          "metrics": {
+            "point_pair_count": 12,
+            "upper_point_pair_count": 6,
+            "lower_point_pair_count": 6,
+            "rms_px": 2.8450928507807385,
+            "median_px": 2.558494576271973,
+            "max_px": 4.918572957493805,
+            "upper_scale_x": 2.1265531388489975,
+            "upper_scale_y": 2.1832218322804198,
+            "lower_scale_x": 2.137744796875876,
+            "lower_scale_y": 2.1926455090142403,
+            "source_span_fraction": [
+              0.5134760131835937,
+              0.6287645263671875
+            ],
+            "structure_forward_residual_px": 0.12487597018480301
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                2.1265531388489975,
+                0.0,
+                60.9653081011824
+              ],
+              [
+                0.0,
+                2.1832218322804198,
+                1682.1687896713368
+              ]
+            ],
+            "lower_matrix": [
+              [
+                2.137744796875876,
+                0.0,
+                57.68242472523925
+              ],
+              [
+                0.0,
+                2.1926455090142403,
+                1675.4275519093474
+              ]
+            ],
+            "source_y_blend": [
+              473,
+              544
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        },
+        "existing_manual_piecewise": {
+          "structure_forward_residual_px": 0.0593181848526001,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 2.931568824500975,
+            "median_px": 2.6247875208752154,
+            "max_px": 5.492082274490496,
+            "source_span_fraction": [
+              0.5134760131835937,
+              0.6287645263671875
+            ],
+            "upper_scale_x": 2.1549999999999994,
+            "upper_scale_y": 2.3599999999999977,
+            "lower_scale_x": 2.1300023164459523,
+            "lower_scale_y": 2.187879453251657
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                2.1549999999999994,
+                0.0,
+                46.40000000000009
+              ],
+              [
+                0.0,
+                2.3599999999999977,
+                1638.0
+              ]
+            ],
+            "lower_matrix": [
+              [
+                2.1300023164459523,
+                0.0,
+                60.8716643387017
+              ],
+              [
+                0.0,
+                2.187879453251657,
+                1679.3409704281605
+              ]
+            ],
+            "source_y_blend": [
+              180,
+              360
+            ],
+            "upper_source": "upper_route_structure_match",
+            "lower_source": "distributed_middle_lower_structure_matches",
+            "top_match": {
+              "match_score": 0.049178943037986755,
+              "match_location": [
+                305,
+                1638
+              ],
+              "scaled_size": [
+                1638,
+                590
+              ],
+              "top_template_rect": [
+                120,
+                0,
+                760,
+                250
+              ],
+              "route_search_rect": [
+                150,
+                1500,
+                2300,
+                950
+              ]
+            }
+          }
+        }
+      },
+      "piecewise": {
+        "type": "vertical_blend_diagonal_affines",
+        "upper_matrix": [
+          [
+            2.1549999999999994,
+            0.0,
+            46.40000000000009
+          ],
+          [
+            0.0,
+            2.3599999999999977,
+            1638.0
+          ]
+        ],
+        "lower_matrix": [
+          [
+            2.1300023164459523,
+            0.0,
+            60.8716643387017
+          ],
+          [
+            0.0,
+            2.187879453251657,
+            1679.3409704281605
+          ]
+        ],
+        "source_y_blend": [
+          180,
+          360
+        ],
+        "upper_source": "upper_route_structure_match",
+        "lower_source": "distributed_middle_lower_structure_matches",
+        "top_match": {
+          "match_score": 0.049178943037986755,
+          "match_location": [
+            305,
+            1638
+          ],
+          "scaled_size": [
+            1638,
+            590
+          ],
+          "top_template_rect": [
+            120,
+            0,
+            760,
+            250
+          ],
+          "route_search_rect": [
+            150,
+            1500,
+            2300,
+            950
+          ]
+        }
+      },
+      "selection": {
+        "selected_model": "existing_manual_piecewise",
+        "selected_structure_forward_residual_px": 0.0593181848526001,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_05_2nd": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\5.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\5\\2楼.png",
+      "matrix": [
+        [
+          2.0242496558539824,
+          0.0,
+          1928.0123374850916
+        ],
+        [
+          0.0,
+          2.034762898549681,
+          1706.488249144602
+        ]
+      ],
+      "template_points": [
+        [
+          358.5994873046875,
+          845.5159301757812
+        ],
+        [
+          207.7105712890625,
+          563.6084594726562
+        ],
+        [
+          89.89642333984375,
+          899.817138671875
+        ],
+        [
+          351.8166198730469,
+          757.0011596679688
+        ],
+        [
+          473.23779296875,
+          251.22886657714844
+        ],
+        [
+          942.382568359375,
+          406.8719787597656
+        ],
+        [
+          472.6786804199219,
+          374.91473388671875
+        ],
+        [
+          892.4326171875,
+          787.810791015625
+        ],
+        [
+          892.4558715820312,
+          299.21038818359375
+        ]
+      ],
+      "route_points": [
+        [
+          2653.5576171875,
+          3428.046630859375
+        ],
+        [
+          2348.501708984375,
+          2854.03515625
+        ],
+        [
+          2111.050048828125,
+          3537.9130859375
+        ],
+        [
+          2637.308837890625,
+          3246.19091796875
+        ],
+        [
+          2884.82861328125,
+          2212.2919921875
+        ],
+        [
+          3829.760009765625,
+          2535.55615234375
+        ],
+        [
+          2887.31884765625,
+          2472.537841796875
+        ],
+        [
+          3738.001708984375,
+          3306.495849609375
+        ],
+        [
+          3737.72265625,
+          2317.565185546875
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 9,
+        "rms_px": 3.809904168488996,
+        "median_px": 3.879357296655439,
+        "max_px": 5.9873270952228035,
+        "scale_x": 2.0242496558539824,
+        "scale_y": 2.034762898549681,
+        "source_span_fraction": [
+          0.8524861450195312,
+          0.6383742835578017
+        ],
+        "structure_forward_residual_px": 0.08925493061542511,
+        "diagonal_ransac_inlier_count": 13,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.08925493061542511,
+          "metrics": {
+            "point_pair_count": 9,
+            "rms_px": 3.809904168488996,
+            "median_px": 3.879357296655439,
+            "max_px": 5.9873270952228035,
+            "scale_x": 2.0242496558539824,
+            "scale_y": 2.034762898549681,
+            "source_span_fraction": [
+              0.8524861450195312,
+              0.6383742835578017
+            ],
+            "structure_forward_residual_px": 0.08925493061542511
+          }
+        },
+        "automatic_piecewise": {
+          "unavailable": "insufficient upper/lower structural matches"
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.08925493061542511,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_06_b1": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\6.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\6\\负一楼.jpg",
+      "matrix": [
+        [
+          0.8309520531186799,
+          0.0,
+          581.6958623946607
+        ],
+        [
+          0.0,
+          0.8352890279479274,
+          106.5281480342722
+        ]
+      ],
+      "template_points": [
+        [
+          343.7768249511719,
+          1263.4261474609375
+        ],
+        [
+          623.002197265625,
+          1275.6470947265625
+        ],
+        [
+          665.4473266601562,
+          727.4907836914062
+        ],
+        [
+          335.0079040527344,
+          960.9852294921875
+        ],
+        [
+          334.1778869628906,
+          1152.098876953125
+        ],
+        [
+          874.7785034179688,
+          642.1296997070312
+        ],
+        [
+          740.3154296875,
+          1293.6773681640625
+        ],
+        [
+          495.8192443847656,
+          1259.6873779296875
+        ]
+      ],
+      "route_points": [
+        [
+          868.1441040039062,
+          1162.837890625
+        ],
+        [
+          1097.30810546875,
+          1172.68115234375
+        ],
+        [
+          1131.586181640625,
+          713.829833984375
+        ],
+        [
+          859.9036254882812,
+          907.8605346679688
+        ],
+        [
+          859.210205078125,
+          1066.683837890625
+        ],
+        [
+          1309.79541015625,
+          644.1212158203125
+        ],
+        [
+          1198.47119140625,
+          1184.4447021484375
+        ],
+        [
+          995.578857421875,
+          1162.488525390625
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 8,
+        "rms_px": 2.5699312405497645,
+        "median_px": 2.1748783938795953,
+        "max_px": 4.20185835792973,
+        "scale_x": 0.8309520531186799,
+        "scale_y": 0.8352890279479274,
+        "source_span_fraction": [
+          0.2815628210703532,
+          0.33934774398803713
+        ],
+        "structure_forward_residual_px": 0.02967480756342411,
+        "diagonal_ransac_inlier_count": 11,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.02967480756342411,
+          "metrics": {
+            "point_pair_count": 8,
+            "rms_px": 2.5699312405497645,
+            "median_px": 2.1748783938795953,
+            "max_px": 4.20185835792973,
+            "scale_x": 0.8309520531186799,
+            "scale_y": 0.8352890279479274,
+            "source_span_fraction": [
+              0.2815628210703532,
+              0.33934774398803713
+            ],
+            "structure_forward_residual_px": 0.02967480756342411
+          }
+        },
+        "automatic_piecewise": {
+          "unavailable": "insufficient upper/lower structural matches"
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.02967480756342411,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_06_1st": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\6.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\6\\1楼.jpg",
+      "matrix": [
+        [
+          2.069601469008573,
+          0.0,
+          -64.91909879749016
+        ],
+        [
+          0.0,
+          2.0725869200237517,
+          1506.400442311175
+        ]
+      ],
+      "template_points": [
+        [
+          364.5003356933594,
+          909.4600219726562
+        ],
+        [
+          724.8534545898438,
+          715.0833129882812
+        ],
+        [
+          713.6495361328125,
+          853.289794921875
+        ],
+        [
+          672.969970703125,
+          275.70361328125
+        ],
+        [
+          291.8296813964844,
+          600.5216064453125
+        ],
+        [
+          670.0260009765625,
+          380.1988525390625
+        ],
+        [
+          901.176513671875,
+          189.38253784179688
+        ],
+        [
+          449.6664123535156,
+          459.56707763671875
+        ],
+        [
+          224.0150146484375,
+          689.9981079101562
+        ],
+        [
+          188.39073181152344,
+          1035.0147705078125
+        ],
+        [
+          183.9518280029297,
+          272.7392883300781
+        ],
+        [
+          444.689208984375,
+          261.4878845214844
+        ],
+        [
+          318.9609375,
+          775.1553344726562
+        ]
+      ],
+      "route_points": [
+        [
+          687.650634765625,
+          3392.340576171875
+        ],
+        [
+          1435.5390625,
+          2989.325927734375
+        ],
+        [
+          1412.199462890625,
+          3274.501220703125
+        ],
+        [
+          1326.111083984375,
+          2077.994140625
+        ],
+        [
+          538.911376953125,
+          2752.4482421875
+        ],
+        [
+          1322.9603271484375,
+          2294.58203125
+        ],
+        [
+          1799.93212890625,
+          1902.9959716796875
+        ],
+        [
+          867.4872436523438,
+          2459.54345703125
+        ],
+        [
+          397.5780944824219,
+          2933.862548828125
+        ],
+        [
+          325.70458984375,
+          3650.060302734375
+        ],
+        [
+          316.5262756347656,
+          2070.2392578125
+        ],
+        [
+          856.0895385742188,
+          2043.6883544921875
+        ],
+        [
+          594.6782836914062,
+          3115.2490234375
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 13,
+        "rms_px": 2.375255169349838,
+        "median_px": 1.7580884265820902,
+        "max_px": 4.717605305495841,
+        "scale_x": 2.069601469008573,
+        "scale_y": 2.0725869200237517,
+        "source_span_fraction": [
+          0.6740833511926178,
+          0.7632059861606639
+        ],
+        "structure_forward_residual_px": 0.03925316408276558,
+        "diagonal_ransac_inlier_count": 41,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.03925316408276558,
+          "metrics": {
+            "point_pair_count": 13,
+            "rms_px": 2.375255169349838,
+            "median_px": 1.7580884265820902,
+            "max_px": 4.717605305495841,
+            "scale_x": 2.069601469008573,
+            "scale_y": 2.0725869200237517,
+            "source_span_fraction": [
+              0.6740833511926178,
+              0.7632059861606639
+            ],
+            "structure_forward_residual_px": 0.03925316408276558
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.03336069732904434,
+          "metrics": {
+            "point_pair_count": 13,
+            "upper_point_pair_count": 7,
+            "lower_point_pair_count": 6,
+            "rms_px": 2.6722100880415285,
+            "median_px": 2.186456259019845,
+            "max_px": 4.755405531488338,
+            "upper_scale_x": 2.068976627593477,
+            "upper_scale_y": 2.0628165007705563,
+            "lower_scale_x": 2.070793489535598,
+            "lower_scale_y": 2.0625257391434935,
+            "source_span_fraction": [
+              0.6740833511926178,
+              0.7632059861606639
+            ],
+            "structure_forward_residual_px": 0.03336069732904434
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                2.068976627593477,
+                0.0,
+                -65.13349855863325
+              ],
+              [
+                0.0,
+                2.0628165007705563,
+                1508.8956893034865
+              ]
+            ],
+            "lower_matrix": [
+              [
+                2.070793489535598,
+                0.0,
+                -67.00137806438745
+              ],
+              [
+                0.0,
+                2.0625257391434935,
+                1516.021200904492
+              ]
+            ],
+            "source_y_blend": [
+              422,
+              695
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.03925316408276558,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_06_2nd": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\6.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\6\\2楼.jpg",
+      "matrix": [
+        [
+          2.052472622449547,
+          0.0,
+          1861.0934673137929
+        ],
+        [
+          0.0,
+          2.0518550140563665,
+          1710.2147355503928
+        ]
+      ],
+      "template_points": [
+        [
+          496.11505126953125,
+          96.3572769165039
+        ],
+        [
+          659.3660888671875,
+          300.39044189453125
+        ],
+        [
+          898.4779663085938,
+          572.19580078125
+        ],
+        [
+          170.57681274414062,
+          531.9389038085938
+        ],
+        [
+          415.38397216796875,
+          458.77716064453125
+        ],
+        [
+          524.5631103515625,
+          535.8615112304688
+        ],
+        [
+          856.4777221679688,
+          467.6072692871094
+        ],
+        [
+          597.2745361328125,
+          589.8853149414062
+        ],
+        [
+          372.8462219238281,
+          455.8907775878906
+        ],
+        [
+          603.3955078125,
+          464.086669921875
+        ],
+        [
+          286.77850341796875,
+          218.12176513671875
+        ],
+        [
+          423.5466613769531,
+          657.3521118164062
+        ]
+      ],
+      "route_points": [
+        [
+          2878.280029296875,
+          1906.618896484375
+        ],
+        [
+          3212.891845703125,
+          2326.680908203125
+        ],
+        [
+          3707.7919921875,
+          2884.680908203125
+        ],
+        [
+          2214.241455078125,
+          2804.017822265625
+        ],
+        [
+          2711.64306640625,
+          2654.699462890625
+        ],
+        [
+          2938.37109375,
+          2805.8134765625
+        ],
+        [
+          3620.033203125,
+          2665.33056640625
+        ],
+        [
+          3090.896484375,
+          2918.27392578125
+        ],
+        [
+          2625.3515625,
+          2649.206298828125
+        ],
+        [
+          3095.620361328125,
+          2664.603515625
+        ],
+        [
+          2453.935791015625,
+          2157.912841796875
+        ],
+        [
+          2724.49853515625,
+          3059.012939453125
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 3.9135561242964005,
+        "median_px": 3.90071633079232,
+        "max_px": 5.912863080294739,
+        "scale_x": 2.052472622449547,
+        "scale_y": 2.0518550140563665,
+        "source_span_fraction": [
+          0.6809178237272714,
+          0.5363239339387211
+        ],
+        "structure_forward_residual_px": 0.140908345580101,
+        "diagonal_ransac_inlier_count": 19,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.140908345580101,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 3.9135561242964005,
+            "median_px": 3.90071633079232,
+            "max_px": 5.912863080294739,
+            "scale_x": 2.052472622449547,
+            "scale_y": 2.0518550140563665,
+            "source_span_fraction": [
+              0.6809178237272714,
+              0.5363239339387211
+            ],
+            "structure_forward_residual_px": 0.140908345580101
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.1454589068889618,
+          "metrics": {
+            "point_pair_count": 12,
+            "upper_point_pair_count": 6,
+            "lower_point_pair_count": 6,
+            "rms_px": 3.7078787145958785,
+            "median_px": 2.7960522143376183,
+            "max_px": 6.602879118426136,
+            "upper_scale_x": 2.056207787432535,
+            "upper_scale_y": 2.0580417413633127,
+            "lower_scale_x": 2.0525971127956053,
+            "lower_scale_y": 2.038558782931508,
+            "source_span_fraction": [
+              0.6809178237272714,
+              0.540273246983953
+            ],
+            "structure_forward_residual_px": 0.1454589068889618
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                2.056207787432535,
+                0.0,
+                1857.557163707949
+              ],
+              [
+                0.0,
+                2.0580417413633127,
+                1708.454411482895
+              ]
+            ],
+            "lower_matrix": [
+              [
+                2.0525971127956053,
+                0.0,
+                1862.779188309288
+              ],
+              [
+                0.0,
+                2.038558782931508,
+                1717.599876641721
+              ]
+            ],
+            "source_y_blend": [
+              466,
+              532
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.140908345580101,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_07_b1": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\7.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\7\\负一楼.jpg",
+      "matrix": [
+        [
+          0.7477754969506462,
+          0.0,
+          780.2429537911764
+        ],
+        [
+          0.0,
+          0.7497942470307545,
+          420.9602557926611
+        ]
+      ],
+      "template_points": [
+        [
+          865.3192138671875,
+          1441.4237060546875
+        ],
+        [
+          1302.343505859375,
+          1741.748291015625
+        ],
+        [
+          772.1522827148438,
+          1172.11376953125
+        ],
+        [
+          755.786376953125,
+          773.5389404296875
+        ],
+        [
+          1599.0863037109375,
+          580.6759643554688
+        ],
+        [
+          970.9317626953125,
+          1754.745361328125
+        ],
+        [
+          1058.6478271484375,
+          1575.37255859375
+        ]
+      ],
+      "route_points": [
+        [
+          1427.622314453125,
+          1503.083984375
+        ],
+        [
+          1755.1181640625,
+          1728.7020263671875
+        ],
+        [
+          1357.5911865234375,
+          1301.84033203125
+        ],
+        [
+          1347.5048828125,
+          1001.9158935546875
+        ],
+        [
+          1976.7598876953125,
+          854.272705078125
+        ],
+        [
+          1505.98095703125,
+          1733.373046875
+        ],
+        [
+          1568.0308837890625,
+          1601.3878173828125
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 7,
+        "rms_px": 2.585435172365421,
+        "median_px": 2.209633592608357,
+        "max_px": 3.9208806706072274,
+        "scale_x": 0.7477754969506462,
+        "scale_y": 0.7497942470307545,
+        "source_span_fraction": [
+          0.43921871185302735,
+          0.6114944775899251
+        ],
+        "structure_forward_residual_px": 0.03333315998315811,
+        "diagonal_ransac_inlier_count": 8,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.03333315998315811,
+          "metrics": {
+            "point_pair_count": 7,
+            "rms_px": 2.585435172365421,
+            "median_px": 2.209633592608357,
+            "max_px": 3.9208806706072274,
+            "scale_x": 0.7477754969506462,
+            "scale_y": 0.7497942470307545,
+            "source_span_fraction": [
+              0.43921871185302735,
+              0.6114944775899251
+            ],
+            "structure_forward_residual_px": 0.03333315998315811
+          }
+        },
+        "automatic_piecewise": {
+          "unavailable": "insufficient upper/lower structural matches"
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.03333315998315811,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_07_1st": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\7.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\7\\1楼.jpg",
+      "matrix": [
+        [
+          2.0378565966776074,
+          0.0,
+          -24.96199904411275
+        ],
+        [
+          0.0,
+          2.0336330251768766,
+          1254.2303709738503
+        ]
+      ],
+      "template_points": [
+        [
+          206.0121612548828,
+          830.806884765625
+        ],
+        [
+          611.9525756835938,
+          803.0874633789062
+        ],
+        [
+          80.10576629638672,
+          1065.2276611328125
+        ],
+        [
+          866.1866455078125,
+          958.1063232421875
+        ],
+        [
+          371.1094665527344,
+          911.4779052734375
+        ],
+        [
+          309.489501953125,
+          506.2364807128906
+        ],
+        [
+          769.8561401367188,
+          867.8627319335938
+        ],
+        [
+          701.968505859375,
+          489.893798828125
+        ],
+        [
+          830.1737060546875,
+          849.843017578125
+        ],
+        [
+          213.6672821044922,
+          203.57594299316406
+        ],
+        [
+          472.3602600097656,
+          200.8356475830078
+        ],
+        [
+          256.79608154296875,
+          566.6870727539062
+        ],
+        [
+          577.2847900390625,
+          764.2332763671875
+        ]
+      ],
+      "route_points": [
+        [
+          394.3362731933594,
+          2943.608154296875
+        ],
+        [
+          1221.939697265625,
+          2887.524169921875
+        ],
+        [
+          137.5822296142578,
+          3419.56982421875
+        ],
+        [
+          1740.9932861328125,
+          3203.55029296875
+        ],
+        [
+          730.1111450195312,
+          3107.268310546875
+        ],
+        [
+          606.6957397460938,
+          2283.341552734375
+        ],
+        [
+          1544.44970703125,
+          3020.239501953125
+        ],
+        [
+          1406.3389892578125,
+          2248.469970703125
+        ],
+        [
+          1666.22314453125,
+          2984.082275390625
+        ],
+        [
+          411.0660705566406,
+          1669.8126220703125
+        ],
+        [
+          935.1803588867188,
+          1662.60546875
+        ],
+        [
+          500.999267578125,
+          2405.85791015625
+        ],
+        [
+          1150.749755859375,
+          2808.111572265625
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 13,
+        "rms_px": 1.574506041407408,
+        "median_px": 1.2275895510050763,
+        "max_px": 2.767642522426454,
+        "scale_x": 2.0378565966776074,
+        "scale_y": 2.0336330251768766,
+        "source_span_fraction": [
+          0.7278526659365053,
+          0.7615788665637045
+        ],
+        "structure_forward_residual_px": 0.050478510558605194,
+        "diagonal_ransac_inlier_count": 60,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.050478510558605194,
+          "metrics": {
+            "point_pair_count": 13,
+            "rms_px": 1.574506041407408,
+            "median_px": 1.2275895510050763,
+            "max_px": 2.767642522426454,
+            "scale_x": 2.0378565966776074,
+            "scale_y": 2.0336330251768766,
+            "source_span_fraction": [
+              0.7278526659365053,
+              0.7615788665637045
+            ],
+            "structure_forward_residual_px": 0.050478510558605194
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.04968899115920067,
+          "metrics": {
+            "point_pair_count": 14,
+            "upper_point_pair_count": 7,
+            "lower_point_pair_count": 7,
+            "rms_px": 1.3679570514651465,
+            "median_px": 0.9500404976446184,
+            "max_px": 2.4069063251660956,
+            "upper_scale_x": 2.0323218619527434,
+            "upper_scale_y": 2.0364404541156005,
+            "lower_scale_x": 2.0394554154281934,
+            "lower_scale_y": 2.0305709236727627,
+            "source_span_fraction": [
+              0.7278526659365053,
+              0.7615788665637045
+            ],
+            "structure_forward_residual_px": 0.04968899115920067
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                2.0323218619527434,
+                0.0,
+                -22.41587633624906
+              ],
+              [
+                0.0,
+                2.0364404541156005,
+                1253.3468161656942
+              ]
+            ],
+            "lower_matrix": [
+              [
+                2.0394554154281934,
+                0.0,
+                -26.155456406527904
+              ],
+              [
+                0.0,
+                2.0305709236727627,
+                1256.6355706796658
+              ]
+            ],
+            "source_y_blend": [
+              709,
+              809
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.050478510558605194,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_07_2nd": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\7.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\7\\2楼.jpg",
+      "matrix": [
+        [
+          1.090924595127104,
+          0.0,
+          2044.4660937513231
+        ],
+        [
+          0.0,
+          1.0888331531751327,
+          1503.4169659926754
+        ]
+      ],
+      "template_points": [
+        [
+          1331.5328369140625,
+          327.55517578125
+        ],
+        [
+          151.74755859375,
+          1071.0633544921875
+        ],
+        [
+          198.68771362304688,
+          682.6791381835938
+        ],
+        [
+          231.18896484375,
+          149.78846740722656
+        ],
+        [
+          572.7509155273438,
+          643.0787353515625
+        ],
+        [
+          1690.4710693359375,
+          1329.2724609375
+        ],
+        [
+          1031.3724365234375,
+          1026.2637939453125
+        ],
+        [
+          385.208740234375,
+          1314.806884765625
+        ],
+        [
+          769.8744506835938,
+          157.55279541015625
+        ],
+        [
+          1265.69140625,
+          1454.7852783203125
+        ],
+        [
+          759.3070678710938,
+          1016.7881469726562
+        ],
+        [
+          973.3272705078125,
+          734.7442626953125
+        ],
+        [
+          312.10760498046875,
+          159.2406463623047
+        ]
+      ],
+      "route_points": [
+        [
+          3495.7919921875,
+          1859.2666015625
+        ],
+        [
+          2209.751708984375,
+          2669.449462890625
+        ],
+        [
+          2260.870849609375,
+          2246.02587890625
+        ],
+        [
+          2296.59326171875,
+          1667.04736328125
+        ],
+        [
+          2669.549560546875,
+          2201.9306640625
+        ],
+        [
+          3887.628173828125,
+          2952.6005859375
+        ],
+        [
+          3167.81201171875,
+          2621.7421875
+        ],
+        [
+          2465.4208984375,
+          2937.20166015625
+        ],
+        [
+          2883.78125,
+          1676.78759765625
+        ],
+        [
+          3427.132568359375,
+          3086.840576171875
+        ],
+        [
+          2870.59765625,
+          2607.2900390625
+        ],
+        [
+          3111.1796875,
+          2302.75830078125
+        ],
+        [
+          2384.755615234375,
+          1677.4371337890625
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 13,
+        "rms_px": 2.2814331424459233,
+        "median_px": 1.9059917809528344,
+        "max_px": 4.933000772673327,
+        "scale_x": 1.090924595127104,
+        "scale_y": 1.0888331531751327,
+        "source_span_fraction": [
+          0.8014184951782226,
+          0.7717308166251248
+        ],
+        "structure_forward_residual_px": 0.02465905249118805,
+        "diagonal_ransac_inlier_count": 25,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.02465905249118805,
+          "metrics": {
+            "point_pair_count": 13,
+            "rms_px": 2.2814331424459233,
+            "median_px": 1.9059917809528344,
+            "max_px": 4.933000772673327,
+            "scale_x": 1.090924595127104,
+            "scale_y": 1.0888331531751327,
+            "source_span_fraction": [
+              0.8014184951782226,
+              0.7717308166251248
+            ],
+            "structure_forward_residual_px": 0.02465905249118805
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.028047364205121994,
+          "metrics": {
+            "point_pair_count": 13,
+            "upper_point_pair_count": 6,
+            "lower_point_pair_count": 7,
+            "rms_px": 1.9884698013115698,
+            "median_px": 1.1118731971619762,
+            "max_px": 3.936942817011091,
+            "upper_scale_x": 1.0899914161796047,
+            "upper_scale_y": 1.0846671629795681,
+            "lower_scale_x": 1.089601608761024,
+            "lower_scale_y": 1.0927527371080719,
+            "source_span_fraction": [
+              0.8014184951782226,
+              0.7717308166251248
+            ],
+            "structure_forward_residual_px": 0.028047364205121994
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                1.0899914161796047,
+                0.0,
+                2044.6294237477775
+              ],
+              [
+                0.0,
+                1.0846671629795681,
+                1504.852464801861
+              ]
+            ],
+            "lower_matrix": [
+              [
+                1.089601608761024,
+                0.0,
+                2045.8028172470213
+              ],
+              [
+                0.0,
+                1.0927527371080719,
+                1498.9285184877913
+              ]
+            ],
+            "source_y_blend": [
+              694,
+              1013
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.02465905249118805,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_08_b1": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\8.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\8\\负一楼.jpg",
+      "matrix": [
+        [
+          0.9536737149815714,
+          0.0,
+          2333.3181843455454
+        ],
+        [
+          0.0,
+          0.9589163952382126,
+          603.1432662148931
+        ]
+      ],
+      "template_points": [
+        [
+          537.8546142578125,
+          1192.4691162109375
+        ],
+        [
+          963.6072387695312,
+          542.470703125
+        ],
+        [
+          423.598388671875,
+          1451.1495361328125
+        ],
+        [
+          667.83154296875,
+          347.0676574707031
+        ],
+        [
+          516.196533203125,
+          933.5855102539062
+        ],
+        [
+          350.8964538574219,
+          925.6616821289062
+        ],
+        [
+          500.28887939453125,
+          1009.2882690429688
+        ],
+        [
+          786.728759765625,
+          1079.3123779296875
+        ],
+        [
+          894.8010864257812,
+          1068.9739990234375
+        ],
+        [
+          1014.4832763671875,
+          754.174560546875
+        ],
+        [
+          1310.2667236328125,
+          514.416748046875
+        ],
+        [
+          659.5625610351562,
+          428.7394104003906
+        ]
+      ],
+      "route_points": [
+        [
+          2844.99462890625,
+          1746.509765625
+        ],
+        [
+          3252.714111328125,
+          1122.099365234375
+        ],
+        [
+          2735.642822265625,
+          1993.514892578125
+        ],
+        [
+          2969.14794921875,
+          933.5726928710938
+        ],
+        [
+          2827.72900390625,
+          1496.1082763671875
+        ],
+        [
+          2668.090087890625,
+          1493.8756103515625
+        ],
+        [
+          2808.986083984375,
+          1570.1810302734375
+        ],
+        [
+          3084.66845703125,
+          1638.2882080078125
+        ],
+        [
+          3188.418212890625,
+          1629.9163818359375
+        ],
+        [
+          3303.7314453125,
+          1326.7115478515625
+        ],
+        [
+          3579.602783203125,
+          1095.72119140625
+        ],
+        [
+          2962.5927734375,
+          1017.5333862304688
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 2.4840198549277255,
+        "median_px": 2.5294206129157493,
+        "max_px": 3.3571365581571655,
+        "scale_x": 0.9536737149815714,
+        "scale_y": 0.9589163952382126,
+        "source_span_fraction": [
+          0.49967201550801593,
+          0.5750426451365153
+        ],
+        "structure_forward_residual_px": 0.04660258814692497,
+        "diagonal_ransac_inlier_count": 14,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.04660258814692497,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 2.4840198549277255,
+            "median_px": 2.5294206129157493,
+            "max_px": 3.3571365581571655,
+            "scale_x": 0.9536737149815714,
+            "scale_y": 0.9589163952382126,
+            "source_span_fraction": [
+              0.49967201550801593,
+              0.5750426451365153
+            ],
+            "structure_forward_residual_px": 0.04660258814692497
+          }
+        },
+        "automatic_piecewise": {
+          "unavailable": "insufficient upper/lower structural matches"
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.04660258814692497,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_08_1st": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\8.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\8\\1楼.jpg",
+      "matrix": [
+        [
+          1.2634335368709986,
+          0.0,
+          118.999864129581
+        ],
+        [
+          0.0,
+          1.2640382768697,
+          123.85376243777179
+        ]
+      ],
+      "template_points": [
+        [
+          1308.6336669921875,
+          774.730224609375
+        ],
+        [
+          974.783203125,
+          1503.8026123046875
+        ],
+        [
+          1027.377685546875,
+          907.326171875
+        ],
+        [
+          1499.12646484375,
+          773.233154296875
+        ],
+        [
+          909.82666015625,
+          581.9908447265625
+        ],
+        [
+          514.44970703125,
+          1265.27783203125
+        ],
+        [
+          126.75068664550781,
+          670.0975341796875
+        ],
+        [
+          820.8978881835938,
+          342.3428039550781
+        ],
+        [
+          1534.537353515625,
+          1339.5391845703125
+        ],
+        [
+          369.3908386230469,
+          1219.808837890625
+        ],
+        [
+          1041.0018310546875,
+          1594.058349609375
+        ],
+        [
+          1403.34619140625,
+          761.4224243164062
+        ]
+      ],
+      "route_points": [
+        [
+          1773.9114990234375,
+          1101.7327880859375
+        ],
+        [
+          1352.6048583984375,
+          2025.40673828125
+        ],
+        [
+          1415.8753662109375,
+          1269.4010009765625
+        ],
+        [
+          2011.1185302734375,
+          1099.5831298828125
+        ],
+        [
+          1266.437255859375,
+          860.0914306640625
+        ],
+        [
+          767.898681640625,
+          1719.3961181640625
+        ],
+        [
+          277.1216125488281,
+          972.073486328125
+        ],
+        [
+          1155.0135498046875,
+          559.3828125
+        ],
+        [
+          2053.881103515625,
+          1817.93896484375
+        ],
+        [
+          588.2254638671875,
+          1670.5501708984375
+        ],
+        [
+          1437.887451171875,
+          2139.201171875
+        ],
+        [
+          1895.5660400390625,
+          1083.2447509765625
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 3.347242117555298,
+        "median_px": 2.782741501296006,
+        "max_px": 5.433581267739372,
+        "scale_x": 1.2634335368709986,
+        "scale_y": 1.2640382768697,
+        "source_span_fraction": [
+          0.733222222328186,
+          0.7024217427914123
+        ],
+        "structure_forward_residual_px": 0.08177245408296585,
+        "diagonal_ransac_inlier_count": 23,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.08177245408296585,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 3.347242117555298,
+            "median_px": 2.782741501296006,
+            "max_px": 5.433581267739372,
+            "scale_x": 1.2634335368709986,
+            "scale_y": 1.2640382768697,
+            "source_span_fraction": [
+              0.733222222328186,
+              0.7024217427914123
+            ],
+            "structure_forward_residual_px": 0.08177245408296585
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.08997737616300583,
+          "metrics": {
+            "point_pair_count": 13,
+            "upper_point_pair_count": 7,
+            "lower_point_pair_count": 6,
+            "rms_px": 2.6855020716682207,
+            "median_px": 2.2029286445524017,
+            "max_px": 4.677368447099756,
+            "upper_scale_x": 1.2658040015806002,
+            "upper_scale_y": 1.2548241901027213,
+            "lower_scale_x": 1.2587069939810667,
+            "lower_scale_y": 1.2670381258871246,
+            "source_span_fraction": [
+              0.733222222328186,
+              0.7024217427914123
+            ],
+            "structure_forward_residual_px": 0.08997737616300583
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                1.2658040015806002,
+                0.0,
+                116.13574970532339
+              ],
+              [
+                0.0,
+                1.2548241901027213,
+                129.76722610856163
+              ]
+            ],
+            "lower_matrix": [
+              [
+                1.2587069939810667,
+                0.0,
+                123.45611129521657
+              ],
+              [
+                0.0,
+                1.2670381258871246,
+                120.33217756147093
+              ]
+            ],
+            "source_y_blend": [
+              783,
+              969
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.08177245408296585,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_08_2nd": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\8.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\8\\F2.jpg",
+      "matrix": [
+        [
+          1.1975376777016253,
+          0.0,
+          50.9676464232152
+        ],
+        [
+          0.0,
+          1.1927201453359864,
+          1819.7916582176733
+        ]
+      ],
+      "template_points": [
+        [
+          221.87689208984375,
+          1101.9058837890625
+        ],
+        [
+          1680.82373046875,
+          1397.9378662109375
+        ],
+        [
+          1122.60400390625,
+          1435.7623291015625
+        ],
+        [
+          501.8773498535156,
+          866.4537963867188
+        ],
+        [
+          1563.1422119140625,
+          706.6117553710938
+        ],
+        [
+          129.408935546875,
+          808.2442016601562
+        ],
+        [
+          1544.5740966796875,
+          1490.82763671875
+        ],
+        [
+          966.2142944335938,
+          1498.0648193359375
+        ],
+        [
+          389.5240478515625,
+          1200.55322265625
+        ],
+        [
+          1192.3690185546875,
+          1359.990966796875
+        ],
+        [
+          1787.501220703125,
+          1195.2908935546875
+        ],
+        [
+          1680.1453857421875,
+          934.456298828125
+        ]
+      ],
+      "route_points": [
+        [
+          316.4388122558594,
+          3134.005126953125
+        ],
+        [
+          2063.662841796875,
+          3486.858154296875
+        ],
+        [
+          1394.9954833984375,
+          3532.17578125
+        ],
+        [
+          652.072509765625,
+          2854.134765625
+        ],
+        [
+          1923.7642822265625,
+          2663.983154296875
+        ],
+        [
+          207.40121459960938,
+          2782.294921875
+        ],
+        [
+          1900.6708984375,
+          3595.216064453125
+        ],
+        [
+          1206.97412109375,
+          3610.056884765625
+        ],
+        [
+          516.7537231445312,
+          3251.486572265625
+        ],
+        [
+          1478.079833984375,
+          3442.216064453125
+        ],
+        [
+          2190.7470703125,
+          3244.787353515625
+        ],
+        [
+          2064.65576171875,
+          2933.715087890625
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 1.694094995778917,
+        "median_px": 0.979234203067676,
+        "max_px": 3.6537958348690505,
+        "scale_x": 1.1975376777016253,
+        "scale_y": 1.1927201453359864,
+        "source_span_fraction": [
+          0.8635897318522135,
+          0.4122151374816895
+        ],
+        "structure_forward_residual_px": 0.007477018982172012,
+        "diagonal_ransac_inlier_count": 18,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.007477018982172012,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 1.694094995778917,
+            "median_px": 0.979234203067676,
+            "max_px": 3.6537958348690505,
+            "scale_x": 1.1975376777016253,
+            "scale_y": 1.1927201453359864,
+            "source_span_fraction": [
+              0.8635897318522135,
+              0.4122151374816895
+            ],
+            "structure_forward_residual_px": 0.007477018982172012
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.008923333138227463,
+          "metrics": {
+            "point_pair_count": 12,
+            "upper_point_pair_count": 6,
+            "lower_point_pair_count": 6,
+            "rms_px": 1.610233405007007,
+            "median_px": 0.8253029048063655,
+            "max_px": 3.257448785918165,
+            "upper_scale_x": 1.198317744398548,
+            "upper_scale_y": 1.1916856596100909,
+            "lower_scale_x": 1.1978435833089007,
+            "lower_scale_y": 1.1954340442128235,
+            "source_span_fraction": [
+              0.8635897318522135,
+              0.4122151374816895
+            ],
+            "structure_forward_residual_px": 0.008923333138227463
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                1.198317744398548,
+                0.0,
+                50.7655958133019
+              ],
+              [
+                0.0,
+                1.1916856596100909,
+                1820.8312424590913
+              ]
+            ],
+            "lower_matrix": [
+              [
+                1.1978435833089007,
+                0.0,
+                50.07811721853302
+              ],
+              [
+                0.0,
+                1.1954340442128235,
+                1815.9969513955973
+              ]
+            ],
+            "source_y_blend": [
+              1091,
+              1187
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.007477018982172012,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_09_b1": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\9.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\9\\F-1.png",
+      "matrix": [
+        [
+          1.1937399913786164,
+          0.0,
+          2335.933759120767
+        ],
+        [
+          0.0,
+          1.162746139793808,
+          133.89431328813592
+        ]
+      ],
+      "template_points": [
+        [
+          988.2158813476562,
+          945.52490234375
+        ],
+        [
+          1037.2989501953125,
+          577.7499389648438
+        ],
+        [
+          382.2652893066406,
+          957.3681640625
+        ],
+        [
+          580.4776611328125,
+          457.764892578125
+        ],
+        [
+          167.57159423828125,
+          502.4818420410156
+        ],
+        [
+          570.0261840820312,
+          729.6414794921875
+        ],
+        [
+          970.5243530273438,
+          570.2012939453125
+        ],
+        [
+          150.09405517578125,
+          445.975830078125
+        ],
+        [
+          432.6579284667969,
+          520.6212768554688
+        ]
+      ],
+      "route_points": [
+        [
+          3516.227783203125,
+          1234.3026123046875
+        ],
+        [
+          3575.558349609375,
+          806.6954345703125
+        ],
+        [
+          2794.710693359375,
+          1247.921630859375
+        ],
+        [
+          3029.081298828125,
+          663.8414916992188
+        ],
+        [
+          2533.276123046875,
+          719.2684326171875
+        ],
+        [
+          3016.160400390625,
+          977.9078369140625
+        ],
+        [
+          3489.812744140625,
+          798.2482299804688
+        ],
+        [
+          2512.42333984375,
+          654.255126953125
+        ],
+        [
+          2858.06396484375,
+          738.7835083007812
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 9,
+        "rms_px": 3.502413680252547,
+        "median_px": 2.916245016450154,
+        "max_px": 5.667927809894773,
+        "scale_x": 1.1937399913786164,
+        "scale_y": 1.162746139793808,
+        "source_span_fraction": [
+          0.6640755202242,
+          0.4344879643027825
+        ],
+        "structure_forward_residual_px": 0.08247287571430206,
+        "diagonal_ransac_inlier_count": 10,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.08247287571430206,
+          "metrics": {
+            "point_pair_count": 9,
+            "rms_px": 3.502413680252547,
+            "median_px": 2.916245016450154,
+            "max_px": 5.667927809894773,
+            "scale_x": 1.1937399913786164,
+            "scale_y": 1.162746139793808,
+            "source_span_fraction": [
+              0.6640755202242,
+              0.4344879643027825
+            ],
+            "structure_forward_residual_px": 0.08247287571430206
+          }
+        },
+        "automatic_piecewise": {
+          "unavailable": "insufficient upper/lower structural matches"
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.08247287571430206,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_09_1st": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\9.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\9\\F1.png",
+      "matrix": [
+        [
+          1.8086135681032856,
+          0.0,
+          137.28549508522354
+        ],
+        [
+          0.0,
+          1.807475843094828,
+          126.73848370803042
+        ]
+      ],
+      "template_points": [
+        [
+          720.1488037109375,
+          963.5624389648438
+        ],
+        [
+          341.7911071777344,
+          315.074951171875
+        ],
+        [
+          445.66552734375,
+          1006.681396484375
+        ],
+        [
+          862.8861083984375,
+          293.84210205078125
+        ],
+        [
+          1099.5797119140625,
+          515.546630859375
+        ],
+        [
+          412.8676452636719,
+          374.64971923828125
+        ],
+        [
+          319.6689758300781,
+          692.7080688476562
+        ],
+        [
+          670.9027709960938,
+          136.5973663330078
+        ],
+        [
+          760.0594482421875,
+          1050.972412109375
+        ],
+        [
+          1001.005615234375,
+          485.0993347167969
+        ],
+        [
+          170.1571502685547,
+          424.28631591796875
+        ],
+        [
+          266.3612365722656,
+          791.9495239257812
+        ]
+      ],
+      "route_points": [
+        [
+          1440.9547119140625,
+          1869.026123046875
+        ],
+        [
+          755.7215576171875,
+          695.2320556640625
+        ],
+        [
+          943.15380859375,
+          1947.4705810546875
+        ],
+        [
+          1697.8243408203125,
+          658.8471069335938
+        ],
+        [
+          2125.34765625,
+          1057.1282958984375
+        ],
+        [
+          882.773681640625,
+          804.0692138671875
+        ],
+        [
+          714.8519287109375,
+          1376.9886474609375
+        ],
+        [
+          1345.5462646484375,
+          374.6058044433594
+        ],
+        [
+          1512.9033203125,
+          2024.884521484375
+        ],
+        [
+          1950.7401123046875,
+          1004.8582763671875
+        ],
+        [
+          448.5792236328125,
+          892.1080322265625
+        ],
+        [
+          617.9060668945312,
+          1560.1015625
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 2.4871107030846686,
+        "median_px": 1.6695348913743335,
+        "max_px": 5.233921314295808,
+        "scale_x": 1.8086135681032856,
+        "scale_y": 1.807475843094828,
+        "source_span_fraction": [
+          0.668168628070099,
+          0.8084659998022699
+        ],
+        "structure_forward_residual_px": 0.03669029846787453,
+        "diagonal_ransac_inlier_count": 26,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.03669029846787453,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 2.4871107030846686,
+            "median_px": 1.6695348913743335,
+            "max_px": 5.233921314295808,
+            "scale_x": 1.8086135681032856,
+            "scale_y": 1.807475843094828,
+            "source_span_fraction": [
+              0.668168628070099,
+              0.8084659998022699
+            ],
+            "structure_forward_residual_px": 0.03669029846787453
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.04307343438267708,
+          "metrics": {
+            "point_pair_count": 12,
+            "upper_point_pair_count": 6,
+            "lower_point_pair_count": 6,
+            "rms_px": 2.2233945546329386,
+            "median_px": 1.9733119250328999,
+            "max_px": 3.700950439416552,
+            "upper_scale_x": 1.8029171203358136,
+            "upper_scale_y": 1.7989537110209548,
+            "lower_scale_x": 1.8110434186259017,
+            "lower_scale_y": 1.8101099967669936,
+            "source_span_fraction": [
+              0.668168628070099,
+              0.7693050664468322
+            ],
+            "structure_forward_residual_px": 0.04307343438267708
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                1.8029171203358136,
+                0.0,
+                139.6648834760426
+              ],
+              [
+                0.0,
+                1.7989537110209548,
+                128.91558655220322
+              ]
+            ],
+            "lower_matrix": [
+              [
+                1.8110434186259017,
+                0.0,
+                136.006086965017
+              ],
+              [
+                0.0,
+                1.8101099967669936,
+                125.09043462395675
+              ]
+            ],
+            "source_y_blend": [
+              414,
+              506
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.03669029846787453,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_09_2nd": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\9.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\9\\F2.png",
+      "matrix": [
+        [
+          1.6831890270043972,
+          0.0,
+          242.65012111537496
+        ],
+        [
+          0.0,
+          1.6626250647184333,
+          1998.8757511280837
+        ]
+      ],
+      "template_points": [
+        [
+          206.37449645996094,
+          657.5308227539062
+        ],
+        [
+          706.7825317382812,
+          828.7976684570312
+        ],
+        [
+          320.831298828125,
+          429.38397216796875
+        ],
+        [
+          561.824951171875,
+          458.72467041015625
+        ],
+        [
+          1097.093017578125,
+          473.712646484375
+        ],
+        [
+          617.0081787109375,
+          820.3717041015625
+        ],
+        [
+          899.8427124023438,
+          443.22601318359375
+        ],
+        [
+          1098.00244140625,
+          779.9822998046875
+        ],
+        [
+          956.596923828125,
+          861.3369750976562
+        ],
+        [
+          265.8247375488281,
+          437.8396301269531
+        ],
+        [
+          686.9989013671875,
+          605.6332397460938
+        ],
+        [
+          1168.60498046875,
+          646.8006591796875
+        ]
+      ],
+      "route_points": [
+        [
+          590.0776977539062,
+          3092.049072265625
+        ],
+        [
+          1433.288818359375,
+          3377.288818359375
+        ],
+        [
+          781.6087036132812,
+          2711.623779296875
+        ],
+        [
+          1190.517822265625,
+          2762.125244140625
+        ],
+        [
+          2092.776611328125,
+          2784.551513671875
+        ],
+        [
+          1279.9208984375,
+          3359.4345703125
+        ],
+        [
+          1757.84130859375,
+          2739.7255859375
+        ],
+        [
+          2090.25537109375,
+          3300.0556640625
+        ],
+        [
+          1852.5704345703125,
+          3430.438232421875
+        ],
+        [
+          688.2313842773438,
+          2724.21826171875
+        ],
+        [
+          1401.2642822265625,
+          3010.26416015625
+        ],
+        [
+          2204.947509765625,
+          3070.21826171875
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 3.501213016207798,
+        "median_px": 3.424832277238522,
+        "max_px": 6.1897899651263835,
+        "scale_x": 1.6831890270043972,
+        "scale_y": 1.6626250647184333,
+        "source_span_fraction": [
+          0.7289624878854463,
+          0.36237668031014053
+        ],
+        "structure_forward_residual_px": 0.05119327828288078,
+        "diagonal_ransac_inlier_count": 16,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.05119327828288078,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 3.501213016207798,
+            "median_px": 3.424832277238522,
+            "max_px": 6.1897899651263835,
+            "scale_x": 1.6831890270043972,
+            "scale_y": 1.6626250647184333,
+            "source_span_fraction": [
+              0.7289624878854463,
+              0.36237668031014053
+            ],
+            "structure_forward_residual_px": 0.05119327828288078
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.062113743275403976,
+          "metrics": {
+            "point_pair_count": 11,
+            "upper_point_pair_count": 5,
+            "lower_point_pair_count": 6,
+            "rms_px": 2.6570747382072155,
+            "median_px": 2.5151639629799947,
+            "max_px": 4.368767086262631,
+            "upper_scale_x": 1.6882540304828557,
+            "upper_scale_y": 1.6517809890534754,
+            "lower_scale_x": 1.6826991851278772,
+            "lower_scale_y": 1.6473176181596079,
+            "source_span_fraction": [
+              0.6754757158684008,
+              0.36237668031014053
+            ],
+            "structure_forward_residual_px": 0.062113743275403976
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                1.6882540304828557,
+                0.0,
+                240.14267583222724
+              ],
+              [
+                0.0,
+                1.6517809890534754,
+                2003.4972778550728
+              ]
+            ],
+            "lower_matrix": [
+              [
+                1.6826991851278772,
+                0.0,
+                243.2140977509754
+              ],
+              [
+                0.0,
+                1.6473176181596079,
+                2011.3696969132072
+              ]
+            ],
+            "source_y_blend": [
+              474,
+              634
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.05119327828288078,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_10_b1": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\10.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\10\\负一楼.jpg",
+      "matrix": [
+        [
+          0.8608270115655435,
+          0.0,
+          2328.60494885107
+        ],
+        [
+          0.0,
+          0.8699661930117519,
+          766.1767614895593
+        ]
+      ],
+      "template_points": [
+        [
+          1003.6889038085938,
+          317.5662841796875
+        ],
+        [
+          1602.6082763671875,
+          853.458740234375
+        ],
+        [
+          984.0707397460938,
+          768.0918579101562
+        ],
+        [
+          946.9801635742188,
+          1229.552001953125
+        ],
+        [
+          962.4425048828125,
+          1489.1572265625
+        ],
+        [
+          750.7867431640625,
+          527.68701171875
+        ],
+        [
+          1054.3665771484375,
+          787.5545654296875
+        ],
+        [
+          541.2535400390625,
+          1017.9500732421875
+        ],
+        [
+          950.5479125976562,
+          1430.3912353515625
+        ],
+        [
+          676.0692138671875,
+          856.9100952148438
+        ]
+      ],
+      "route_points": [
+        [
+          3192.291259765625,
+          1043.571044921875
+        ],
+        [
+          3709.080322265625,
+          1508.095947265625
+        ],
+        [
+          3174.5107421875,
+          1434.21533203125
+        ],
+        [
+          3145.034423828125,
+          1838.96728515625
+        ],
+        [
+          3154.3876953125,
+          2061.853271484375
+        ],
+        [
+          2980.5224609375,
+          1227.873046875
+        ],
+        [
+          3239.07275390625,
+          1450.75927734375
+        ],
+        [
+          2796.517578125,
+          1648.4027099609375
+        ],
+        [
+          3142.670166015625,
+          2011.7708740234375
+        ],
+        [
+          2906.416748046875,
+          1508.082763671875
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 10,
+        "rms_px": 3.6596013884165632,
+        "median_px": 3.128119930669995,
+        "max_px": 6.203430315023408,
+        "scale_x": 0.8608270115655435,
+        "scale_y": 0.8699661930117519,
+        "source_span_fraction": [
+          0.5527889251708984,
+          0.6102036158243815
+        ],
+        "structure_forward_residual_px": 0.08716993033885956,
+        "diagonal_ransac_inlier_count": 12,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.08716993033885956,
+          "metrics": {
+            "point_pair_count": 10,
+            "rms_px": 3.6596013884165632,
+            "median_px": 3.128119930669995,
+            "max_px": 6.203430315023408,
+            "scale_x": 0.8608270115655435,
+            "scale_y": 0.8699661930117519,
+            "source_span_fraction": [
+              0.5527889251708984,
+              0.6102036158243815
+            ],
+            "structure_forward_residual_px": 0.08716993033885956
+          }
+        },
+        "automatic_piecewise": {
+          "unavailable": "insufficient upper/lower structural matches"
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.08716993033885956,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_10_1st": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\10.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\10\\1楼.jpg",
+      "matrix": [
+        [
+          1.9841434201353116,
+          0.0,
+          208.7213659288521
+        ],
+        [
+          0.0,
+          1.9832205160826863,
+          278.5524536424923
+        ]
+      ],
+      "template_points": [
+        [
+          73.90480041503906,
+          789.5573120117188
+        ],
+        [
+          886.2608642578125,
+          373.19073486328125
+        ],
+        [
+          705.0245971679688,
+          361.3594055175781
+        ],
+        [
+          455.32672119140625,
+          794.97802734375
+        ],
+        [
+          210.94888305664062,
+          742.3138427734375
+        ],
+        [
+          299.7437744140625,
+          491.64593505859375
+        ],
+        [
+          741.8773803710938,
+          800.337646484375
+        ],
+        [
+          899.1983032226562,
+          608.1712036132812
+        ],
+        [
+          559.220458984375,
+          720.578125
+        ],
+        [
+          208.72998046875,
+          184.11520385742188
+        ],
+        [
+          184.35630798339844,
+          448.3226013183594
+        ],
+        [
+          209.51803588867188,
+          789.0850830078125
+        ]
+      ],
+      "route_points": [
+        [
+          355.775390625,
+          1844.563720703125
+        ],
+        [
+          1967.6204833984375,
+          1019.6994018554688
+        ],
+        [
+          1607.499267578125,
+          995.24267578125
+        ],
+        [
+          1112.7911376953125,
+          1856.2213134765625
+        ],
+        [
+          627.1278686523438,
+          1752.429931640625
+        ],
+        [
+          806.1887817382812,
+          1254.1419677734375
+        ],
+        [
+          1680.2144775390625,
+          1862.952880859375
+        ],
+        [
+          1993.6456298828125,
+          1482.1658935546875
+        ],
+        [
+          1315.512939453125,
+          1710.0390625
+        ],
+        [
+          624.84228515625,
+          642.0326538085938
+        ],
+        [
+          570.3161010742188,
+          1169.3919677734375
+        ],
+        [
+          625.1758422851562,
+          1841.862548828125
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 2.465554303528733,
+        "median_px": 2.1790835635336214,
+        "max_px": 4.532405505981409,
+        "scale_x": 1.9841434201353116,
+        "scale_y": 1.9832205160826863,
+        "source_span_fraction": [
+          0.8059506863355637,
+          0.5925215794489934
+        ],
+        "structure_forward_residual_px": 0.025224221870303154,
+        "diagonal_ransac_inlier_count": 32,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.025224221870303154,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 2.465554303528733,
+            "median_px": 2.1790835635336214,
+            "max_px": 4.532405505981409,
+            "scale_x": 1.9841434201353116,
+            "scale_y": 1.9832205160826863,
+            "source_span_fraction": [
+              0.8059506863355637,
+              0.5925215794489934
+            ],
+            "structure_forward_residual_px": 0.025224221870303154
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.03804913908243179,
+          "metrics": {
+            "point_pair_count": 14,
+            "upper_point_pair_count": 7,
+            "lower_point_pair_count": 7,
+            "rms_px": 2.488356381956244,
+            "median_px": 2.0450210016864614,
+            "max_px": 4.757168263026954,
+            "upper_scale_x": 1.978303660586204,
+            "upper_scale_y": 1.9808061243527209,
+            "lower_scale_x": 1.9797563766765522,
+            "lower_scale_y": 1.990895793421022,
+            "source_span_fraction": [
+              0.8517439812421799,
+              0.5925215794489934
+            ],
+            "structure_forward_residual_px": 0.03804913908243179
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                1.978303660586204,
+                0.0,
+                213.65254655259267
+              ],
+              [
+                0.0,
+                1.9808061243527209,
+                278.78718976144444
+              ]
+            ],
+            "lower_matrix": [
+              [
+                1.9797563766765522,
+                0.0,
+                209.8723020622795
+              ],
+              [
+                0.0,
+                1.990895793421022,
+                271.72530396962236
+              ]
+            ],
+            "source_y_blend": [
+              608,
+              689
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.025224221870303154,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_10_2nd": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\10.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\10\\2楼.jpg",
+      "matrix": [
+        [
+          2.6757196782064283,
+          0.0,
+          130.60040865722985
+        ],
+        [
+          0.0,
+          2.6643298929975723,
+          2107.871448314931
+        ]
+      ],
+      "template_points": [
+        [
+          349.0744323730469,
+          323.30712890625
+        ],
+        [
+          30.19237518310547,
+          372.43798828125
+        ],
+        [
+          888.714599609375,
+          503.4631042480469
+        ],
+        [
+          766.4796752929688,
+          577.7162475585938
+        ],
+        [
+          630.0973510742188,
+          498.5054016113281
+        ],
+        [
+          264.8598327636719,
+          177.64198303222656
+        ],
+        [
+          471.45672607421875,
+          398.0224304199219
+        ],
+        [
+          791.3809204101562,
+          504.2672119140625
+        ],
+        [
+          951.06494140625,
+          439.4342956542969
+        ],
+        [
+          227.869384765625,
+          425.7576599121094
+        ],
+        [
+          265.3579406738281,
+          467.6140441894531
+        ],
+        [
+          503.0085754394531,
+          325.08056640625
+        ]
+      ],
+      "route_points": [
+        [
+          1063.707763671875,
+          2970.252197265625
+        ],
+        [
+          212.89024353027344,
+          3100.76025390625
+        ],
+        [
+          2508.183349609375,
+          3447.642578125
+        ],
+        [
+          2179.4404296875,
+          3647.56201171875
+        ],
+        [
+          1814.1453857421875,
+          3435.50927734375
+        ],
+        [
+          840.1137084960938,
+          2576.1728515625
+        ],
+        [
+          1387.993408203125,
+          3171.634521484375
+        ],
+        [
+          2248.0986328125,
+          3449.236083984375
+        ],
+        [
+          2679.947021484375,
+          3278.386474609375
+        ],
+        [
+          743.6817626953125,
+          3246.18603515625
+        ],
+        [
+          838.4755249023438,
+          3348.73876953125
+        ],
+        [
+          1478.260498046875,
+          2979.322998046875
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 3.9241553649624126,
+        "median_px": 3.525869325037365,
+        "max_px": 5.609678131630461,
+        "scale_x": 2.6757196782064283,
+        "scale_y": 2.6643298929975723,
+        "source_span_fraction": [
+          0.8837548620183728,
+          0.5377342265139344
+        ],
+        "structure_forward_residual_px": 0.11652376502752304,
+        "diagonal_ransac_inlier_count": 12,
+        "uniform_inlier_seed_count": 18
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.11652376502752304,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 3.9241553649624126,
+            "median_px": 3.525869325037365,
+            "max_px": 5.609678131630461,
+            "scale_x": 2.6757196782064283,
+            "scale_y": 2.6643298929975723,
+            "source_span_fraction": [
+              0.8837548620183728,
+              0.5377342265139344
+            ],
+            "structure_forward_residual_px": 0.11652376502752304
+          }
+        },
+        "automatic_piecewise": {
+          "unavailable": "insufficient upper/lower structural matches"
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.11652376502752304,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_11_b1": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\11.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\11\\负一楼.jpg",
+      "matrix": [
+        [
+          2.1829232345523595,
+          0.0,
+          581.2080646918103
+        ],
+        [
+          0.0,
+          2.170895514145395,
+          -290.85657213822634
+        ]
+      ],
+      "template_points": [
+        [
+          387.7039489746094,
+          628.5892333984375
+        ],
+        [
+          789.7425537109375,
+          405.4187927246094
+        ],
+        [
+          681.6669311523438,
+          600.615966796875
+        ],
+        [
+          559.1946411132812,
+          461.8918762207031
+        ],
+        [
+          391.68072509765625,
+          344.6650695800781
+        ],
+        [
+          379.2650451660156,
+          568.9387817382812
+        ],
+        [
+          763.6265869140625,
+          465.7390441894531
+        ],
+        [
+          522.0191650390625,
+          637.77587890625
+        ],
+        [
+          567.8382568359375,
+          524.1824340820312
+        ],
+        [
+          785.0731201171875,
+          343.6678771972656
+        ]
+      ],
+      "route_points": [
+        [
+          1428.2044677734375,
+          1074.688232421875
+        ],
+        [
+          2306.220947265625,
+          589.9801025390625
+        ],
+        [
+          2067.949462890625,
+          1012.673583984375
+        ],
+        [
+          1803.7435302734375,
+          712.1259765625
+        ],
+        [
+          1429.9820556640625,
+          458.9068298339844
+        ],
+        [
+          1411.5228271484375,
+          943.5797119140625
+        ],
+        [
+          2250.34765625,
+          722.1026000976562
+        ],
+        [
+          1724.5103759765625,
+          1094.8470458984375
+        ],
+        [
+          1820.2410888671875,
+          843.3359985351562
+        ],
+        [
+          2291.022216796875,
+          453.4775390625
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 10,
+        "rms_px": 3.3558393804486935,
+        "median_px": 2.7000927709832725,
+        "max_px": 6.42031320238977,
+        "scale_x": 2.1829232345523595,
+        "scale_y": 2.170895514145395,
+        "source_span_fraction": [
+          0.40085694193840027,
+          0.28721484541893005
+        ],
+        "structure_forward_residual_px": 0.21628116071224213,
+        "diagonal_ransac_inlier_count": 18,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.21628116071224213,
+          "metrics": {
+            "point_pair_count": 10,
+            "rms_px": 3.3558393804486935,
+            "median_px": 2.7000927709832725,
+            "max_px": 6.42031320238977,
+            "scale_x": 2.1829232345523595,
+            "scale_y": 2.170895514145395,
+            "source_span_fraction": [
+              0.40085694193840027,
+              0.28721484541893005
+            ],
+            "structure_forward_residual_px": 0.21628116071224213
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.2564381957054138,
+          "metrics": {
+            "point_pair_count": 11,
+            "upper_point_pair_count": 5,
+            "lower_point_pair_count": 6,
+            "rms_px": 2.8538515933171125,
+            "median_px": 2.854870055344702,
+            "max_px": 4.6039421232660525,
+            "upper_scale_x": 2.1936817832471194,
+            "upper_scale_y": 2.1810731135423165,
+            "lower_scale_x": 2.1746801252350085,
+            "lower_scale_y": 2.173472340488766,
+            "source_span_fraction": [
+              0.40085694193840027,
+              0.28721484541893005
+            ],
+            "structure_forward_residual_px": 0.2564381957054138
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                2.1936817832471194,
+                0.0,
+                573.120049737858
+              ],
+              [
+                0.0,
+                2.1810731135423165,
+                -294.4380647238502
+              ]
+            ],
+            "lower_matrix": [
+              [
+                2.1746801252350085,
+                0.0,
+                586.5642054808691
+              ],
+              [
+                0.0,
+                2.173472340488766,
+                -292.369387126697
+              ]
+            ],
+            "source_y_blend": [
+              466,
+              517
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.21628116071224213,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_11_1st": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\11.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\11\\1楼.jpg",
+      "matrix": [
+        [
+          2.2999217288585942,
+          0.0,
+          11.02997361659923
+        ],
+        [
+          0.0,
+          2.2906414948536953,
+          1512.689479432857
+        ]
+      ],
+      "template_points": [
+        [
+          269.0282287597656,
+          275.2570495605469
+        ],
+        [
+          580.85595703125,
+          949.81298828125
+        ],
+        [
+          546.6665649414062,
+          583.0078735351562
+        ],
+        [
+          644.8401489257812,
+          277.35498046875
+        ],
+        [
+          595.8517456054688,
+          254.74478149414062
+        ],
+        [
+          331.4837951660156,
+          942.2950439453125
+        ],
+        [
+          281.06866455078125,
+          520.4002685546875
+        ],
+        [
+          167.35105895996094,
+          521.3524780273438
+        ],
+        [
+          440.1427917480469,
+          464.4921569824219
+        ],
+        [
+          685.1307983398438,
+          372.2637634277344
+        ],
+        [
+          552.20849609375,
+          486.5087890625
+        ],
+        [
+          574.3983154296875,
+          92.84442901611328
+        ]
+      ],
+      "route_points": [
+        [
+          629.0742797851562,
+          2144.7958984375
+        ],
+        [
+          1345.941650390625,
+          3689.64794921875
+        ],
+        [
+          1268.8587646484375,
+          2850.28955078125
+        ],
+        [
+          1495.7861328125,
+          2148.568115234375
+        ],
+        [
+          1379.256103515625,
+          2097.2001953125
+        ],
+        [
+          776.0386352539062,
+          3670.229736328125
+        ],
+        [
+          659.4163818359375,
+          2703.009765625
+        ],
+        [
+          393.89215087890625,
+          2705.007080078125
+        ],
+        [
+          1022.0111083984375,
+          2576.48583984375
+        ],
+        [
+          1586.8133544921875,
+          2364.20263671875
+        ],
+        [
+          1283.8431396484375,
+          2627.245361328125
+        ],
+        [
+          1329.745361328125,
+          1724.6402587890625
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 2.2123219630457513,
+        "median_px": 2.3006865376337697,
+        "max_px": 2.7916198167764574,
+        "scale_x": 2.2999217288585942,
+        "scale_y": 2.2906414948536953,
+        "source_span_fraction": [
+          0.5056442767381668,
+          0.8368833586573601
+        ],
+        "structure_forward_residual_px": 0.05489194393157959,
+        "diagonal_ransac_inlier_count": 27,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.05489194393157959,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 2.2123219630457513,
+            "median_px": 2.3006865376337697,
+            "max_px": 2.7916198167764574,
+            "scale_x": 2.2999217288585942,
+            "scale_y": 2.2906414948536953,
+            "source_span_fraction": [
+              0.5056442767381668,
+              0.8368833586573601
+            ],
+            "structure_forward_residual_px": 0.05489194393157959
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.05234299972653389,
+          "metrics": {
+            "point_pair_count": 13,
+            "upper_point_pair_count": 6,
+            "lower_point_pair_count": 7,
+            "rms_px": 2.072194113388378,
+            "median_px": 1.8046756812813756,
+            "max_px": 3.659651619344551,
+            "upper_scale_x": 2.301564710178007,
+            "upper_scale_y": 2.302143843575714,
+            "lower_scale_x": 2.2948816803756227,
+            "lower_scale_y": 2.290550600877264,
+            "source_span_fraction": [
+              0.36700382828712463,
+              0.8368833586573601
+            ],
+            "structure_forward_residual_px": 0.05234299972653389
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                2.301564710178007,
+                0.0,
+                8.853094691570663
+              ],
+              [
+                0.0,
+                2.302143843575714,
+                1510.8019247496827
+              ]
+            ],
+            "lower_matrix": [
+              [
+                2.2948816803756227,
+                0.0,
+                14.197026216923888
+              ],
+              [
+                0.0,
+                2.290550600877264,
+                1513.475925696565
+              ]
+            ],
+            "source_y_blend": [
+              414,
+              466
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.05489194393157959,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_11_2nd": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\11.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\11\\2楼.jpg",
+      "matrix": [
+        [
+          2.1756145964854965,
+          0.0,
+          1894.8648067656477
+        ],
+        [
+          0.0,
+          2.1794510835852545,
+          1568.4717272736639
+        ]
+      ],
+      "template_points": [
+        [
+          306.73504638671875,
+          707.547119140625
+        ],
+        [
+          446.9161376953125,
+          386.5305480957031
+        ],
+        [
+          852.0737915039062,
+          378.3135681152344
+        ],
+        [
+          527.7606201171875,
+          929.6365966796875
+        ],
+        [
+          855.3050537109375,
+          779.3158569335938
+        ],
+        [
+          458.98883056640625,
+          261.0265808105469
+        ],
+        [
+          475.7333679199219,
+          513.2620239257812
+        ]
+      ],
+      "route_points": [
+        [
+          2561.107666015625,
+          3110.39697265625
+        ],
+        [
+          2869.406005859375,
+          2410.627685546875
+        ],
+        [
+          3750.1044921875,
+          2391.00927734375
+        ],
+        [
+          3040.912841796875,
+          3596.47314453125
+        ],
+        [
+          3754.04931640625,
+          3262.92138671875
+        ],
+        [
+          2889.7392578125,
+          2137.343505859375
+        ],
+        [
+          2934.785888671875,
+          2691.63720703125
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 7,
+        "rms_px": 3.7391234779077416,
+        "median_px": 2.8760867778042156,
+        "max_px": 6.683556120298823,
+        "scale_x": 2.1756145964854965,
+        "scale_y": 2.1794510835852545,
+        "source_span_fraction": [
+          0.5357128977775574,
+          0.6529394686222076
+        ],
+        "structure_forward_residual_px": 0.07288788259029388,
+        "diagonal_ransac_inlier_count": 7,
+        "uniform_inlier_seed_count": 8
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.07288788259029388,
+          "metrics": {
+            "point_pair_count": 7,
+            "rms_px": 3.7391234779077416,
+            "median_px": 2.8760867778042156,
+            "max_px": 6.683556120298823,
+            "scale_x": 2.1756145964854965,
+            "scale_y": 2.1794510835852545,
+            "source_span_fraction": [
+              0.5357128977775574,
+              0.6529394686222076
+            ],
+            "structure_forward_residual_px": 0.07288788259029388
+          }
+        },
+        "automatic_piecewise": {
+          "unavailable": "insufficient upper/lower structural matches"
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.07288788259029388,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_12_b1": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\12.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\12\\负一楼.jpg",
+      "matrix": [
+        [
+          1.1204654722227352,
+          0.0,
+          2013.0908133863497
+        ],
+        [
+          0.0,
+          1.133051400772013,
+          612.8935292155163
+        ]
+      ],
+      "template_points": [
+        [
+          1055.8035888671875,
+          651.7015380859375
+        ],
+        [
+          602.0371704101562,
+          944.9264526367188
+        ],
+        [
+          1554.2474365234375,
+          552.8812255859375
+        ],
+        [
+          1384.2030029296875,
+          1016.5172729492188
+        ],
+        [
+          1362.6195068359375,
+          423.6741638183594
+        ],
+        [
+          1274.327392578125,
+          617.9017944335938
+        ],
+        [
+          849.5404663085938,
+          884.828369140625
+        ],
+        [
+          1279.6795654296875,
+          463.85870361328125
+        ],
+        [
+          1308.2596435546875,
+          562.5947875976562
+        ],
+        [
+          1194.4818115234375,
+          883.8243408203125
+        ]
+      ],
+      "route_points": [
+        [
+          3196.556884765625,
+          1350.480224609375
+        ],
+        [
+          2687.788330078125,
+          1681.8375244140625
+        ],
+        [
+          3756.3544921875,
+          1238.6951904296875
+        ],
+        [
+          3559.582275390625,
+          1766.8680419921875
+        ],
+        [
+          3538.93505859375,
+          1092.737060546875
+        ],
+        [
+          3439.439208984375,
+          1311.92236328125
+        ],
+        [
+          2963.000732421875,
+          1616.8482666015625
+        ],
+        [
+          3451.485595703125,
+          1139.2366943359375
+        ],
+        [
+          3475.058349609375,
+          1252.374267578125
+        ],
+        [
+          3357.253662109375,
+          1612.364501953125
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 10,
+        "rms_px": 3.467847969873455,
+        "median_px": 2.155803216408801,
+        "max_px": 6.106098339384454,
+        "scale_x": 1.1204654722227352,
+        "scale_y": 1.133051400772013,
+        "source_span_fraction": [
+          0.49594284693400065,
+          0.43273219644588273
+        ],
+        "structure_forward_residual_px": 0.07421395927667618,
+        "diagonal_ransac_inlier_count": 12,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.07421395927667618,
+          "metrics": {
+            "point_pair_count": 10,
+            "rms_px": 3.467847969873455,
+            "median_px": 2.155803216408801,
+            "max_px": 6.106098339384454,
+            "scale_x": 1.1204654722227352,
+            "scale_y": 1.133051400772013,
+            "source_span_fraction": [
+              0.49594284693400065,
+              0.43273219644588273
+            ],
+            "structure_forward_residual_px": 0.07421395927667618
+          }
+        },
+        "automatic_piecewise": {
+          "unavailable": "insufficient upper/lower structural matches"
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.07421395927667618,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_12_1st": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\12.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\12\\1楼.jpg",
+      "matrix": [
+        [
+          1.9841152388303187,
+          0.0,
+          218.75066048183174
+        ],
+        [
+          0.0,
+          1.9923963913907763,
+          301.03656433734216
+        ]
+      ],
+      "template_points": [
+        [
+          141.21156311035156,
+          695.7933959960938
+        ],
+        [
+          644.9124755859375,
+          258.02899169921875
+        ],
+        [
+          618.332275390625,
+          886.222412109375
+        ],
+        [
+          346.52862548828125,
+          598.836181640625
+        ],
+        [
+          39.95389175415039,
+          770.51513671875
+        ],
+        [
+          211.55088806152344,
+          492.87054443359375
+        ],
+        [
+          421.0345458984375,
+          825.716064453125
+        ],
+        [
+          941.93505859375,
+          508.27398681640625
+        ],
+        [
+          496.00732421875,
+          256.2452392578125
+        ],
+        [
+          106.71126556396484,
+          601.6866455078125
+        ],
+        [
+          532.31884765625,
+          378.6822204589844
+        ],
+        [
+          89.96346282958984,
+          694.1551513671875
+        ]
+      ],
+      "route_points": [
+        [
+          498.6261291503906,
+          1687.1654052734375
+        ],
+        [
+          1498.1826171875,
+          814.4042358398438
+        ],
+        [
+          1446.8525390625,
+          2067.392333984375
+        ],
+        [
+          903.8493041992188,
+          1494.281982421875
+        ],
+        [
+          301.3031921386719,
+          1836.209716796875
+        ],
+        [
+          637.9365844726562,
+          1279.5770263671875
+        ],
+        [
+          1051.12109375,
+          1947.5244140625
+        ],
+        [
+          2089.3388671875,
+          1309.914794921875
+        ],
+        [
+          1201.7086181640625,
+          816.2874755859375
+        ],
+        [
+          431.3946533203125,
+          1499.5196533203125
+        ],
+        [
+          1275.659912109375,
+          1055.44287109375
+        ],
+        [
+          397.0364990234375,
+          1685.7962646484375
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 2.706721110119453,
+        "median_px": 2.098890326979416,
+        "max_px": 4.85386981589983,
+        "scale_x": 1.9841152388303187,
+        "scale_y": 1.9923963913907763,
+        "source_span_fraction": [
+          0.8808409832417965,
+          0.615212082862854
+        ],
+        "structure_forward_residual_px": 0.05430952459573746,
+        "diagonal_ransac_inlier_count": 21,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.05430952459573746,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 2.706721110119453,
+            "median_px": 2.098890326979416,
+            "max_px": 4.85386981589983,
+            "scale_x": 1.9841152388303187,
+            "scale_y": 1.9923963913907763,
+            "source_span_fraction": [
+              0.8808409832417965,
+              0.615212082862854
+            ],
+            "structure_forward_residual_px": 0.05430952459573746
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.06658301502466202,
+          "metrics": {
+            "point_pair_count": 13,
+            "upper_point_pair_count": 7,
+            "lower_point_pair_count": 6,
+            "rms_px": 2.413546306550341,
+            "median_px": 2.286438569625804,
+            "max_px": 3.6656518245919045,
+            "upper_scale_x": 1.9860095818875894,
+            "upper_scale_y": 1.9831738762306454,
+            "lower_scale_x": 1.9794451254218974,
+            "lower_scale_y": 1.9926371305843662,
+            "source_span_fraction": [
+              0.8808409832417965,
+              0.615212082862854
+            ],
+            "structure_forward_residual_px": 0.06658301502466202
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                1.9860095818875894,
+                0.0,
+                217.71852297786845
+              ],
+              [
+                0.0,
+                1.9831738762306454,
+                304.6072775950577
+              ]
+            ],
+            "lower_matrix": [
+              [
+                1.9794451254218974,
+                0.0,
+                220.67383684352808
+              ],
+              [
+                0.0,
+                1.9926371305843662,
+                302.0037783370539
+              ]
+            ],
+            "source_y_blend": [
+              544,
+              695
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.05430952459573746,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_12_2nd": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\12.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\12\\2楼.jpg",
+      "matrix": [
+        [
+          1.5453307163614818,
+          0.0,
+          24.32351592902137
+        ],
+        [
+          0.0,
+          1.5357268758494427,
+          2169.6408774254464
+        ]
+      ],
+      "template_points": [
+        [
+          1026.0479736328125,
+          335.3471374511719
+        ],
+        [
+          141.50375366210938,
+          450.2247009277344
+        ],
+        [
+          545.4720458984375,
+          476.24114990234375
+        ],
+        [
+          1324.4281005859375,
+          621.5977783203125
+        ],
+        [
+          954.869140625,
+          775.5078735351562
+        ],
+        [
+          577.8875732421875,
+          820.8096313476562
+        ],
+        [
+          1328.697509765625,
+          399.8152160644531
+        ],
+        [
+          389.8869323730469,
+          663.8321533203125
+        ],
+        [
+          947.1405029296875,
+          200.2568817138672
+        ],
+        [
+          769.6495361328125,
+          845.5892944335938
+        ],
+        [
+          955.860595703125,
+          888.9278564453125
+        ],
+        [
+          390.72088623046875,
+          472.3146057128906
+        ]
+      ],
+      "route_points": [
+        [
+          1609.7838134765625,
+          2685.096435546875
+        ],
+        [
+          241.6881103515625,
+          2859.735595703125
+        ],
+        [
+          864.5411376953125,
+          2900.1416015625
+        ],
+        [
+          2071.102294921875,
+          3126.62353515625
+        ],
+        [
+          1497.5313720703125,
+          3362.7431640625
+        ],
+        [
+          916.24853515625,
+          3433.511962890625
+        ],
+        [
+          2080.0458984375,
+          2780.70703125
+        ],
+        [
+          630.4515991210938,
+          3188.432373046875
+        ],
+        [
+          1491.3392333984375,
+          2479.60302734375
+        ],
+        [
+          1212.2662353515625,
+          3465.35888671875
+        ],
+        [
+          1497.9093017578125,
+          3533.642822265625
+        ],
+        [
+          631.1618041992188,
+          2894.10888671875
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 3.1574072207131287,
+        "median_px": 3.202484388996912,
+        "max_px": 4.150547916700478,
+        "scale_x": 1.5453307163614818,
+        "scale_y": 1.5357268758494427,
+        "source_span_fraction": [
+          0.7485458739618636,
+          0.6942247729147634
+        ],
+        "structure_forward_residual_px": 0.026469465345144272,
+        "diagonal_ransac_inlier_count": 17,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.026469465345144272,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 3.1574072207131287,
+            "median_px": 3.202484388996912,
+            "max_px": 4.150547916700478,
+            "scale_x": 1.5453307163614818,
+            "scale_y": 1.5357268758494427,
+            "source_span_fraction": [
+              0.7485458739618636,
+              0.6942247729147634
+            ],
+            "structure_forward_residual_px": 0.026469465345144272
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.03670702502131462,
+          "metrics": {
+            "point_pair_count": 12,
+            "upper_point_pair_count": 7,
+            "lower_point_pair_count": 5,
+            "rms_px": 2.61368366416321,
+            "median_px": 2.8415924525787393,
+            "max_px": 3.6760964554016353,
+            "upper_scale_x": 1.5469149900728703,
+            "upper_scale_y": 1.5341246645474094,
+            "lower_scale_x": 1.5351776914465565,
+            "lower_scale_y": 1.5315423074097831,
+            "source_span_fraction": [
+              0.7485458739618636,
+              0.6942247729147634
+            ],
+            "structure_forward_residual_px": 0.03670702502131462
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                1.5469149900728703,
+                0.0,
+                23.720360663692844
+              ],
+              [
+                0.0,
+                1.5341246645474094,
+                2170.207758715015
+              ]
+            ],
+            "lower_matrix": [
+              [
+                1.5351776914465565,
+                0.0,
+                30.76854967760474
+              ],
+              [
+                0.0,
+                1.5315423074097831,
+                2173.1375973739205
+              ]
+            ],
+            "source_y_blend": [
+              581,
+              695
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.026469465345144272,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_13_b1": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\13.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\14_TBD\\负一楼.jpg",
+      "matrix": [
+        [
+          1.0939669714142837,
+          0.0,
+          183.86990531536878
+        ],
+        [
+          0.0,
+          1.1107790624623595,
+          386.97992804110584
+        ]
+      ],
+      "template_points": [
+        [
+          602.8571166992188,
+          461.82684326171875
+        ],
+        [
+          1369.3568115234375,
+          552.0505981445312
+        ],
+        [
+          1586.214599609375,
+          846.8309326171875
+        ],
+        [
+          1580.5712890625,
+          564.0771484375
+        ],
+        [
+          605.0531005859375,
+          688.5477294921875
+        ],
+        [
+          1587.2899169921875,
+          701.1458129882812
+        ],
+        [
+          618.4140014648438,
+          535.3133544921875
+        ],
+        [
+          915.2153930664062,
+          442.1340026855469
+        ],
+        [
+          591.62841796875,
+          381.7652587890625
+        ],
+        [
+          484.97344970703125,
+          786.2021484375
+        ]
+      ],
+      "route_points": [
+        [
+          844.0614013671875,
+          900.2498168945312
+        ],
+        [
+          1681.179931640625,
+          1000.7952270507812
+        ],
+        [
+          1919.405517578125,
+          1330.048095703125
+        ],
+        [
+          1912.61376953125,
+          1010.8925170898438
+        ],
+        [
+          846.8121948242188,
+          1148.56298828125
+        ],
+        [
+          1919.8216552734375,
+          1168.31787109375
+        ],
+        [
+          859.7279052734375,
+          979.6080932617188
+        ],
+        [
+          1187.3956298828125,
+          877.1105346679688
+        ],
+        [
+          832.5420532226562,
+          814.5993041992188
+        ],
+        [
+          710.8927001953125,
+          1259.7401123046875
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 10,
+        "rms_px": 2.6628122440703423,
+        "median_px": 2.5389127473394604,
+        "max_px": 3.8463783207319655,
+        "scale_x": 1.0939669714142837,
+        "scale_y": 1.1107790624623595,
+        "source_span_fraction": [
+          0.5741231600443523,
+          0.33896915002049927
+        ],
+        "structure_forward_residual_px": 0.06842692196369171,
+        "diagonal_ransac_inlier_count": 16,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.06842692196369171,
+          "metrics": {
+            "point_pair_count": 10,
+            "rms_px": 2.6628122440703423,
+            "median_px": 2.5389127473394604,
+            "max_px": 3.8463783207319655,
+            "scale_x": 1.0939669714142837,
+            "scale_y": 1.1107790624623595,
+            "source_span_fraction": [
+              0.5741231600443523,
+              0.33896915002049927
+            ],
+            "structure_forward_residual_px": 0.06842692196369171
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.10569290816783905,
+          "metrics": {
+            "point_pair_count": 10,
+            "upper_point_pair_count": 5,
+            "lower_point_pair_count": 5,
+            "rms_px": 2.20130275234346,
+            "median_px": 2.17451144840037,
+            "max_px": 3.40765769015678,
+            "upper_scale_x": 1.0928127004798491,
+            "upper_scale_y": 1.0915218039096066,
+            "lower_scale_x": 1.095185052576243,
+            "lower_scale_y": 1.1267536278222265,
+            "source_span_fraction": [
+              0.5741231600443523,
+              0.33896915002049927
+            ],
+            "structure_forward_residual_px": 0.10569290816783905
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                1.0928127004798491,
+                0.0,
+                185.4275526535452
+              ],
+              [
+                0.0,
+                1.0915218039096066,
+                396.41668716208824
+              ]
+            ],
+            "lower_matrix": [
+              [
+                1.095185052576243,
+                0.0,
+                181.8344582865183
+              ],
+              [
+                0.0,
+                1.1267536278222265,
+                375.223484423204
+              ]
+            ],
+            "source_y_blend": [
+              540,
+              564
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.06842692196369171,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_13_1st": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\13.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\14_TBD\\1楼.jpg",
+      "matrix": [
+        [
+          2.009567494696111,
+          0.0,
+          61.28838218478844
+        ],
+        [
+          0.0,
+          2.0003291557078975,
+          1574.512178751484
+        ]
+      ],
+      "template_points": [
+        [
+          372.6122131347656,
+          377.2527770996094
+        ],
+        [
+          355.5900573730469,
+          774.106689453125
+        ],
+        [
+          686.0036010742188,
+          408.40020751953125
+        ],
+        [
+          924.8595581054688,
+          677.5802612304688
+        ],
+        [
+          728.63330078125,
+          515.9202270507812
+        ],
+        [
+          487.5355529785156,
+          52.54073715209961
+        ],
+        [
+          303.8495788574219,
+          611.1983642578125
+        ],
+        [
+          706.3027954101562,
+          874.30615234375
+        ],
+        [
+          138.67529296875,
+          512.807861328125
+        ],
+        [
+          163.903076171875,
+          405.5916442871094
+        ],
+        [
+          774.4359741210938,
+          290.44293212890625
+        ],
+        [
+          554.99609375,
+          49.32904052734375
+        ],
+        [
+          496.7160949707031,
+          425.0869445800781
+        ]
+      ],
+      "route_points": [
+        [
+          809.8228759765625,
+          2328.49365234375
+        ],
+        [
+          775.864013671875,
+          3122.767822265625
+        ],
+        [
+          1438.83203125,
+          2390.693603515625
+        ],
+        [
+          1919.3392333984375,
+          2929.14892578125
+        ],
+        [
+          1523.8072509765625,
+          2605.78125
+        ],
+        [
+          1041.593505859375,
+          1679.5714111328125
+        ],
+        [
+          671.4877319335938,
+          2798.094970703125
+        ],
+        [
+          1480.6246337890625,
+          3324.8525390625
+        ],
+        [
+          341.9745178222656,
+          2599.085205078125
+        ],
+        [
+          388.1511535644531,
+          2386.578125
+        ],
+        [
+          1619.3319091796875,
+          2155.626953125
+        ],
+        [
+          1178.4454345703125,
+          1674.303466796875
+        ],
+        [
+          1059.7469482421875,
+          2424.754638671875
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 13,
+        "rms_px": 1.5262217251800803,
+        "median_px": 1.273632125030457,
+        "max_px": 2.6208738376826664,
+        "scale_x": 2.009567494696111,
+        "scale_y": 2.0003291557078975,
+        "source_span_fraction": [
+          0.7677580714225769,
+          0.8056417107582092
+        ],
+        "structure_forward_residual_px": 0.02089252881705761,
+        "diagonal_ransac_inlier_count": 51,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.02089252881705761,
+          "metrics": {
+            "point_pair_count": 13,
+            "rms_px": 1.5262217251800803,
+            "median_px": 1.273632125030457,
+            "max_px": 2.6208738376826664,
+            "scale_x": 2.009567494696111,
+            "scale_y": 2.0003291557078975,
+            "source_span_fraction": [
+              0.7677580714225769,
+              0.8056417107582092
+            ],
+            "structure_forward_residual_px": 0.02089252881705761
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.021492600440979004,
+          "metrics": {
+            "point_pair_count": 14,
+            "upper_point_pair_count": 7,
+            "lower_point_pair_count": 7,
+            "rms_px": 1.2189912849486542,
+            "median_px": 1.0550877325864363,
+            "max_px": 2.0746272823638683,
+            "upper_scale_x": 2.014337485764797,
+            "upper_scale_y": 1.9936263348615078,
+            "lower_scale_x": 2.009083799744965,
+            "lower_scale_y": 2.006007411278617,
+            "source_span_fraction": [
+              0.6887079924345016,
+              0.8025052882730961
+            ],
+            "structure_forward_residual_px": 0.021492600440979004
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                2.014337485764797,
+                0.0,
+                58.8315688523573
+              ],
+              [
+                0.0,
+                1.9936263348615078,
+                1576.023782484312
+              ]
+            ],
+            "lower_matrix": [
+              [
+                2.009083799744965,
+                0.0,
+                61.045582941486096
+              ],
+              [
+                0.0,
+                2.006007411278617,
+                1570.8013421113108
+              ]
+            ],
+            "source_y_blend": [
+              406,
+              492
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.02089252881705761,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_13_2nd": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\13.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\14_TBD\\2楼.jpg",
+      "matrix": [
+        [
+          1.832160810925318,
+          0.0,
+          2055.0332645235057
+        ],
+        [
+          0.0,
+          1.8319758028501996,
+          1633.012821430139
+        ]
+      ],
+      "template_points": [
+        [
+          761.0363159179688,
+          217.61709594726562
+        ],
+        [
+          682.4816284179688,
+          524.3648681640625
+        ],
+        [
+          215.51486206054688,
+          433.0422668457031
+        ],
+        [
+          470.8976745605469,
+          416.0610656738281
+        ],
+        [
+          471.4789123535156,
+          559.4480590820312
+        ],
+        [
+          928.1497192382812,
+          927.6098022460938
+        ],
+        [
+          940.9074096679688,
+          474.5802917480469
+        ],
+        [
+          356.5223693847656,
+          242.18739318847656
+        ],
+        [
+          246.19825744628906,
+          706.0601806640625
+        ],
+        [
+          693.3037719726562,
+          826.8443603515625
+        ],
+        [
+          559.9628295898438,
+          211.41851806640625
+        ],
+        [
+          262.0997619628906,
+          357.91510009765625
+        ]
+      ],
+      "route_points": [
+        [
+          3448.878173828125,
+          2032.3690185546875
+        ],
+        [
+          3305.40576171875,
+          2594.824951171875
+        ],
+        [
+          2449.74267578125,
+          2427.6240234375
+        ],
+        [
+          2916.61767578125,
+          2395.667236328125
+        ],
+        [
+          2917.656982421875,
+          2657.250244140625
+        ],
+        [
+          3754.110595703125,
+          3331.766845703125
+        ],
+        [
+          3779.911376953125,
+          2500.662109375
+        ],
+        [
+          2705.782470703125,
+          2075.98583984375
+        ],
+        [
+          2508.714111328125,
+          2927.114013671875
+        ],
+        [
+          3329.20068359375,
+          3148.1767578125
+        ],
+        [
+          3079.73291015625,
+          2020.5081787109375
+        ],
+        [
+          2535.935302734375,
+          2287.638916015625
+        ]
+      ],
+      "source": "lianghapi_diagonal_scale_ransac_distributed_points",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 12,
+        "rms_px": 1.9637460646225864,
+        "median_px": 1.3332851488984836,
+        "max_px": 3.944273687531009,
+        "scale_x": 1.832160810925318,
+        "scale_y": 1.8319758028501996,
+        "source_span_fraction": [
+          0.6882282235364534,
+          0.67949837208699
+        ],
+        "structure_forward_residual_px": 0.03275373950600624,
+        "diagonal_ransac_inlier_count": 30,
+        "uniform_inlier_seed_count": null
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.03275373950600624,
+          "metrics": {
+            "point_pair_count": 12,
+            "rms_px": 1.9637460646225864,
+            "median_px": 1.3332851488984836,
+            "max_px": 3.944273687531009,
+            "scale_x": 1.832160810925318,
+            "scale_y": 1.8319758028501996,
+            "source_span_fraction": [
+              0.6882282235364534,
+              0.67949837208699
+            ],
+            "structure_forward_residual_px": 0.03275373950600624
+          }
+        },
+        "automatic_piecewise": {
+          "structure_forward_residual_px": 0.03642767295241356,
+          "metrics": {
+            "point_pair_count": 13,
+            "upper_point_pair_count": 7,
+            "lower_point_pair_count": 6,
+            "rms_px": 2.0286485880261473,
+            "median_px": 1.7989992792809169,
+            "max_px": 3.6544366891624898,
+            "upper_scale_x": 1.8331541762457493,
+            "upper_scale_y": 1.8368604053268012,
+            "lower_scale_x": 1.8302913796161464,
+            "lower_scale_y": 1.8297345665770097,
+            "source_span_fraction": [
+              0.6882282235364534,
+              0.6736173684049602
+            ],
+            "structure_forward_residual_px": 0.03642767295241356
+          },
+          "piecewise": {
+            "type": "vertical_blend_diagonal_affines",
+            "upper_matrix": [
+              [
+                1.8331541762457493,
+                0.0,
+                2053.977919856546
+              ],
+              [
+                0.0,
+                1.8368604053268012,
+                1631.5127441531083
+              ]
+            ],
+            "lower_matrix": [
+              [
+                1.8302913796161464,
+                0.0,
+                2056.603038471193
+              ],
+              [
+                0.0,
+                1.8297345665770097,
+                1635.0855934576673
+              ]
+            ],
+            "source_y_blend": [
+              479,
+              553
+            ],
+            "upper_source": "automatic_upper_distributed_structure_matches",
+            "lower_source": "automatic_lower_distributed_structure_matches"
+          }
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.03275373950600624,
+        "minimum_piecewise_improvement_px": 0.01,
+        "minimum_piecewise_improvement_ratio": 0.03
+      }
+    },
+    "nightmare_03_b1": {
+      "route_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\route\\zhanshi\\3.jpg",
+      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\nightmare_maps\\clean_template\\3\\负一楼.jpg",
+      "matrix": [
+        [
+          0.7869305321130385,
+          0.0,
+          32.69820451756311
+        ],
+        [
+          0.0,
+          0.7814405550676452,
+          190.50997291282368
+        ]
+      ],
+      "template_points": [
+        [
+          595.4185791015625,
+          574.9072265625
+        ],
+        [
+          785.2271118164062,
+          1663.9664306640625
+        ],
+        [
+          1039.5399169921875,
+          1175.9912109375
+        ],
+        [
+          339.2089538574219,
+          818.5896606445312
+        ],
+        [
+          782.3917846679688,
+          1528.890625
+        ],
+        [
+          634.5804443359375,
+          758.931396484375
+        ]
+      ],
+      "route_points": [
+        [
+          501.9500732421875,
+          640.5279541015625
+        ],
+        [
+          652.376220703125,
+          1491.0721435546875
+        ],
+        [
+          846.7530517578125,
+          1106.4766845703125
+        ],
+        [
+          296.14227294921875,
+          834.8245239257812
+        ],
+        [
+          650.7388305664062,
+          1386.37646484375
+        ],
+        [
+          534.7393188476562,
+          779.7720336914062
+        ]
+      ],
+      "source": "zhanshi_diagonal_scale_from_existing_distributed_pairs",
+      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
+      "metrics": {
+        "point_pair_count": 6,
+        "rms_px": 3.898630118612067,
+        "median_px": 3.6261254915348187,
+        "max_px": 5.802211967640305,
+        "scale_x": 0.7869305321130385,
+        "scale_y": 0.7814405550676452,
+        "source_span_fraction": [
+          0.36475570996602374,
+          0.5672183354695638
+        ],
+        "structure_forward_residual_px": 0.04405601695179939
+      },
+      "model_candidates": {
+        "global_diagonal": {
+          "structure_forward_residual_px": 0.04405601695179939,
+          "metrics": {
+            "point_pair_count": 6,
+            "rms_px": 3.898630118612067,
+            "median_px": 3.6261254915348187,
+            "max_px": 5.802211967640305,
+            "scale_x": 0.7869305321130385,
+            "scale_y": 0.7814405550676452,
+            "source_span_fraction": [
+              0.36475570996602374,
+              0.5672183354695638
+            ],
+            "structure_forward_residual_px": 0.04405601695179939
+          },
+          "pair_source": "existing_runtime_distributed_pairs"
+        },
+        "automatic_piecewise": {
+          "unavailable": "new structural matching had insufficient distributed points for separate upper/lower fits"
+        }
+      },
+      "selection": {
+        "selected_model": "global_diagonal",
+        "selected_structure_forward_residual_px": 0.04405601695179939,
+        "reason": "global X/Y refit from existing distributed points after fresh SIFT matching remained sparse"
+      },
+      "candidate_note": "could not calibrate after fresh feature retries: fewer than six distributed structural point pairs"
+    }
+  },
+  "failures": []
+}

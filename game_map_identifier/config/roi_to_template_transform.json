@@ -52,9 +52,9 @@
         315.813
       ]
     ],
-    "unknown_image": null,
-    "template_image": "data/templates/first_floor/map_04_1st.png",
-    "app_config": "config/config.json",
+    "unknown_image": "assets\\calibration_unknown\\roi_to_template_unknown.png",
+    "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\一楼\\map_04_1st.png",
+    "app_config": "config\\config_topology.json",
     "created_at": "20260702_002104_418"
   }
 }

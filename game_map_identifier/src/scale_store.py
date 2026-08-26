@@ -18,6 +18,37 @@ class SavedScale:
     detail: str = ""
 
 
+def scale_profile_app_config(app_config: Mapping[str, Any], profile_key: str) -> dict[str, Any]:
+    """Return a scale-storage view isolated for one recognition profile."""
+    result = dict(app_config)
+    if str(profile_key).strip().lower() != "nightmare":
+        return result
+    result.pop("semantic_cv_per_layout_scales", None)
+    result.pop("semantic_cv_fixed_scale", None)
+    result["semantic_cv_per_layout_scale_path"] = str(
+        app_config.get(
+            "nightmare_semantic_cv_per_layout_scale_path",
+            "config/nightmare_per_layout_semantic_cv_scales.json",
+        )
+    )
+    result["semantic_cv_confirmed_scale_path"] = str(
+        app_config.get(
+            "nightmare_semantic_cv_confirmed_scale_path",
+            "config/nightmare_confirmed_semantic_cv_scales.json",
+        )
+    )
+    result["semantic_cv_estimated_scale_ranges_path"] = str(
+        app_config.get(
+            "nightmare_semantic_cv_estimated_scale_ranges_path",
+            "config/nightmare_estimated_semantic_cv_scale_ranges.json",
+        )
+    )
+    result["semantic_cv_estimated_scale_ranges_required"] = bool(
+        app_config.get("nightmare_semantic_cv_estimated_scale_ranges_required", True)
+    )
+    return result
+
+
 def _config_path(root_dir: Path, app_config: Mapping[str, Any], key: str, default: str) -> Path:
     raw = str(app_config.get(key, default)).strip() or default
     path = Path(raw)
@@ -108,10 +139,11 @@ def scale_resolution_display(app_config: Mapping[str, Any], record: SavedScale) 
 
 def _map_sort_key(map_id: str) -> tuple[int, int, str]:
     normalized = str(map_id).strip().lower()
-    match = re.fullmatch(r"map_(\d+)_(1st|2nd)", normalized)
+    match = re.fullmatch(r"(?:map|nightmare)_(\d+)_(b1|1st|2nd)", normalized)
     if match is None:
         return (10**9, 10**9, normalized)
-    return (int(match.group(1)), 0 if match.group(2) == "1st" else 1, normalized)
+    floor_order = {"b1": 0, "1st": 1, "2nd": 2}
+    return (int(match.group(1)), floor_order[match.group(2)], normalized)
 
 
 def _latest_active_records(

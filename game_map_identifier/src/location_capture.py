@@ -9,6 +9,7 @@ from .capture import (
     capture_fixed_roi,
     grab_screen_roi,
     resolve_game_capture_target,
+    scale_reference_local_roi,
     scale_reference_roi,
 )
 from .config import roi_from_app
@@ -40,6 +41,15 @@ def scale_location_reference_roi(
     return scale_reference_roi(roi, reference_size=reference_size, target_size=target_size)
 
 
+def scale_location_local_roi(
+    roi: tuple[int, int, int, int],
+    *,
+    reference_size: tuple[int, int],
+    target_size: tuple[int, int],
+) -> tuple[int, int, int, int]:
+    return scale_reference_local_roi(roi, reference_size=reference_size, target_size=target_size)
+
+
 def capture_location_roi(
     app_config: Mapping[str, Any],
     *,
@@ -61,7 +71,7 @@ def capture_location_roi(
         reference_size=reference_size,
         target_size=(target_w, target_h),
     )
-    scaled_map_roi = scale_location_reference_roi(
+    scaled_map_roi = scale_location_local_roi(
         map_roi,
         reference_size=reference_size,
         target_size=(target_w, target_h),
@@ -81,4 +91,12 @@ def capture_location_roi(
         target_size=target.size,
         reference_size=reference_size,
     )
-    return capture, crop_roi(image, scaled_map_roi, map_roi_key), scaled_map_roi
+    map_x, map_y, map_width, map_height = scaled_map_roi
+    overflow_x = map_x + map_width - image.shape[1]
+    overflow_y = map_y + map_height - image.shape[0]
+    if 0 < overflow_x <= 2:
+        map_width -= overflow_x
+    if 0 < overflow_y <= 2:
+        map_height -= overflow_y
+    adjusted_map_roi = (map_x, map_y, map_width, map_height)
+    return capture, crop_roi(image, adjusted_map_roi, map_roi_key), adjusted_map_roi

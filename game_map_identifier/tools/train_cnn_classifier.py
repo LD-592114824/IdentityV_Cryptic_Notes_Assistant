@@ -25,10 +25,12 @@ from src.cnn_classifier import (
     read_labelled_samples,
     save_cnn_info,
 )
+from src.recognition_profiles import DIFFICULTY_LABELS, NIGHTMARE_LABELS, get_recognition_profile
 from src.utils import imread_unicode
 
 
-CNN_TRAINING_MAP_IDS = frozenset(f"map_{index:02d}" for index in range(1, 23))
+CNN_TRAINING_MAP_IDS = frozenset(DIFFICULTY_LABELS)
+NIGHTMARE_CNN_TRAINING_MAP_IDS = frozenset(NIGHTMARE_LABELS)
 
 
 def stratified_split(samples: list[tuple[str, Path]], val_ratio: float, seed: int) -> tuple[list[tuple[str, Path]], list[tuple[str, Path]]]:
@@ -171,13 +173,19 @@ def evaluate(model: nn.Module, loader: DataLoader, labels: list[str], device: to
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Train a lightweight CNN map classifier.")
-    parser.add_argument("--manifest", default=str(ROOT / "config" / "screenshot_samples.json"))
-    parser.add_argument("--checkpoint", default=str(ROOT / "models" / "map_cnn.pt"))
-    parser.add_argument("--info", default=str(ROOT / "models" / "map_cnn_info.json"))
+    parser.add_argument("--profile", default="difficulty", choices=("difficulty", "nightmare"))
+    parser.add_argument("--manifest", default=None)
+    parser.add_argument("--checkpoint", default=None)
+    parser.add_argument("--info", default=None)
     parser.add_argument("--width", type=int, default=DEFAULT_CNN_IMAGE_SIZE[0])
     parser.add_argument("--height", type=int, default=DEFAULT_CNN_IMAGE_SIZE[1])
-    parser.add_argument("--arch", default=DEFAULT_CNN_ARCHITECTURE, choices=["small_cnn", "resnet18"])
-    parser.add_argument("--pretrained", action="store_true", help="Use ImageNet pretrained weights when the selected architecture supports it.")
+    parser.add_argument("--arch", default=None, choices=["small_cnn", "resnet18"])
+    parser.add_argument(
+        "--pretrained",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Use pretrained weights; defaults to the selected profile's current architecture setting.",
+    )
     parser.add_argument("--epochs", type=int, default=35)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument(
@@ -192,6 +200,12 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=20260627)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = parser.parse_args()
+    profile = get_recognition_profile(args.profile)
+    architecture = str(args.arch or profile.architecture)
+    pretrained = profile.pretrained if args.pretrained is None else bool(args.pretrained)
+    manifest_path = Path(args.manifest) if args.manifest else profile.manifest_path(ROOT)
+    checkpoint_path = Path(args.checkpoint) if args.checkpoint else profile.checkpoint_path(ROOT)
+    info_path = Path(args.info) if args.info else profile.info_path(ROOT)
 
     random.seed(args.seed)
     np.random.seed(args.seed)
@@ -200,18 +214,21 @@ def main() -> int:
         torch.cuda.manual_seed_all(args.seed)
         torch.backends.cudnn.benchmark = True
 
-    all_samples = read_labelled_samples(ROOT, Path(args.manifest))
-    samples = [(label, path) for label, path in all_samples if label in CNN_TRAINING_MAP_IDS]
+    all_samples = read_labelled_samples(ROOT, manifest_path)
+    expected_labels = frozenset(profile.labels)
+    samples = [(label, path) for label, path in all_samples if label in expected_labels]
     excluded_count = len(all_samples) - len(samples)
     if not samples:
-        raise RuntimeError("no CNN training samples found for map_01 through map_22")
+        raise RuntimeError(f"no CNN training samples found for profile {profile.key!r} in {manifest_path}")
     labels = sorted({label for label, _path in samples})
-    if labels != sorted(CNN_TRAINING_MAP_IDS):
-        missing = sorted(CNN_TRAINING_MAP_IDS - set(labels))
-        raise RuntimeError(f"missing CNN training labels: {missing}")
+    if labels != sorted(expected_labels):
+        missing = sorted(expected_labels - set(labels))
+        raise RuntimeError(f"missing CNN training labels for profile {profile.key!r}: {missing}")
     label_to_idx = {label: idx for idx, label in enumerate(labels)}
     counts = Counter(label for label, _path in samples)
-    print(f"Samples: {len(samples)} (excluded extended-layout samples: {excluded_count})")
+    print(f"Profile: {profile.key} ({profile.display_name})")
+    print(f"Entry: {profile.entry_floor} / {profile.entry_door}; floors: {', '.join(profile.floors)}")
+    print(f"Samples: {len(samples)} (excluded samples from other profiles: {excluded_count})")
     for label in labels:
         print(f"  {label}: {counts[label]}")
 
@@ -232,13 +249,12 @@ def main() -> int:
     val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, **loader_kwargs)
 
     device = torch.device(args.device)
-    model = create_cnn_model(len(labels), args.arch, pretrained=args.pretrained).to(device)
+    model = create_cnn_model(len(labels), architecture, pretrained=pretrained).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, args.epochs))
     criterion = nn.CrossEntropyLoss(label_smoothing=0.04)
 
     best = {"accuracy": -1.0, "top3_accuracy": 0.0, "loss": 0.0, "per_label": {}}
-    checkpoint_path = Path(args.checkpoint)
     checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
 
     print(f"Device: {device}")
@@ -275,8 +291,12 @@ def main() -> int:
                     "image_size": image_size,
                     "mean": mean.tolist(),
                     "std": std.tolist(),
-                    "architecture": args.arch,
-                    "pretrained": bool(args.pretrained),
+                    "architecture": architecture,
+                    "pretrained": pretrained,
+                    "profile": profile.key,
+                    "entry_floor": profile.entry_floor,
+                    "entry_door": profile.entry_door,
+                    "floors": list(profile.floors),
                     "epoch": epoch,
                     "val_accuracy": val_eval["accuracy"],
                     "val_top3_accuracy": val_eval["top3_accuracy"],
@@ -290,19 +310,23 @@ def main() -> int:
         print(f"  {label}: {best['per_label'].get(label, 0.0):.3f}")
 
     save_cnn_info(
-        Path(args.info),
-        CNNModelInfo(labels=labels, image_size=image_size, mean=mean.tolist(), std=std.tolist(), architecture=args.arch),
+        info_path,
+        CNNModelInfo(labels=labels, image_size=image_size, mean=mean.tolist(), std=std.tolist(), architecture=architecture),
         extra={
             "best_val_accuracy": best["accuracy"],
             "best_val_top3_accuracy": best["top3_accuracy"],
             "best_val_per_label": best["per_label"],
             "sample_count": len(samples),
             "epochs": args.epochs,
-            "pretrained": bool(args.pretrained),
+            "pretrained": pretrained,
+            "profile": profile.key,
+            "entry_floor": profile.entry_floor,
+            "entry_door": profile.entry_door,
+            "floors": list(profile.floors),
         },
     )
     print(f"Saved checkpoint: {checkpoint_path}")
-    print(f"Saved info:       {Path(args.info)}")
+    print(f"Saved info:       {info_path}")
     return 0
 
 

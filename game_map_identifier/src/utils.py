@@ -12,11 +12,9 @@ ROI = Tuple[int, int, int, int]
 
 
 def setup_logging(level: int = logging.INFO) -> None:
-    logging.basicConfig(
-        level=level,
-        format="%(asctime)s [%(levelname)s] %(message)s",
-        datefmt="%H:%M:%S",
-    )
+    from .runtime_diagnostics import initialize_runtime_diagnostics
+
+    initialize_runtime_diagnostics(level)
 
 
 def ensure_dir(path: Path) -> Path:
