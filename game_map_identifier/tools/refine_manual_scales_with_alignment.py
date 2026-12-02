@@ -57,7 +57,6 @@ def _search_one(scale: float, processed, observation, cfg: dict, bbox: tuple[int
             "top_k": 8,
             "candidate_pool_size": 16,
             "candidate_border_padding": 256,
-            "geometric_review_enabled": True,
             "enable_particle_filter": False,
         }
     )
@@ -74,8 +73,6 @@ def _search_one(scale: float, processed, observation, cfg: dict, bbox: tuple[int
         "scale": float(scale),
         "failed": False,
         "alignment_score": float(best.score),
-        "stage1_score": float(best.stage1_score) if best.stage1_score is not None else None,
-        "review_score": float(best.review_score) if best.review_score is not None else None,
         "alignment_margin": float(best.score - runner_up),
         "best_position_processed_template": [int(result.best_position[0]), int(result.best_position[1])],
         "display_translation": [tx, ty],

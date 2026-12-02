@@ -21,7 +21,9 @@ class SavedScale:
 def scale_profile_app_config(app_config: Mapping[str, Any], profile_key: str) -> dict[str, Any]:
     """Return a scale-storage view isolated for one recognition profile."""
     result = dict(app_config)
-    if str(profile_key).strip().lower() != "nightmare":
+    profile = str(profile_key).strip().lower()
+    result["semantic_cv_scale_profile"] = profile
+    if profile != "nightmare":
         return result
     result.pop("semantic_cv_per_layout_scales", None)
     result.pop("semantic_cv_fixed_scale", None)
@@ -46,6 +48,19 @@ def scale_profile_app_config(app_config: Mapping[str, Any], profile_key: str) ->
     result["semantic_cv_estimated_scale_ranges_required"] = bool(
         app_config.get("nightmare_semantic_cv_estimated_scale_ranges_required", True)
     )
+    result["semantic_cv_unconfigured_base_scale_min"] = float(
+        app_config.get("nightmare_semantic_cv_unconfigured_base_scale_min", 0.8)
+    )
+    result["semantic_cv_unconfigured_base_scale_max"] = float(
+        app_config.get("nightmare_semantic_cv_unconfigured_base_scale_max", 1.6)
+    )
+    floor_ranges = app_config.get("nightmare_semantic_cv_unconfigured_scale_ranges")
+    if isinstance(floor_ranges, dict):
+        shared_ranges = result.get("semantic_cv_unconfigured_scale_ranges")
+        result["semantic_cv_unconfigured_scale_ranges"] = {
+            **(shared_ranges if isinstance(shared_ranges, dict) else {}),
+            **floor_ranges,
+        }
     return result
 
 

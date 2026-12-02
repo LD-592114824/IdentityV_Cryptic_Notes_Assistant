@@ -7,7 +7,8 @@ import numpy as np
 
 from .cnn_classifier import OpenCVDNNClassifier, TorchCNNClassifier
 from .cnn_sample_capture import capture_scaled_cnn_recognition_roi
-from .recognition_profiles import RecognitionProfile, get_recognition_profile
+from .recognition_profiles import RecognitionProfile, canonical_profile_label, get_recognition_profile
+from .nightmare_layout_catalog import nightmare_runtime_label
 
 
 class CNNRecognitionService:
@@ -28,11 +29,12 @@ class CNNRecognitionService:
                 f"missing {profile.display_name} CNN model; expected {onnx_path} and {info_path}, "
                 f"or {checkpoint_path} and {info_path}"
             )
-        model_labels = tuple(self.classifier.info.labels)
-        if model_labels != profile.labels:
+        model_labels = tuple(canonical_profile_label(profile, label) for label in self.classifier.info.labels)
+        missing_profile_labels = [label for label in profile.labels if label not in model_labels]
+        if missing_profile_labels:
             raise RuntimeError(
-                f"CNN model labels do not match profile {profile.key!r}: "
-                f"expected {list(profile.labels)}, got {list(model_labels)}"
+                f"CNN model labels do not cover profile {profile.key!r}: "
+                f"missing {missing_profile_labels}, got {list(model_labels)}"
             )
 
     @classmethod
@@ -40,9 +42,14 @@ class CNNRecognitionService:
         return cls(root, get_recognition_profile(profile_name), device=device)
 
     def predict_proba(self, image: np.ndarray) -> list[tuple[str, float]]:
-        return self.classifier.predict_proba(image)
+        normalized: dict[str, float] = {}
+        for raw_label, probability in self.classifier.predict_proba(image):
+            label = canonical_profile_label(self.profile, raw_label)
+            if self.profile.key == "nightmare":
+                label = nightmare_runtime_label(label)
+            normalized[label] = max(float(probability), normalized.get(label, 0.0))
+        return sorted(normalized.items(), key=lambda item: item[1], reverse=True)
 
     def capture_and_predict(self, app_config: Mapping[str, Any] | None = None):
         capture, roi = capture_scaled_cnn_recognition_roi(app_config)
         return capture, roi, self.predict_proba(roi)
-

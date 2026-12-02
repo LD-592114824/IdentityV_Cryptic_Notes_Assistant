@@ -14,6 +14,11 @@ from .config import roi_from_app
 
 ROI = Tuple[int, int, int, int]
 
+# The desktop assistant and the legacy developer launcher both contain the
+# game's name. Never let either supply the client size used to scale map ROIs.
+# This protection must apply to legacy-mode capture too, not just phosphorosis.
+GAME_WINDOW_EXCLUDED_TITLES = ('摸金助手', '摸金工具', '地图识别工具', 'SampleLabeler')
+
 
 class CaptureError(RuntimeError):
     """Raised when screen capture cannot be completed."""
@@ -30,6 +35,7 @@ class CaptureTarget:
     mode: str
     window_title: str = ""
     message: str = ""
+    hwnd: int = 0
 
     @property
     def size(self) -> tuple[int, int]:
@@ -70,8 +76,8 @@ def _virtual_screen_bounds() -> ROI:
         )
 
 
-def validate_screen_roi(roi: ROI) -> None:
-    screen_left, screen_top, screen_w, screen_h = _virtual_screen_bounds()
+def _validate_screen_roi_in_bounds(roi: ROI, bounds: ROI) -> None:
+    screen_left, screen_top, screen_w, screen_h = bounds
     x, y, w, h = roi
     if w <= 0 or h <= 0:
         raise CaptureError(f"invalid capture ROI: {roi}")
@@ -82,13 +88,19 @@ def validate_screen_roi(roi: ROI) -> None:
         )
 
 
+def validate_screen_roi(roi: ROI) -> None:
+    _validate_screen_roi_in_bounds(roi, _virtual_screen_bounds())
+
+
 def grab_screen_roi(roi: ROI) -> np.ndarray:
-    validate_screen_roi(roi)
     x, y, w, h = roi
     with mss.mss() as sct:
+        monitor = sct.monitors[0]
+        _validate_screen_roi_in_bounds(roi, tuple(int(monitor[k]) for k in ("left", "top", "width", "height")))
         shot = sct.grab({"left": x, "top": y, "width": w, "height": h})
-        frame = np.array(shot, dtype=np.uint8)
-    return cv2.cvtColor(frame, cv2.COLOR_BGRA2BGR)
+        # MSS owns this BGRA buffer until conversion completes. cvtColor
+        # returns the independent BGR frame; no intermediate BGRA copy.
+        return cv2.cvtColor(np.asarray(shot, dtype=np.uint8), cv2.COLOR_BGRA2BGR)
 
 
 def reference_canvas_transform(
@@ -248,6 +260,8 @@ def _find_game_client_window(app_config: Mapping[str, Any]) -> Optional[CaptureT
     _mode, title_candidates, process_candidates, minimum = _window_settings(app_config)
     user32 = ctypes.windll.user32
     results: list[CaptureTarget] = []
+    excluded = (*GAME_WINDOW_EXCLUDED_TITLES,
+                *_as_strings(app_config.get("game_window_excluded_title_fragments")))
     callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 
     @callback_type
@@ -260,6 +274,8 @@ def _find_game_client_window(app_config: Mapping[str, Any]) -> Optional[CaptureT
         title_buffer = ctypes.create_unicode_buffer(title_length + 1)
         user32.GetWindowTextW(hwnd, title_buffer, title_length + 1)
         title = title_buffer.value.strip()
+        if any(fragment.lower() in title.lower() for fragment in excluded):
+            return True
         client = _client_rect_for_window(int(hwnd))
         if not title or client is None or client[2] < minimum[0] or client[3] < minimum[1]:
             return True
@@ -269,7 +285,7 @@ def _find_game_client_window(app_config: Mapping[str, Any]) -> Optional[CaptureT
         process_match = bool(process_candidates) and _process_basename(int(pid.value)) in process_candidates
         if not title_match and not process_match:
             return True
-        results.append(CaptureTarget(*client, mode="game_client", window_title=title))
+        results.append(CaptureTarget(*client, mode="game_client", window_title=title, hwnd=int(hwnd)))
         return True
 
     user32.EnumWindows(enumerate_window, 0)
@@ -293,6 +309,7 @@ def resolve_game_capture_target(
                 target.height,
                 target.mode,
                 target.window_title,
+                hwnd=target.hwnd,
                 message=(
                     f"game client detected: {target.window_title} "
                     f"({target.width}x{target.height}); reference {reference_size[0]}x{reference_size[1]}"

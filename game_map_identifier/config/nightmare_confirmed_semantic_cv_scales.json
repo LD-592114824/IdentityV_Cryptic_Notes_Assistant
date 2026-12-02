@@ -3,430 +3,2102 @@
   "layouts": {
     "nightmare_10_2nd": {
       "1474x1332": {
-        "scale": 0.6468247771263123,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "a6aebe0a3e3db3d1e6f744401b0b261aab68902dcf6d0cfad57e86bbaf2ad6e1",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T15:18:56+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_07_b1": {
       "1474x1332": {
-        "scale": 2.2018769551616266,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "0ab30e648482fe58daaff3666966596d1add15d2ebec5cc6a401394bb56ceeb9",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T02:13:08+0800"
-      },
-      "1106x999": {
-        "scale": 2.989839792251587,
-        "roi_size": [
-          1106,
-          999
-        ],
-        "confirmed_at": "2026-08-26T00:48:33+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_07_1st": {
       "1474x1332": {
-        "scale": 0.8273461397583486,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "fbbe0cf6414efd297584788dfb7dabf1f4e763ac224fe32f3e92c6608bbdc3c1",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T02:13:08+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_07_2nd": {
       "1474x1332": {
-        "scale": 1.554525316703861,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "2f72454e5c8ea13d5d9dcc180aa07cc7c1214f9cd325d28a8f08638f7894dc62",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T02:13:08+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_03_2nd": {
       "1474x1332": {
-        "scale": 0.8740003705024719,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "ab7da0338fc80cd1c4f80aa23048c3c98b451d6ac0821723dac0ecfaa33554df",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T02:21:13+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_08_2nd": {
       "1474x1332": {
-        "scale": 1.6000016927719116,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "fbcee69c2417e2906c668b03e8d96a4913b00b8c30869f9f57cea3f16bca70cd",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T02:27:51+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_08_1st": {
       "1474x1332": {
-        "scale": 1.5258994102478027,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "28f0b6c6b57c1d7f36394c2008579f02770264534d2122655395a0655fe15a3d",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T17:28:37+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_11_2nd": {
       "1474x1332": {
-        "scale": 0.9267502427101135,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "0b2b7f199732d62807e141f28ed6a3472d65b39a48328f07c61cec5886150e0c",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T03:14:05+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_11_1st": {
       "1474x1332": {
-        "scale": 0.8778002262115479,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "6722eb2f6d3f4f072c089b03d38cb9ad04a054873208c2f75bb434b9dbb8061d",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T03:17:24+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_11_b1": {
       "1474x1332": {
-        "scale": 0.9230499863624573,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "e435d049705acfd33a02561274b92098cc5baf37ae36b650ed29fafb2d6da4f9",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T15:08:56+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_10_1st": {
       "1474x1332": {
-        "scale": 0.8778002262115479,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "e4b75521544fce5bf8ce5373be45925f5b84397a4c277f4ea4cd15d8738ebeae",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T11:24:31+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_10_b1": {
       "1474x1332": {
-        "scale": 1.9960492849349976,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "517ab3b2bd2c2e4998be71db39b47ae06d2918777f7cefa9aa1a8bfaf9be7c46",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T20:10:19+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_03_1st": {
       "1474x1332": {
-        "scale": 0.8304250240325928,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "57dda7708cfbe78a3991c8620926e34810d5a1cc0821c33e85f69ee97d58f798",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T15:13:02+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_03_b1": {
       "1474x1332": {
-        "scale": 2.4022531509399414,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "720de66c886c585423db8501801401d362ae3b7eae221456fe16fb08f80efce7",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T15:14:53+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_05_2nd": {
       "1474x1332": {
-        "scale": 0.9491751194000244,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "fb5b826b101018638908de35701f663321db3cda2e276e842320573b0b17863b",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T15:22:52+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_05_1st": {
       "1474x1332": {
-        "scale": 0.8899999856948853,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "50c1e0f74de287391d1097b57c6a2b4a404202d46622851d21f9fc59ef4cc98e",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T15:27:35+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_05_b1": {
       "1474x1332": {
-        "scale": 1.0292248725891113,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "e27cd5bf28fb9af66b1d232cfdd1d9039e3077595f6c30347838e2e8163adaac",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T15:31:05+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_06_2nd": {
       "1474x1332": {
-        "scale": 0.815700113773346,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "bde46097b9aa0cafdb7a52dc66cbf0b11af5afebf3df13b75ae7add2412727f9",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T15:44:16+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_06_1st": {
       "1474x1332": {
-        "scale": 0.8075999617576599,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "def5ac90a3d35419850433642c84c79c3456f4867f76f5ae150d7059dfcbe684",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T15:48:12+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_06_b1": {
       "1474x1332": {
-        "scale": 2.0117506980895996,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "6135cb0c1e0aafdedf9c504485c9e28fa43dc2ae619eee927873aea539b93ed6",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T15:51:58+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_08_b1": {
       "1474x1332": {
-        "scale": 1.9880493879318237,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "534643e1c51f5a6f86a919f5c805d67c960197c98fb746c697a813b613a0165b",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T17:26:46+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_01_2nd": {
       "1474x1332": {
-        "scale": 1.8273743391036987,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "e7d02118869af3832c00b3482b9d1f78f90273e6ffaa30f2de412cf715e5cf76",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T21:18:56+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_01_1st": {
       "1474x1332": {
-        "scale": 1.6045745611190796,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "5cd391377e9ce9bced0ed6f34f6de81666af2e4af1893c46f0f82a591daff6b1",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T21:21:27+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_01_b1": {
       "1474x1332": {
-        "scale": 1.7864242792129517,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "af6fc96d9b85b280b396661ac146f3f7fc204006f018aff1634b503306ff0e45",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T21:26:45+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_13_2nd": {
       "1474x1332": {
-        "scale": 0.9094997048377991,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "081792ffcdba35ccadc5474449f583a55076f60ec01d8022b09e6d83d63b10c7",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T22:13:38+0800"
-      },
-      "1106x999": {
-        "scale": 1.2137351036071777,
-        "roi_size": [
-          1106,
-          999
-        ],
-        "confirmed_at": "2026-08-25T02:26:58+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_13_1st": {
       "1474x1332": {
-        "scale": 0.8271001577377319,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "6e0db2cfbb553435be53804065a72b6c521fe373ff7a3564be17bfe24f32c983",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T22:15:13+0800"
-      },
-      "1106x999": {
-        "scale": 1.1025546789169312,
-        "roi_size": [
-          1106,
-          999
-        ],
-        "confirmed_at": "2026-08-25T02:37:07+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_12_2nd": {
       "1474x1332": {
-        "scale": 1.2019304070781196,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "14b10f9efcda9a59e1e736562315708a8570cd835029c21833a17681e9d3fc51",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T23:30:00+0800",
-        "source": "visual_review_confirmed_current_session_20260822_224836"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_13_b1": {
       "1474x1332": {
-        "scale": 1.518478840033911,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "3e5b81033b23ada4b7acb4b22190ecb6f6fc2e816e328ab3038d37daf65ee35a",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T22:32:00+0800",
-        "source": "visual_review_confirmed_current_session_20260822_221843"
-      },
-      "1106x999": {
-        "scale": 2.0314977169036865,
-        "roi_size": [
-          1106,
-          999
-        ],
-        "confirmed_at": "2026-08-25T02:57:00+0800",
-        "source": "visual_review_confirmed_independent_wide_range_search_20260825_023551"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_12_b1": {
       "1474x1332": {
-        "scale": 1.6235005855560303,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "b26e2fa9a03cd1623c23181a5aef680825e55fd7d0a1408cfd9d04a0a0e4b9d0",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T22:53:15+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_12_1st": {
       "1474x1332": {
-        "scale": 0.9257751703262329,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "fce0570d8bc9d0fd77040fde198b258b7d79ec8249f96f3ae5102f41d31b895a",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-22T22:55:53+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_04_2nd": {
       "1474x1332": {
-        "scale": 0.7725001573562622,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "90056a9c2c8e94011544133cc02d2870d1ca93afe93ab821ed36b7d41543d8c4",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-23T11:12:00+0800",
-        "source": "visual_review_confirmed_latest_session_20260823"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_04_1st": {
       "1474x1332": {
-        "scale": 0.7340002059936523,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "bc88b31d768e40acae090fbd593b592cea28e2646e1d584ae6591990fe4e8137",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-23T11:12:00+0800",
-        "source": "visual_review_confirmed_latest_session_20260823"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_04_b1": {
       "1474x1332": {
-        "scale": 2.064502477645874,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "823edf9b50059689bfed126a248a4ceedb234dd5d638db10dd7c3a8b37a26bc7",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-23T11:12:00+0800",
-        "source": "visual_review_confirmed_latest_session_20260823"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_02_2nd": {
       "1474x1332": {
-        "scale": 1.6193994283676147,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "0a13e253ed487690191f5c491c4fe1e92544923cfd687675033099cdc0d41720",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-23T15:41:26+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_02_1st": {
       "1474x1332": {
-        "scale": 1.532724380493164,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "896212d3a26ee2894b625f986186308eb6ad20bc42f45a1c267f49f8b6f74ecb",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-23T15:44:32+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_02_b1": {
       "1474x1332": {
-        "scale": 1.8276758193969727,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "0876e7038e6a00ba0b920d68aaf7065f43ebc3e4afd7326e1df379467ae7038c",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-23T15:46:08+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_09_2nd": {
       "1474x1332": {
-        "scale": 1.0507748126983643,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "a59b1e24720463192ca281873106f0d85de32bb0026976d7bbfcd1152aca1422",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-24T23:56:36+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_09_1st": {
       "1474x1332": {
-        "scale": 0.9834001660346985,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "91d04e00e55a9935e2136ea99c7f8828add4996555daf21b30c4b724a0bb6ff0",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-24T23:57:59+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     },
     "nightmare_09_b1": {
       "1474x1332": {
-        "scale": 1.360999584197998,
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "5eaf384ebc34f4a4b2e426b96ddb1550e6cc749ca81fa682ded95a76d53b1cb1",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
         "roi_size": [
           1474,
           1332
         ],
-        "confirmed_at": "2026-08-25T00:00:36+0800"
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_18_2nd": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "d4042f2b023fa95e1ea427c7e3a39e19c1df830455ac47be47ed122dd8943c80",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_18_1st": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "24f9c6074f051f530ac647e2d3060167da8a1d291523c8f294eaf3cec652220e",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_18_b1": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "97ee10057471882a33bd1bdd33ea7d16b38799fbf74ee7a2e0229a64e7ee3fdc",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_17_2nd": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "59d843a53fd9b9d413574d4a7ec5b2c9034dfdbd82489a3b16c63f95df70a788",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_17_1st": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "467cb478d46029c39bb3475182a809bc2914bad0bba80a383ebfdf7020767950",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_16_2nd": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "aef8b840a32a9fa607a1ec9647cf929a5f01cad9461ab7afc462aa0bc77d6a3e",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_16_1st": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "5214f3aba9512638390e6ac483d422c13b81980ccc84967a6d65bff7d58587d8",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_16_b1": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "167110c6e4b007c340c23fe6f4d1f920a11fec71237c7ce62f9a524d9dfe8963",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_14_2nd": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "c44dc84d51a8b0e3215b6ef0b242724c1bdc6b067fdb55b36b878467d8a17827",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_14_1st": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "bcfc898038b4ba19dd62c733a98ca7ed751fcbef380c27c7f332e407cdd3aacc",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_14_b1": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "2902660000a788ce93b0f0211cb4b0daed99a96ac9b05a6053637900c0743bb5",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_17_b1": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "78f425f71a2922097de045ae86149515ecf85f90e4504c7bef96169e3f256467",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_15_2nd": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "6f88345e335dc3ccd78085b824b19c54340c3a8675daf662eb1dc4fb3a4ae065",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_15_1st": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "a6c2568c59758e8dbae4cc2e1dc762d38c18fda8e3049b4308292b60d370e155",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_15_b1": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "ab64bd9d0874eaf6715276466e023183d1065a73c42c52008b0e0918aba45a85",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_19_1st": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "7f2520ddc8b94a55f6e405558a1341d1ddc7e2f94f16f30590fb7236022b53e6",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_22_b1": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "c54e4c0f3f7d5555220a8437de0750b9b00a513552d0725bb9760f70b52e42b7",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_24_b1": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "f416ad15c71f2e414e03cc636e486924453786746d2593d914a2d4f616ffd165",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_21_1st": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "2c356b440c2704027368e588c8646b0de258749913ad075fd25d6e6398eb1bc9",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_21_2nd": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "7c8b9492956bd81dff45ea5305685268259135377bc4f1167522bd1b38a98397",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_20_b1": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "a698ee2d5a08b15308e6abd64d086ce311455a2a817cd949910a73f958932330",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_23_b1": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "b11f3d81c31e74fd8ff5f0b89eadff04563bce0af71ecc4e9c80043b44d5f1a6",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_23_1st": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "c3b5d916bc8bbc4ff8c62c55ae9684a23d7fdf4e0b6a214445d9c49d474b5e29",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_23_2nd": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "28617ab253f2dfc3c38e93cb1de05ef507360603b3649329756748b7eee35e88",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_27_b1": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "db6bc1bd777ebc967ccb736a9e30c0b341c8190e70d971e3dcbaa61943c42851",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_27_1st": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "70f354c3175369c69b92b15be02e5bcfeba451f003233c8c88fbbf79e8cdb486",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_27_2nd": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "8feef0f0544af0e7710fcf98a2ba89716c6f30d81ce366c8c69b97b6c3a1a779",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_28_b1": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "38d2589527db53cc06434ca8289ac0a6ec61967b0af288a576f584b7023d4811",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_28_1st": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "f3b9caf7fc6c0c7d9eaf07b3160db440b95224406c00b6fc93c14cebb9c03630",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_28_2nd": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "f45c8e7e0e875591b243b339de0b6beacadfacf7b90f12290f60061e54178c79",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_19_b1": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "376c138b2708aba72ea9314e76acf23a9a03828a9513229e60d7751e33082f78",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_19_2nd": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "7c4685c8d5a0a9d75065311adc092ebd236d5d59dec6e35872875f57d119d9c6",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_20_1st": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "cbcf580723edd3806aefb090554081f32bee3dd051737b1bf2175db543456d78",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_20_2nd": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "a6eadc13c27d3b1209334bf92fcbdea1f996e0f5d94d834241b1229c62edc23d",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": true,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_21_b1": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "b128ee84805ae170fdcf85c7a6fe11f871615e4fd9342699307cc0c0d0a521c9",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_22_1st": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "4d9a40c48405cd2eb24ee6473a328b45c2632f3a2e64c92523e612fe11939f0f",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_22_2nd": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "143528cc2e39f4ae8f076e7e5c1c302b391e5dd9603761aac6b29eed757cce3f",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_24_1st": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "948ad24c33e1fc41360acf1cc479f872fc891b500ab2efcd92ba036cd5c49007",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_24_2nd": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "e8e6061120318a9fb2fd865082a402080c2ab034ac0529795065bd64c00df91e",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_25_b1": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "efedf0186c232e95f69df8a9efb2da1e7b356539c084c3641543da0dd2203fc2",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_25_1st": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "0ae8835856d7258784a418c307bbb9a75957b688634b92b78eb2beac6454f4b4",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_25_2nd": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "552c01ba9a2eacea77baad97d84df2e75954738618a266e5bb3f8d27649efc9a",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_26_b1": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "89406b54e5f8502fd5ef14fc78639ab852063b22ba94dca14e34c09b832b792c",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_26_1st": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "f444a82b851e2936c5374e8bc82238587c79a010a551ef603e6b2553135aa862",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
+      }
+    },
+    "nightmare_26_2nd": {
+      "1474x1332": {
+        "scale": 1.49,
+        "source": "user_approved_new_clean_templates_fixed149_20261108",
+        "template_sha256": "2e21c314a343f43b4d2f4cf8ddd52e8a5f7eef61eb9ad72ab27e8616136e410c",
+        "source_client_size": [
+          2560,
+          1440
+        ],
+        "source_roi_size": [
+          1474,
+          1332
+        ],
+        "updated_at": "2026-11-08T21:32:04.448183+08:00",
+        "knowledge_anchor_eligible": false,
+        "independent_calibration": false,
+        "roi_replay_coverage": false,
+        "review_note": "用户授权全部新底图统一1.490；62/84楼层有离线ROI证据，未覆盖楼层不记作独立标定。",
+        "roi_size": [
+          1474,
+          1332
+        ],
+        "confirmed_at": "2026-11-08T21:32:04.448183+08:00"
       }
     }
   }

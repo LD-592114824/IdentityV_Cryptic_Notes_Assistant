@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "game_mode": "phosphorosis",
+  "scale_roi_to_template": 1.49,
+  "override_authorization": {
+    "date": "2026-11-26",
+    "source": "user_assigned_native_template_scale",
+    "game_floors": [-1, -2, -3, -4]
+  },
+  "reference_client_size": [
+    2560,
+    1440
+  ],
+  "direction": "reference_screenshot_pixels_to_original_template_pixels",
+  "scope": {
+    "difficulties": [
+      "difficulty",
+      "nightmare"
+    ],
+    "map_ids": "all_current_and_future",
+    "game_floors": [
+      -1,
+      -2,
+      -3,
+      -4
+    ]
+  },
+  "authorization": {
+    "date": "2026-11-05",
+    "source": "explicit_user_instruction",
+    "other_maps_status": "user_assigned_not_individually_measured"
+  },
+  "confirmed_measurements": [
+    {
+      "difficulty": "nightmare",
+      "map_id": "12",
+      "game_floor": -2,
+      "scale_roi_to_template": 1.49,
+      "status": "measured_and_user_approved",
+      "template_sha256": "086a9e4ab4cfac4834d04b4a6c7960a4c18fbc7d1d2596541bbf5dce37fa5b3e",
+      "screenshot_sha256": "b959bf3c91c25c120d28d78bb8b638e36fdb0f575e7b84b6bb51161f71ee4022",
+      "independent_wall_validation": {
+        "heldout_rmse_px": 0.5829367018767169,
+        "heldout_max_abs_px": 1.0307351312681021
+      }
+    },
+    {
+      "difficulty": "nightmare",
+      "map_id": "12",
+      "game_floor": -1,
+      "scale_roi_to_template": 1.49,
+      "status": "measured_and_user_approved",
+      "template_sha256": "9e5228c02717673c796645293f266c88df21d648c61246c1c741237c39bada06",
+      "screenshot_sha256": "c2a6323d8c4766159eca3c3eba02b766ed836bab87cd6f0d1981a90e9b4a8b6d",
+      "independent_wall_validation": {
+        "heldout_rmse_px": 0.4888648992394481,
+        "heldout_max_abs_px": 0.7346246625525055
+      }
+    }
+  ],
+  "map_overrides": {
+    "difficulty": {
+      "16": 1.2665,
+      "17": 1.2665,
+      "18": 1.2665,
+      "19": 1.2665,
+      "20": 1.2665,
+      "21": 1.2665,
+      "22": 1.2665,
+      "23": 1.2665,
+      "24": 1.2665,
+      "25": 1.2665
+    },
+    "nightmare": {
+      "16": 1.2665,
+      "17": 1.2665,
+      "18": 1.2665,
+      "19": 1.2665,
+      "20": 1.2665
+    }
+  }
+}

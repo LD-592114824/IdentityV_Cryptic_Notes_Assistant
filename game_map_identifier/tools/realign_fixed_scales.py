@@ -61,7 +61,6 @@ def _align(map_id: str, item: dict, cfg: dict, processed_dir: Path) -> dict:
             "top_k": 8,
             "candidate_pool_size": 48,
             "candidate_border_padding": 256,
-            "geometric_review_enabled": True,
             "enable_particle_filter": False,
         }
     )

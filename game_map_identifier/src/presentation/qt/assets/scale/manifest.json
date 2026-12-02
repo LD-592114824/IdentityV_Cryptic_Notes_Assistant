@@ -1,0 +1,185 @@
+{
+  "fileKey": "dchsYzVwW1ohqM44o0crHL",
+  "date": "2026-10-04",
+  "sources": [
+    "53:518",
+    "53:894",
+    "18:108"
+  ],
+  "assets": [
+    {
+      "filename": "current_img.svg",
+      "figmaCodeName": "img",
+      "sourceNode": "53:518",
+      "url": "https://www.figma.com/api/mcp/asset/e0b81287-f8b7-4515-af61-b0628a02f78c.svg"
+    },
+    {
+      "filename": "current_img1.svg",
+      "figmaCodeName": "img1",
+      "sourceNode": "53:518",
+      "url": "https://www.figma.com/api/mcp/asset/83a5f997-d0fc-4d52-a121-fc7adbbd0dd8.svg"
+    },
+    {
+      "filename": "current_imgHotkeys.svg",
+      "figmaCodeName": "imgHotkeys",
+      "sourceNode": "53:518",
+      "url": "https://www.figma.com/api/mcp/asset/0e6fa985-559e-4237-9430-049ac41ffa3b.svg"
+    },
+    {
+      "filename": "current_imgMapKey.svg",
+      "figmaCodeName": "imgMapKey",
+      "sourceNode": "53:518",
+      "url": "https://www.figma.com/api/mcp/asset/d0c2f027-458b-4488-9e6d-889cd2e08362.svg"
+    },
+    {
+      "filename": "current_imgScale.svg",
+      "figmaCodeName": "imgScale",
+      "sourceNode": "53:518",
+      "url": "https://www.figma.com/api/mcp/asset/77271b0d-5941-4920-ba98-0780a9b024f0.svg"
+    },
+    {
+      "filename": "current_imgCache.svg",
+      "figmaCodeName": "imgCache",
+      "sourceNode": "53:518",
+      "url": "https://www.figma.com/api/mcp/asset/03e18496-7824-4e40-bb17-1c3522e33622.svg"
+    },
+    {
+      "filename": "current_imgRoute.svg",
+      "figmaCodeName": "imgRoute",
+      "sourceNode": "53:518",
+      "url": "https://www.figma.com/api/mcp/asset/65fca509-551b-4df4-b6d2-286358e25280.svg"
+    },
+    {
+      "filename": "current_img2.svg",
+      "figmaCodeName": "img2",
+      "sourceNode": "53:518",
+      "url": "https://www.figma.com/api/mcp/asset/753b5fc9-806e-45a7-b60b-9fd1cab2a510.svg"
+    },
+    {
+      "filename": "current_img3.svg",
+      "figmaCodeName": "img3",
+      "sourceNode": "53:518",
+      "url": "https://www.figma.com/api/mcp/asset/d39ab3fb-96f0-4c29-b3ca-8842b9f60cbe.svg"
+    },
+    {
+      "filename": "current_img4.svg",
+      "figmaCodeName": "img4",
+      "sourceNode": "53:518",
+      "url": "https://www.figma.com/api/mcp/asset/63e51641-e6cf-4d5c-b46d-1fd98565565f.svg"
+    },
+    {
+      "filename": "current_imgScale1.svg",
+      "figmaCodeName": "imgScale1",
+      "sourceNode": "53:518",
+      "url": "https://www.figma.com/api/mcp/asset/2f2453a6-54dc-4c9f-b222-d6895464417f.svg"
+    },
+    {
+      "filename": "current_img5.svg",
+      "figmaCodeName": "img5",
+      "sourceNode": "53:518",
+      "url": "https://www.figma.com/api/mcp/asset/a30ba465-7ac3-44a3-a6bb-780d53075577.svg"
+    },
+    {
+      "filename": "current_img6.svg",
+      "figmaCodeName": "img6",
+      "sourceNode": "53:518",
+      "url": "https://www.figma.com/api/mcp/asset/b022a0a0-8d94-43e9-955d-c1fd336c5e9d.svg"
+    },
+    {
+      "filename": "current_img8.svg",
+      "figmaCodeName": "img8",
+      "sourceNode": "53:518",
+      "url": "https://www.figma.com/api/mcp/asset/bbc43298-86db-4b46-aad2-70eef5268f22.svg"
+    },
+    {
+      "filename": "current_img9.svg",
+      "figmaCodeName": "img9",
+      "sourceNode": "53:518",
+      "url": "https://www.figma.com/api/mcp/asset/08df1d83-8d30-4e0e-ab2d-47b400f7a416.svg"
+    },
+    {
+      "filename": "zoom_img1.svg",
+      "figmaCodeName": "img1",
+      "sourceNode": "53:894",
+      "url": "https://www.figma.com/api/mcp/asset/b793a1c8-cee5-4205-b276-b587a8fee71c.svg"
+    },
+    {
+      "filename": "zoom_img2.svg",
+      "figmaCodeName": "img2",
+      "sourceNode": "53:894",
+      "url": "https://www.figma.com/api/mcp/asset/0ce2ade1-a700-470b-971e-8318218ab0e8.svg"
+    },
+    {
+      "filename": "new_img.svg",
+      "figmaCodeName": "img",
+      "sourceNode": "18:108",
+      "url": "https://www.figma.com/api/mcp/asset/7d6e6cdb-6ebb-4e38-85dd-a4bce99ad4e6.svg"
+    },
+    {
+      "filename": "new_img1.svg",
+      "figmaCodeName": "img1",
+      "sourceNode": "18:108",
+      "url": "https://www.figma.com/api/mcp/asset/1da1c301-79e9-48a8-ad27-047c49299a17.svg"
+    },
+    {
+      "filename": "new_img2.svg",
+      "figmaCodeName": "img2",
+      "sourceNode": "18:108",
+      "url": "https://www.figma.com/api/mcp/asset/5cc5232e-2837-4999-a8b7-e1c29ff39933.svg"
+    },
+    {
+      "filename": "new_img3.svg",
+      "figmaCodeName": "img3",
+      "sourceNode": "18:108",
+      "url": "https://www.figma.com/api/mcp/asset/d02ae57d-c472-4084-b9c0-c874633ecf94.svg"
+    },
+    {
+      "filename": "new_imgScale.svg",
+      "figmaCodeName": "imgScale",
+      "sourceNode": "18:108",
+      "url": "https://www.figma.com/api/mcp/asset/90b44dc6-8d18-425f-9d3c-62a6f54b1557.svg"
+    },
+    {
+      "filename": "new_img4.svg",
+      "figmaCodeName": "img4",
+      "sourceNode": "18:108",
+      "url": "https://www.figma.com/api/mcp/asset/3f7307a4-2331-4871-9f0a-333ae483c955.svg"
+    },
+    {
+      "filename": "new_img5.svg",
+      "figmaCodeName": "img5",
+      "sourceNode": "18:108",
+      "url": "https://www.figma.com/api/mcp/asset/45222aa3-3f49-4065-9cff-3442b8a4bece.svg"
+    },
+    {
+      "filename": "new_img7.svg",
+      "figmaCodeName": "img7",
+      "sourceNode": "18:108",
+      "url": "https://www.figma.com/api/mcp/asset/f91a518e-7cac-481b-89b6-e232cce048a9.svg"
+    },
+    {
+      "filename": "new_img8.svg",
+      "figmaCodeName": "img8",
+      "sourceNode": "18:108",
+      "url": "https://www.figma.com/api/mcp/asset/c8eebf58-83f5-4df6-901f-acd4c8da2e3f.svg"
+    }
+  ],
+  "runtimeSlots": {
+    "selector.default": "new_img.svg",
+    "selector.locked": "current_img.svg",
+    "inline.previous": "current_img8.svg",
+    "inline.next": "current_img9.svg",
+    "viewer.previous": "zoom_img1.svg",
+    "viewer.next": "zoom_img2.svg",
+    "detail.current": "current_img6.svg",
+    "detail.new": "new_img5.svg",
+    "save.current": "current_imgScale1.svg",
+    "save.new": "new_imgScale.svg"
+  },
+  "notes": [
+    "SVG bytes are original Figma exports; size is taken from root dimensions.",
+    "Existing sidebar SVG assets are reused. These context exports include reference duplicates.",
+    "Template pixels come from scale_preview at runtime, never from Figma screenshots.",
+    "Expand uses the existing stable maximize.svg (documented minor visual difference)."
+  ]
+}

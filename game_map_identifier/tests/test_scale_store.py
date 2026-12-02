@@ -159,6 +159,8 @@ def test_nightmare_scale_profile_requires_layout_search_ranges() -> None:
 
     assert nightmare_app["semantic_cv_estimated_scale_ranges_path"] == "config/nightmare_ranges.json"
     assert nightmare_app["semantic_cv_estimated_scale_ranges_required"] is True
+    assert nightmare_app["semantic_cv_unconfigured_base_scale_min"] == 0.8
+    assert nightmare_app["semantic_cv_unconfigured_base_scale_max"] == 1.6
     assert "semantic_cv_estimated_scale_ranges_required" not in difficulty_app
 
 

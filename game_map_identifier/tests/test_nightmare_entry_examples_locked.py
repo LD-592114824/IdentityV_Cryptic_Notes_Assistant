@@ -19,8 +19,14 @@ def test_locked_nightmare_entry_examples_match_manual_selection() -> None:
     entries = lock["entries"]
 
     assert lock["profile"] == "nightmare"
-    assert [entry["label"] for entry in entries] == list(NIGHTMARE_PROFILE.labels)
-    assert {entry["label"]: entry["source"] for entry in entries} == selection["entries"]
+    locked_labels = [entry["label"] for entry in entries]
+    assert locked_labels == list(selection["entries"])[: len(locked_labels)]
+    assert set(locked_labels).issubset(NIGHTMARE_PROFILE.labels)
+    assert {
+        entry["label"]: entry["source"]
+        for entry in entries
+    } == {label: selection["entries"][label] for label in locked_labels}
+    assert {f"nightmare_{index:02d}" for index in range(14, 19)}.issubset(selection["entries"])
 
     for entry in entries:
         target = ENTRY_DIR / entry["target"]

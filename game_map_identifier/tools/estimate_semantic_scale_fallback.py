@@ -36,8 +36,6 @@ class SemanticEstimate:
     best_position: list[int] | None
     observation_bbox: list[int]
     score: float
-    stage1_score: float | None
-    review_score: float | None
     scale_margin: float
     structure_pixels: int
     overlay_path: str | None
@@ -78,7 +76,6 @@ def _run_search(template, observation, cfg: dict, scale_min: float, scale_max: f
             "scale_step": step,
             "top_k": 12,
             "candidate_pool_size": 8,
-            "geometric_review_enabled": True,
             "enable_particle_filter": False,
         }
     )
@@ -136,8 +133,6 @@ def _estimate(map_id: str, sample_dir: Path, clean_template: np.ndarray, process
         best_position=[int(result.best_position[0]), int(result.best_position[1])],
         observation_bbox=list(bbox),
         score=float(best.score),
-        stage1_score=float(best.stage1_score) if best.stage1_score is not None else None,
-        review_score=float(best.review_score) if best.review_score is not None else None,
         scale_margin=_scale_margin(result),
         structure_pixels=int(cv2.countNonZero(segmentation.map_mask)),
         overlay_path=str(overlay_path),

@@ -6,7 +6,7 @@ import shutil
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Iterable, Mapping
+from typing import Callable, Iterable, Mapping
 
 
 @dataclass(frozen=True)
@@ -27,12 +27,14 @@ class EntryExampleSelectionStore:
         sample_manifest_path: Path,
         output_dir: Path,
         selection_lock_path: Path | None = None,
+        label_normalizer: Callable[[str], str] | None = None,
     ) -> None:
         self.root = Path(root).resolve()
         self.labels = tuple(labels)
         self.sample_manifest_path = Path(sample_manifest_path)
         self.output_dir = Path(output_dir)
         self.selection_lock_path = Path(selection_lock_path) if selection_lock_path else None
+        self.label_normalizer = label_normalizer
         self.selection_manifest_path = self.output_dir / "selection_manifest.json"
         self.samples_by_label: dict[str, list[EntryExampleCandidate]] = {
             label: [] for label in self.labels
@@ -45,6 +47,31 @@ class EntryExampleSelectionStore:
     def is_locked(self) -> bool:
         return self.selection_lock_path is not None and self.selection_lock_path.is_file()
 
+    @property
+    def locked_labels(self) -> set[str]:
+        if not self.is_locked or self.selection_lock_path is None:
+            return set()
+        try:
+            payload = self._read_json(self.selection_lock_path)
+        except (OSError, ValueError, json.JSONDecodeError):
+            return set(self.labels)
+        if not isinstance(payload, dict):
+            return set(self.labels)
+        entries = payload.get("entries")
+        if not isinstance(entries, list):
+            return set(self.labels)
+        locked: set[str] = set()
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            label = str(entry.get("label", ""))
+            if label in self.samples_by_label:
+                locked.add(label)
+        return locked
+
+    def is_label_locked(self, label: str) -> bool:
+        return label in self.locked_labels
+
     def reload(self) -> None:
         self.samples_by_label = {label: [] for label in self.labels}
         self._known_paths = {label: set() for label in self.labels}
@@ -55,6 +82,8 @@ class EntryExampleSelectionStore:
                 if not isinstance(item, dict):
                     continue
                 label = str(item.get("map_id", ""))
+                if self.label_normalizer is not None:
+                    label = self.label_normalizer(label)
                 if label not in self.samples_by_label:
                     continue
                 raw_path = Path(str(item.get("image", "")))
@@ -95,7 +124,13 @@ class EntryExampleSelectionStore:
 
     def save(self, selections: Mapping[str, EntryExampleCandidate | Path]) -> list[Path]:
         if self.is_locked:
-            raise PermissionError(f"例图发布基线已锁定：{self.selection_lock_path}")
+            locked = self.locked_labels
+            requested_locked = sorted(str(label) for label in selections if label in locked)
+            if requested_locked:
+                raise PermissionError(
+                    f"例图发布基线已锁定：{self.selection_lock_path}；"
+                    f"不可修改 {', '.join(requested_locked)}"
+                )
         normalized: dict[str, Path] = {}
         for label, value in selections.items():
             if label not in self.samples_by_label:

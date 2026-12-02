@@ -13,7 +13,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.entry_example_selection import EntryExampleCandidate, EntryExampleSelectionStore
-from src.recognition_profiles import NIGHTMARE_PROFILE
+from src.recognition_profiles import NIGHTMARE_PROFILE, canonical_profile_label
+from src.nightmare_layout_catalog import NIGHTMARE_STRUCTURE_LABELS, nightmare_structure_label, nightmare_layouts_for_structure
+from src.config import load_project_config
+from src.gui import resolve_floor_template_path
 
 
 PAGE_SIZE = 20
@@ -42,17 +45,18 @@ class NightmareEntryExampleSelector(tk.Tk):
         super().__init__()
         self.store = EntryExampleSelectionStore(
             root=ROOT,
-            labels=NIGHTMARE_PROFILE.labels,
+            labels=NIGHTMARE_STRUCTURE_LABELS,
             sample_manifest_path=NIGHTMARE_PROFILE.manifest_path(ROOT),
             output_dir=ROOT / "assets" / "entry_templates" / "nightmare",
             selection_lock_path=ROOT / "config" / "nightmare_entry_examples.lock.json",
+            label_normalizer=lambda label: nightmare_structure_label(canonical_profile_label(NIGHTMARE_PROFILE, label)),
         )
-        self.current_label = NIGHTMARE_PROFILE.labels[0]
+        self.current_label = NIGHTMARE_STRUCTURE_LABELS[0]
         self.page_index = 0
         self.preview_candidate: EntryExampleCandidate | None = None
         self.pending: dict[str, EntryExampleCandidate] = {}
         self.dirty_labels: set[str] = set()
-        for label in NIGHTMARE_PROFILE.labels:
+        for label in NIGHTMARE_STRUCTURE_LABELS:
             candidate = self.store.selected_candidate(label)
             if candidate is not None:
                 self.pending[label] = candidate
@@ -102,8 +106,10 @@ class NightmareEntryExampleSelector(tk.Tk):
         ttk.Label(header, textvariable=self.header_var, style="Sub.TLabel").pack(side="left", padx=(16, 0), pady=(7, 0))
         self.save_button = ttk.Button(header, text="保存全部更改", style="Accent.TButton", command=self._save_all)
         self.save_button.pack(side="right")
-        if self.store.is_locked:
+        if self._all_labels_locked():
             self.save_button.configure(text="发布基线已锁定", state="disabled")
+        elif self.store.is_locked:
+            self.save_button.configure(text="保存未锁定更改")
         ttk.Button(header, text="重新读取样本", style="Tool.TButton", command=self._reload).pack(side="right", padx=(0, 8))
 
         self.body = ttk.PanedWindow(root, orient="horizontal")
@@ -124,10 +130,10 @@ class NightmareEntryExampleSelector(tk.Tk):
             selectmode="browse",
             style="Classes.Treeview",
         )
-        self.class_tree.heading("layout", text="布局")
+        self.class_tree.heading("layout", text="侧门结构")
         self.class_tree.heading("samples", text="样本")
         self.class_tree.heading("state", text="状态")
-        self.class_tree.column("layout", width=78, anchor="w", stretch=True)
+        self.class_tree.column("layout", width=108, anchor="w", stretch=True)
         self.class_tree.column("samples", width=58, anchor="center", stretch=False)
         self.class_tree.column("state", width=68, anchor="center", stretch=False)
         self.class_tree.pack(fill="both", expand=True)
@@ -151,8 +157,8 @@ class NightmareEntryExampleSelector(tk.Tk):
         ttk.Label(right, textvariable=self.detail_var, style="Muted.TLabel", wraplength=430, justify="left").pack(fill="x")
         self.mark_button = ttk.Button(right, text="设为当前布局例图", style="Accent.TButton", command=self._mark_preview)
         self.mark_button.pack(fill="x", pady=(12, 0))
-        if self.store.is_locked:
-            self.mark_button.configure(state="disabled")
+        ttk.Button(right, text="查看对应地图的三层底图", style="Tool.TButton", command=self._show_map_templates).pack(fill="x", pady=(8, 0))
+        self._refresh_mark_button_state()
 
         status = tk.Label(root, textvariable=self.status_var, bg="#0d1218", fg=MUTED, anchor="w", padx=10, pady=6)
         status.pack(fill="x", pady=(10, 0))
@@ -167,18 +173,58 @@ class NightmareEntryExampleSelector(tk.Tk):
         self.bind("<Control-s>", lambda _event: self._save_all())
         self.protocol("WM_DELETE_WINDOW", self._close)
 
+    def _show_map_templates(self) -> None:
+        app = load_project_config(root_dir=ROOT).app
+        layouts = nightmare_layouts_for_structure(self.current_label)
+        window = tk.Toplevel(self)
+        window.title("侧门结构对应地图：" + " / ".join(layouts))
+        window.geometry("1150x720")
+        notebook = ttk.Notebook(window)
+        notebook.pack(fill="both", expand=True)
+        photos = []
+        for layout in layouts:
+            for floor, title in (("2nd", "二楼"), ("1st", "一楼"), ("b1", "地下室")):
+                page = ttk.Frame(notebook)
+                notebook.add(page, text=f"{layout[-2:]} · {title}")
+                path = resolve_floor_template_path(app, layout, floor)
+                if path is None:
+                    ttk.Label(page, text="此楼层底图尚未导入").pack(expand=True)
+                    continue
+                photo = ImageTk.PhotoImage(fit_image(path, (1080, 620), BG), master=window)
+                photos.append(photo)
+                tk.Label(page, image=photo, bg=BG).pack(fill="both", expand=True)
+        window._template_photos = photos
+
+    def _all_labels_locked(self) -> bool:
+        locked = self.store.locked_labels
+        return bool(locked) and all(label in locked for label in NIGHTMARE_STRUCTURE_LABELS)
+
+    def _refresh_mark_button_state(self) -> None:
+        if self.store.is_label_locked(self.current_label):
+            self.mark_button.configure(text="该布局发布基线已锁定", state="disabled")
+        else:
+            self.mark_button.configure(text="设为当前布局例图", state="normal")
+
     def _refresh_class_tree(self) -> None:
         selected = self.current_label
         for row in self.class_tree.get_children():
             self.class_tree.delete(row)
         self.class_row_ids.clear()
-        for label in NIGHTMARE_PROFILE.labels:
+        for label in NIGHTMARE_STRUCTURE_LABELS:
             number = int(label.rsplit("_", 1)[1])
-            state = "已修改" if label in self.dirty_labels else "已选择" if label in self.pending else "未选择"
+            state = (
+                "已锁定"
+                if self.store.is_label_locked(label)
+                else "已修改"
+                if label in self.dirty_labels
+                else "已选择"
+                if label in self.pending
+                else "未选择"
+            )
             iid = self.class_tree.insert(
                 "",
                 "end",
-                values=(f"布局 {number:02d}", len(self.store.samples_by_label[label]), state),
+                values=(" / ".join(item[-2:] for item in nightmare_layouts_for_structure(label)), len(self.store.samples_by_label[label]), state),
             )
             self.class_row_ids[label] = iid
         if selected in self.class_row_ids:
@@ -186,12 +232,13 @@ class NightmareEntryExampleSelector(tk.Tk):
         self._update_header()
 
     def _update_header(self) -> None:
-        total = len(NIGHTMARE_PROFILE.labels)
+        total = len(NIGHTMARE_STRUCTURE_LABELS)
         chosen = len(self.pending)
         dirty = len(self.dirty_labels)
         suffix = f"，待保存 {dirty} 类" if dirty else ""
-        locked = " · 发布基线已锁定" if self.store.is_locked else ""
-        self.header_var.set(f"噩梦模式 · 已选择 {chosen}/{total}{suffix}{locked}")
+        locked_count = len(self.store.locked_labels)
+        locked = f" · 已锁定 {locked_count} 类" if locked_count else ""
+        self.header_var.set(f"噩梦模式 · {total} 种侧门结构 · 已选择 {chosen}/{total}{suffix}{locked} · 25共享23，26共享21")
 
     def _on_class_selected(self, _event: object) -> None:
         selection = self.class_tree.selection()
@@ -214,6 +261,7 @@ class NightmareEntryExampleSelector(tk.Tk):
         self.preview_candidate = candidate or (candidates[0] if candidates else None)
         self._refresh_gallery()
         self._show_preview(self.preview_candidate)
+        self._refresh_mark_button_state()
 
     def _refresh_gallery(self) -> None:
         for child in self.gallery.winfo_children():
@@ -278,6 +326,9 @@ class NightmareEntryExampleSelector(tk.Tk):
             self._mark_candidate(self.preview_candidate)
 
     def _mark_candidate(self, candidate: EntryExampleCandidate) -> None:
+        if self.store.is_label_locked(candidate.label):
+            self.status_var.set(f"布局 {candidate.label[-2:]} 的发布基线已锁定，不能修改")
+            return
         self.pending[candidate.label] = candidate
         saved = self.store.selected_filenames.get(candidate.label)
         if saved == candidate.path.name:
@@ -330,7 +381,7 @@ class NightmareEntryExampleSelector(tk.Tk):
         self.store.reload()
         self.pending.clear()
         self.dirty_labels.clear()
-        for label in NIGHTMARE_PROFILE.labels:
+        for label in NIGHTMARE_STRUCTURE_LABELS:
             candidate = self.store.selected_candidate(label)
             if candidate is not None:
                 self.pending[label] = candidate

@@ -1,0 +1,306 @@
+{
+  "routes": [
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_07.jpg",
+      "sha256": "f4088f4f7592a5354c60f40771dccf36d96f7dd6bf82528ce9b0b80b0da3c572",
+      "profile": "difficulty",
+      "version": "full",
+      "number": 7
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi_fast\\map_07.png",
+      "sha256": "aa818598311ab39ff09cb2227e0ee5cf7a95c7623e3a5d32ecab40fea72e9aa3",
+      "profile": "difficulty",
+      "version": "fast",
+      "number": 7
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\nightmare_route_maps_lianghapi_rebuilt\\7.png",
+      "sha256": "4634527002871d9f908efedb0d11b2c862c6a590ac0c18fd78815f53b35c1c1e",
+      "profile": "nightmare",
+      "version": "liang",
+      "number": 7
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\nightmare_route_maps_zhanshi_rebuilt\\7.png",
+      "sha256": "f0200680e5cbbc62acfdd7957c25ff3bf341d05aad046356195763a0d5d09c34",
+      "profile": "nightmare",
+      "version": "fast",
+      "number": 7
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\nightmare_route_maps_zhanshi_full_coffin_rebuilt\\7.png",
+      "sha256": "bdda5807ebb34204136fbaa670a80d43288524ea11a848380cc4e90ec8888825",
+      "profile": "nightmare",
+      "version": "full",
+      "number": 7
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_14.jpg",
+      "sha256": "0130cc2a0ea8bf46ca0da6b3f801a90d0722f68a3148629d34087b1cedc51298",
+      "profile": "difficulty",
+      "version": "full",
+      "number": 14
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi_fast\\map_14.jpg",
+      "sha256": "458d69d38f7bf5cdc6a2e845a662e49f384a3141c584968b19c5d7aa4f18cc4b",
+      "profile": "difficulty",
+      "version": "fast",
+      "number": 14
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\nightmare_route_maps_lianghapi_rebuilt\\14.png",
+      "sha256": "d60d0f64cc5b6650e2595b7e893481af996c6779bd9d9a11213a1ac5c02bf28b",
+      "profile": "nightmare",
+      "version": "liang",
+      "number": 14
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\nightmare_route_maps_zhanshi_rebuilt\\14.png",
+      "sha256": "25a2958fd9f91d9fe715a3da5482fc1f6089fad8267d614fbbd4574e3ef8707e",
+      "profile": "nightmare",
+      "version": "fast",
+      "number": 14
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\nightmare_route_maps_zhanshi_full_coffin_rebuilt\\14.png",
+      "sha256": "199570272713fecd980cd3b27df542e02d870f6998f3a9ee0f7e3bb5f4b0c5fa",
+      "profile": "nightmare",
+      "version": "full",
+      "number": 14
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_23.jpg",
+      "sha256": "d11093e7f3454e5a310a12623095bcf46d6adee7671875e221c0c0c31b513619",
+      "profile": "difficulty",
+      "version": "full",
+      "number": 23
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi_fast\\map_23.jpg",
+      "sha256": "af81f0ce1970b6a16904647cacf3edda1cd2876047453c5e9358b0a47f7bee68",
+      "profile": "difficulty",
+      "version": "fast",
+      "number": 23
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\nightmare_route_maps_lianghapi_rebuilt\\23.png",
+      "sha256": "8d0861ea68874c3910969b61dd67709359aed02de2bd7241216783b854bf2441",
+      "profile": "nightmare",
+      "version": "liang",
+      "number": 23
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\nightmare_route_maps_zhanshi_rebuilt\\23.png",
+      "sha256": "34e2891c69f04238435b385321bdf06c1a1297c9176140aeeedff590c5329138",
+      "profile": "nightmare",
+      "version": "fast",
+      "number": 23
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\nightmare_route_maps_zhanshi_full_coffin_rebuilt\\23.png",
+      "sha256": "72236a93e1ae43428aa0aaeff85ea03108e05e62b331d9774d4cb3d7a292d251",
+      "profile": "nightmare",
+      "version": "full",
+      "number": 23
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_07_b1.png",
+      "sha256": "ca514141172d310aecd235569937a146e007d8415cf1ce1d16d291bbcbe923ae",
+      "profile": "nightmare",
+      "version": "clean",
+      "floor": "b1"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_07_1st.png",
+      "sha256": "f207430d3cadd052ca21f4ce3533478227c5853ab9f5c4ade6e7b074f59fb2ec",
+      "profile": "nightmare",
+      "version": "clean",
+      "floor": "1st"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_07_2nd.png",
+      "sha256": "e5a98f4d12bdb4800753424aa457c44b34ef149f1933a0c7f7a8ce9ebadc4573",
+      "profile": "nightmare",
+      "version": "clean",
+      "floor": "2nd"
+    }
+  ],
+  "orbit": [
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_01_b1.png",
+      "sha256": "8670539cf4cfcde32b26ebcbaef499b25573b14b83d3a01011a31102321118ab",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 1,
+      "floor": "b1"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_01_1st.png",
+      "sha256": "34eba7f7b3821759488b62313c827766489d9e6a5a0dec6f9281c0c1deb4eb69",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 1,
+      "floor": "1st"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_01_2nd.png",
+      "sha256": "5846c6e5f591ed5840a1d3791fd68214737e05328c1acec19a88ead876b860b5",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 1,
+      "floor": "2nd"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_02_b1.png",
+      "sha256": "ea359b8b12cd0391fa239c483c1529b47b30bf6da0d04bfa532c684b01a6d1f5",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 2,
+      "floor": "b1"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_02_1st.png",
+      "sha256": "c32af8384ffaa613b10b10be1d93db144c619146381aabad2eba6a2a90f29b96",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 2,
+      "floor": "1st"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_02_2nd.png",
+      "sha256": "14e9fe961e8e06a3d5de99ce8fd634b0fe42f30bcd38c3e8cae0787b1cb9680b",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 2,
+      "floor": "2nd"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_04_b1.png",
+      "sha256": "ffd576fd2385e26d0e5750dfdb5de29fdf5b54c9a9e7192cf2db32d904480a49",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 4,
+      "floor": "b1"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_04_1st.png",
+      "sha256": "ab081b6e99c61c3de8f36a911fe3265185d7a9eaa3cb79ba1c94a93e46e1f3f1",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 4,
+      "floor": "1st"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_04_2nd.png",
+      "sha256": "2e2f7599578178a3fc8325ada3863ee54143a008a2a46a6345e01527a8dd1e58",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 4,
+      "floor": "2nd"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_07_b1.png",
+      "sha256": "ca514141172d310aecd235569937a146e007d8415cf1ce1d16d291bbcbe923ae",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 7,
+      "floor": "b1"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_07_1st.png",
+      "sha256": "f207430d3cadd052ca21f4ce3533478227c5853ab9f5c4ade6e7b074f59fb2ec",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 7,
+      "floor": "1st"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_07_2nd.png",
+      "sha256": "e5a98f4d12bdb4800753424aa457c44b34ef149f1933a0c7f7a8ce9ebadc4573",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 7,
+      "floor": "2nd"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_14_b1.png",
+      "sha256": "b25f0d9a805b216c7ccafa98414c216d7f550f2533cb46564ef83fa5177cabde",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 14,
+      "floor": "b1"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_14_1st.png",
+      "sha256": "6e08331cb19a740da768724ca08e1ef8e7b29cbbe3aad1c1b8185c900040ea1a",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 14,
+      "floor": "1st"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_14_2nd.png",
+      "sha256": "69075a4af9018f94f844603674ddf81a961473544dbaecca9e33e5c93b4dd7a7",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 14,
+      "floor": "2nd"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_18_b1.png",
+      "sha256": "9f0c1d23fd7499e849a98abcd1107b08aa475ecfed3f82a8823e452a9d3f7359",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 18,
+      "floor": "b1"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_18_1st.png",
+      "sha256": "3c88c4acf9a05e893c2d2ba8f826e3a6183ab2c92dbcb8c6d06b0b0a1325a6ea",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 18,
+      "floor": "1st"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_18_2nd.png",
+      "sha256": "aa167161e82aa28452b2921ba6b50c86a060c700822b56b71860bcad820b26f8",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 18,
+      "floor": "2nd"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_23_b1.png",
+      "sha256": "b81992427106883cb230231f3b2b4f4dc8fd9627fdedc82143f886bba8e7b136",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 23,
+      "floor": "b1"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_23_1st.png",
+      "sha256": "63cd2d09bec3c152ea939ffe042f4484ea4c985db72f2d1aad38bbc3cc7d6576",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 23,
+      "floor": "1st"
+    },
+    {
+      "source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_localizer\\templates_nightmare_clean\\nightmare_23_2nd.png",
+      "sha256": "3584ac8adfe48c745035926347a02ec8a7572a9e8b40717ad308d5ef9a6ebaf0",
+      "profile": "nightmare",
+      "version": "clean",
+      "number": 23,
+      "floor": "2nd"
+    }
+  ],
+  "screenshots": [
+    "reports/qt_main_ready.png",
+    "reports/qt_scale_v2_difficulty_existing_1120x760_1.png"
+  ],
+  "conversion": "Full image aspect ratio retained. WebP resized copies, no crop. Original assets unchanged.",
+  "assetsEmbedded": true
+}

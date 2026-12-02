@@ -40,6 +40,35 @@ def test_store_groups_samples_and_loads_existing_selection(tmp_path: Path) -> No
     assert store.selected_candidate("nightmare_02") is None
 
 
+def test_store_can_normalize_legacy_sample_labels(tmp_path: Path) -> None:
+    source = tmp_path / "samples" / "nightmare_custom_01_capture.png"
+    source.parent.mkdir()
+    source.write_bytes(b"custom")
+    sample_manifest = tmp_path / "samples.json"
+    _write_json(
+        sample_manifest,
+        {
+            "samples": [
+                {
+                    "map_id": "nightmare_custom_01",
+                    "sample_id": "custom-one",
+                    "image": "samples/nightmare_custom_01_capture.png",
+                }
+            ]
+        },
+    )
+
+    store = EntryExampleSelectionStore(
+        tmp_path,
+        ("nightmare_14",),
+        sample_manifest,
+        tmp_path / "entry",
+        label_normalizer=lambda label: {"nightmare_custom_01": "nightmare_14"}.get(label, label),
+    )
+
+    assert [item.sample_id for item in store.samples_by_label["nightmare_14"]] == ["custom-one"]
+
+
 def test_save_publishes_fixed_filename_and_updates_manifest(tmp_path: Path) -> None:
     source = tmp_path / "samples" / "nightmare_01_capture.png"
     source.parent.mkdir()
@@ -101,4 +130,37 @@ def test_save_is_blocked_when_release_selection_is_locked(tmp_path: Path) -> Non
     )
 
     with pytest.raises(PermissionError, match="已锁定"):
+        store.save({"nightmare_01": store.samples_by_label["nightmare_01"][0]})
+
+
+def test_partial_lock_allows_new_unlocked_labels(tmp_path: Path) -> None:
+    locked_source = tmp_path / "samples" / "nightmare_01_capture.png"
+    new_source = tmp_path / "samples" / "nightmare_14_capture.png"
+    locked_source.parent.mkdir()
+    locked_source.write_bytes(b"locked")
+    new_source.write_bytes(b"new")
+    sample_manifest = tmp_path / "samples.json"
+    _write_json(
+        sample_manifest,
+        {
+            "samples": [
+                {"map_id": "nightmare_01", "sample_id": "one", "image": "samples/nightmare_01_capture.png"},
+                {"map_id": "nightmare_14", "sample_id": "fourteen", "image": "samples/nightmare_14_capture.png"},
+            ]
+        },
+    )
+    lock_path = tmp_path / "selection.lock.json"
+    _write_json(lock_path, {"entries": [{"label": "nightmare_01"}]})
+    store = EntryExampleSelectionStore(
+        tmp_path,
+        ("nightmare_01", "nightmare_14"),
+        sample_manifest,
+        tmp_path / "entry",
+        selection_lock_path=lock_path,
+    )
+
+    written = store.save({"nightmare_14": store.samples_by_label["nightmare_14"][0]})
+
+    assert written == [tmp_path / "entry" / "nightmare_14.png"]
+    with pytest.raises(PermissionError, match="nightmare_01"):
         store.save({"nightmare_01": store.samples_by_label["nightmare_01"][0]})

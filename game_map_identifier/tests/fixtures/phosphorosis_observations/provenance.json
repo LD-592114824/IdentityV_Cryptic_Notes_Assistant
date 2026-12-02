@@ -1,0 +1,35 @@
+[
+  {
+    "fixture": "nightmare12_b2.png",
+    "source_sha256": "b959bf3c91c25c120d28d78bb8b638e36fdb0f575e7b84b6bb51161f71ee4022",
+    "screen_roi": [
+      830,
+      41,
+      1474,
+      1332
+    ],
+    "map_id": "12"
+  },
+  {
+    "fixture": "nightmare12_b1.png",
+    "source_sha256": "c2a6323d8c4766159eca3c3eba02b766ed836bab87cd6f0d1981a90e9b4a8b6d",
+    "screen_roi": [
+      830,
+      41,
+      1474,
+      1332
+    ],
+    "map_id": "12"
+  },
+  {
+    "fixture": "entrance_unknown_b1.png",
+    "source_sha256": "3782fcee172ff64b7e2b4a16f568fa8c674d00ec3873851ce98188cea0efa1ae",
+    "screen_roi": [
+      830,
+      41,
+      1474,
+      1332
+    ],
+    "map_id": null
+  }
+]

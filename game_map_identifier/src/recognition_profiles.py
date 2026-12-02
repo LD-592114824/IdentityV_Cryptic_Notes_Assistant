@@ -5,7 +5,8 @@ from pathlib import Path
 
 
 DIFFICULTY_LABELS = tuple(f"map_{index:02d}" for index in range(1, 23))
-NIGHTMARE_LABELS = tuple(f"nightmare_{index:02d}" for index in range(1, 14))
+NIGHTMARE_LABELS = tuple(f"nightmare_{index:02d}" for index in range(1, 22))
+NIGHTMARE_LEGACY_LABEL_ALIASES: dict[str, str] = {}
 
 
 @dataclass(frozen=True)
@@ -98,3 +99,10 @@ def get_recognition_profile(value: str | None) -> RecognitionProfile:
     except KeyError as exc:
         choices = ", ".join(sorted(RECOGNITION_PROFILES))
         raise ValueError(f"unknown recognition profile {value!r}; choose one of: {choices}") from exc
+
+
+def canonical_profile_label(profile: RecognitionProfile, label: str) -> str:
+    value = str(label).strip()
+    if profile.key == "nightmare":
+        return NIGHTMARE_LEGACY_LABEL_ALIASES.get(value, value)
+    return value

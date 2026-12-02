@@ -79,8 +79,6 @@ def main() -> int:
                 ),
                 "old_score": first_score(old, "score"),
                 "new_score": first_score(new, "score"),
-                "old_stage1_score": first_score(old, "stage1_score"),
-                "new_stage1_score": first_score(new, "stage1_score"),
                 "new_total_ms": new.get("timings", {}).get("total_before_result_write_ms"),
             }
         )

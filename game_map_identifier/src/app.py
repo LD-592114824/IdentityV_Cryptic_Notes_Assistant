@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import logging
+import os
 import sys
+import multiprocessing
+from importlib.util import find_spec
 from pathlib import Path
 
 if __package__ in {None, ""}:
@@ -26,7 +29,7 @@ def should_load_runtime_sample_database(app_config: dict) -> bool:
     )
 
 
-def main(app_config_path: Path | None = None) -> int:
+def main(app_config_path: Path | None = None, *, frontend: str | None = None) -> int:
     enable_physical_pixel_coordinates()
     setup_logging()
     diagnostic_event("application_initializing", config_path=str(app_config_path) if app_config_path else None)
@@ -48,6 +51,50 @@ def main(app_config_path: Path | None = None) -> int:
         return 2
 
     diagnostic_event("configuration_loaded", root_dir=str(project_config.root_dir))
+    selected_frontend = (frontend or os.environ.get("MAP_IDENTIFIER_FRONTEND", "qt")).strip().lower()
+    if selected_frontend not in {"qt", "legacy_tk"}:
+        logging.error("Unknown frontend: %s", selected_frontend)
+        return 2
+    if selected_frontend == "qt":
+        if find_spec("PySide6") is None:
+            diagnostic_event("qt_frontend_unavailable", exception="PySide6 not installed")
+            print("Qt 界面缺少 PySide6。可安装 requirements.txt 或设置 MAP_IDENTIFIER_FRONTEND=legacy_tk 回退。", file=sys.stderr)
+            return 2
+        try:
+            from .ui_adapter.bridge import run_backend_bridge, run_qt_child
+        except ImportError as exc:
+            diagnostic_event("qt_frontend_unavailable", exception=repr(exc))
+            logging.error("Qt frontend unavailable: %s", exc)
+            print(f"Qt 界面缺少依赖：{exc}。可设置 MAP_IDENTIFIER_FRONTEND=legacy_tk 回退。", file=sys.stderr)
+            return 2
+        # Tk and Qt cannot safely pump each other's native event loops in this
+        # runtime. Keep the verified backend and its Toplevel windows in the
+        # launcher process; the sole main window runs in a Qt child process.
+        app = GameMapIdentifierGUI(project_config, preprocess_config, db, sample_db, presentation_mode="qt")
+        install_tk_exception_handler(app)
+        context = multiprocessing.get_context("spawn")
+        backend_connection, qt_connection = context.Pipe(duplex=True)
+        process = context.Process(target=run_qt_child, args=(qt_connection,), name="MapIdentifierQt")
+        process.start()
+        qt_connection.close()
+        run_backend_bridge(app, backend_connection)
+        diagnostic_event("qt_mainloop_enter")
+        app.mainloop()
+        backend_connection.close()
+        process.join(timeout=3)
+        if process.is_alive():
+            process.terminate()
+            process.join(timeout=3)
+        code = process.exitcode if process.exitcode is not None else 3
+        if code < 0:
+            code = 3
+        diagnostic_event("qt_mainloop_returned", code=code)
+        if code == 0:
+            mark_clean_exit("qt_mainloop_returned")
+        else:
+            diagnostic_event("qt_frontend_failed", code=code)
+        return code
+
     app = GameMapIdentifierGUI(project_config, preprocess_config, db, sample_db)
     install_tk_exception_handler(app)
     diagnostic_event("mainloop_enter")

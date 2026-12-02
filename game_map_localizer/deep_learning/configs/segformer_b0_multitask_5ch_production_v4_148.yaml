@@ -1,0 +1,110 @@
+experiment:
+  name: segformer_b0_multitask_5ch_production_v4_148
+  seeds: [42, 3407, 2026]
+
+dataset:
+  annotation_root: D:/IVH/fog_background_annotation_dataset
+  output_root: D:/IVH/fog_background_multitask_production_v4_5ch_148
+  samples_roots:
+    - D:/IVH/fog_background_annotation_precropped_crop_only
+    - D:/IVH/fog_background_annotation_precropped_samples
+  reports_dir: D:/IVH/python-opencv-16-1-16-16/game_map_localizer/reports/production_v4_5ch_148
+  split_csv: D:/IVH/python-opencv-16-1-16-16/game_map_localizer/reports/production_v4_5ch_148/development_test_split.csv
+  folds_csv: D:/IVH/python-opencv-16-1-16-16/game_map_localizer/reports/production_v4_5ch_148/fold_assignments.csv
+  folds: 5
+  expected_total_samples: 148
+  dev_samples: 124
+  test_samples: 24
+  split_seed: 20260902
+  train_seeds: [42, 3407, 2026]
+
+input:
+  channels: 5
+  width: 960
+  height: 576
+  distance_clip: 32.0
+  safe_dilate_iterations: 1
+  rgb_mean: [0.485, 0.456, 0.406]
+  rgb_std: [0.229, 0.224, 0.225]
+  structure_corruption_prob: 0.35
+
+model:
+  backbone: nvidia/mit-b0
+  decoder_hidden_size: 256
+  pretrained: true
+  head_style: production
+
+loss:
+  semantic_class_weights: [1.0, 1.0]
+  visibility_class_weights: [1.0, 1.5, 1.0]
+  semantic_focal_gamma: 2.0
+  visibility_focal_gamma: 2.0
+  semantic_loss_weight: 0.35
+  visibility_loss_weight: 0.35
+  known_bg_weight: 0.30
+  known_bg_tversky_alpha: 0.85
+  known_bg_tversky_beta: 0.15
+  transition_weight: 180
+  ignore_index: 255
+
+train:
+  epochs: 120
+  batch_size: 2
+  grad_accum_steps: 4
+  num_workers: 0
+  lr_encoder: 0.000006
+  lr_decoder: 0.00006
+  weight_decay: 0.0001
+  amp: true
+  ema_decay: 0.999
+  max_grad_norm: 1.0
+  patience: 20
+  min_delta: 0.0
+  freeze_encoder_epochs: 5
+  use_scheduler: true
+  warmup_epochs: 5
+  semantic_head_warmup_epochs: 5
+  semantic_head_warmup_lr: 0.00001
+  output_dir: D:/IVH/python-opencv-16-1-16-16/game_map_localizer/runs/production_v4_5ch_148
+
+calibration:
+  semantic_temperature_scaling: true
+  visibility_temperature_scaling: true
+  temperature_search: [0.7, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0]
+  dual_threshold_search:
+    bg_min: 0.80
+    bg_max: 0.99
+    clear_min: 0.80
+    clear_max: 0.99
+    step: 0.01
+  joint_known_bg_search:
+    min: 0.50
+    max: 0.995
+    step: 0.005
+
+evaluation:
+  distance_bins:
+    - [0, 2]
+    - [2, 5]
+    - [5, 10]
+    - [10, inf]
+  wall_bg_distance_px: 5
+  near_structure_transition_distance_px: 10
+  risk_targets:
+    structure_to_known_bg_fpr_max: 0.005
+    fog_to_known_bg_fpr_max: 0.005
+    transition_to_known_bg_fpr_max: 0.010
+    known_bg_precision_min: 0.985
+
+inference:
+  initial_structure_threshold: 0.60
+  initial_transition_threshold: 0.45
+  initial_fog_threshold: 0.50
+  bg_soft:
+    bg_threshold: 0.75
+    clear_threshold: 0.70
+  structure_core_veto:
+    enabled: true
+
+reports:
+  root: D:/IVH/python-opencv-16-1-16-16/game_map_localizer/reports/production_v4_5ch_148

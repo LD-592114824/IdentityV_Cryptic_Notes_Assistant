@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import random
 import sys
 from collections import Counter, defaultdict
@@ -25,12 +26,57 @@ from src.cnn_classifier import (
     read_labelled_samples,
     save_cnn_info,
 )
-from src.recognition_profiles import DIFFICULTY_LABELS, NIGHTMARE_LABELS, get_recognition_profile
+from src.recognition_profiles import (
+    DIFFICULTY_LABELS,
+    NIGHTMARE_LABELS,
+    canonical_profile_label,
+    get_recognition_profile,
+)
 from src.utils import imread_unicode
 
 
 CNN_TRAINING_MAP_IDS = frozenset(DIFFICULTY_LABELS)
 NIGHTMARE_CNN_TRAINING_MAP_IDS = frozenset(NIGHTMARE_LABELS)
+EXCLUDED_TRAINING_LABELS: frozenset[str] = frozenset()
+
+
+def _manifest_collection_labels(manifest_path: Path) -> list[str]:
+    try:
+        with manifest_path.open("r", encoding="utf-8-sig") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError, json.JSONDecodeError):
+        return []
+    if not isinstance(data, dict):
+        return []
+    raw_labels = data.get("collection_labels")
+    if not isinstance(raw_labels, list):
+        raw_labels = data.get("labels")
+    if not isinstance(raw_labels, list):
+        return []
+    labels: list[str] = []
+    seen: set[str] = set()
+    for raw in raw_labels:
+        label = str(raw).strip()
+        if label and label not in seen:
+            labels.append(label)
+            seen.add(label)
+    return labels
+
+
+def training_labels_for_manifest(profile, manifest_path: Path, all_samples: list[tuple[str, Path]]) -> list[str]:
+    counts = Counter(label for label, _path in all_samples)
+    labels = [label for label in profile.labels if label not in EXCLUDED_TRAINING_LABELS]
+    missing_base = [label for label in labels if counts.get(label, 0) == 0]
+    if missing_base:
+        raise RuntimeError(f"missing CNN training labels for profile {profile.key!r}: {missing_base}")
+
+    if profile.key == "nightmare":
+        for label in _manifest_collection_labels(manifest_path):
+            if label in EXCLUDED_TRAINING_LABELS or label in labels:
+                continue
+            if counts.get(label, 0) > 0:
+                labels.append(label)
+    return labels
 
 
 def stratified_split(samples: list[tuple[str, Path]], val_ratio: float, seed: int) -> tuple[list[tuple[str, Path]], list[tuple[str, Path]]]:
@@ -214,16 +260,16 @@ def main() -> int:
         torch.cuda.manual_seed_all(args.seed)
         torch.backends.cudnn.benchmark = True
 
-    all_samples = read_labelled_samples(ROOT, manifest_path)
-    expected_labels = frozenset(profile.labels)
+    all_samples = [
+        (canonical_profile_label(profile, label), path)
+        for label, path in read_labelled_samples(ROOT, manifest_path)
+    ]
+    labels = training_labels_for_manifest(profile, manifest_path, all_samples)
+    expected_labels = frozenset(labels)
     samples = [(label, path) for label, path in all_samples if label in expected_labels]
     excluded_count = len(all_samples) - len(samples)
     if not samples:
         raise RuntimeError(f"no CNN training samples found for profile {profile.key!r} in {manifest_path}")
-    labels = sorted({label for label, _path in samples})
-    if labels != sorted(expected_labels):
-        missing = sorted(expected_labels - set(labels))
-        raise RuntimeError(f"missing CNN training labels for profile {profile.key!r}: {missing}")
     label_to_idx = {label: idx for idx, label in enumerate(labels)}
     counts = Counter(label for label, _path in samples)
     print(f"Profile: {profile.key} ({profile.display_name})")

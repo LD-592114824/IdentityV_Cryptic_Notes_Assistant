@@ -4,8 +4,9 @@ import argparse
 import json
 import sys
 import tkinter as tk
+from datetime import datetime
 from pathlib import Path
-from tkinter import ttk
+from tkinter import messagebox, ttk
 
 import cv2
 import numpy as np
@@ -20,7 +21,9 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.config import load_project_config
-from src.gui import resolve_floor_template_path
+from src.gui import resolve_floor_template_path, semantic_cv_reference_map_roi_size, semantic_cv_confirmed_scale_path, save_semantic_cv_confirmed_scale
+from src.scale_store import SavedScale, scale_profile_app_config, update_saved_scale
+from src.point_pair_scale import fit_uniform_scale_translation
 from game_map_localizer.src.color_segmenter import segment_map
 from game_map_localizer.src.template_preprocessor import load_processed_template
 from game_map_localizer.src.utils import imread_unicode, load_yaml
@@ -33,6 +36,72 @@ def _read_json(path: Path) -> dict:
         return value if isinstance(value, dict) else {}
     except (OSError, json.JSONDecodeError):
         return {}
+
+
+def _write_json(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def _resolve_config_path(root: Path, value: str | Path) -> Path:
+    path = Path(value)
+    return path if path.is_absolute() else root / path
+
+
+def _valid_affine(value: object) -> bool:
+    return isinstance(value, list) and len(value) == 2 and all(
+        isinstance(row, list) and len(row) == 3 and all(isinstance(item, (int, float)) for item in row)
+        for row in value
+    )
+
+
+def _fit_scale_translation_matrix(source: np.ndarray, target: np.ndarray) -> np.ndarray | None:
+    try:
+        return fit_uniform_scale_translation(source, target)
+    except (TypeError, ValueError, np.linalg.LinAlgError):
+        return None
+
+
+def save_point_pair_scale_to_program(project, map_id: str, roi_size: tuple[int, int], transform_item: dict) -> dict:
+    """Publish only a point-fitted scalar to the scale stores used by CV."""
+    matrix = fit_uniform_scale_translation(transform_item.get("unknown_points"), transform_item.get("template_points"))
+    scale = float(matrix[0, 0])
+    profile = "nightmare" if map_id.startswith("nightmare_") else "difficulty"
+    app = scale_profile_app_config(project.app, profile)
+    confirmed_path = semantic_cv_confirmed_scale_path(project.root_dir, app)
+    paths = [confirmed_path]
+    reference_size = semantic_cv_reference_map_roi_size(app)
+    baseline_path = None
+    if reference_size is not None and tuple(roi_size) == tuple(reference_size):
+        baseline_path = _resolve_config_path(project.root_dir, app.get("semantic_cv_per_layout_scale_path", "config/per_layout_semantic_cv_scales.json"))
+        paths.append(baseline_path)
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    for path in paths:
+        if path.is_file():
+            backup = path.with_name(path.name + ".bak_point_scale_" + stamp)
+            backup.write_bytes(path.read_bytes())
+    if baseline_path is not None:
+        reference_capture = app.get("alignment_reference_capture_size", (2560, 1440))
+        update_saved_scale(project.root_dir, app, SavedScale("baseline", map_id, f"{reference_capture[0]}x{reference_capture[1]}", scale), scale)
+    save_semantic_cv_confirmed_scale(confirmed_path, map_id, roi_size, scale)
+    source = np.asarray(transform_item["unknown_points"], dtype=np.float64)
+    target = np.asarray(transform_item["template_points"], dtype=np.float64)
+    errors = np.linalg.norm(source * scale + matrix[:, 2] - target, axis=1)
+    return {"map_id": map_id, "scale": scale, "roi_size": list(roi_size), "point_count": len(source),
+            "fit_rmse_template_px": float(np.sqrt(np.mean(errors ** 2))),
+            "saved_paths": [str(path) for path in paths], "runtime_mode": "fixed_scale_cv_search",
+            "translation_saved_to_runtime": False, "affine_saved_to_runtime": False}
+
+
+def _scale_from_matrix(matrix: np.ndarray) -> float:
+    return float((np.hypot(float(matrix[0, 0]), float(matrix[0, 1])) + np.hypot(float(matrix[1, 0]), float(matrix[1, 1]))) / 2.0)
+
+
+def _transform_section(data: dict) -> dict:
+    transforms = data.setdefault("transforms", {})
+    if not isinstance(transforms, dict):
+        transforms = data["transforms"] = {}
+    return transforms
 
 
 def _recommendation_roi_path(item: dict) -> Path | None:
@@ -162,6 +231,7 @@ class RoiTemplateEvaluator(tk.Tk):
         self.map_var = tk.StringVar(value=self.map_ids[self.index])
         self.alpha_var = tk.DoubleVar(value=0.50)
         self.view_var = tk.StringVar(value="overlap")
+        self.alignment_mode_var = tk.StringVar(value="matrix")
         self.status_var = tk.StringVar()
         self.offset_var = tk.StringVar(value="X=0  Y=0")
         self._photo: ImageTk.PhotoImage | None = None
@@ -174,6 +244,16 @@ class RoiTemplateEvaluator(tk.Tk):
         self.roi: np.ndarray | None = None
         self.warped_roi: np.ndarray | None = None
         self.structure_mask: np.ndarray | None = None
+        self.roi_structure_source_mask: np.ndarray | None = None
+        self.active_matrix: np.ndarray | None = None
+        self.scale_matrix: np.ndarray | None = None
+        self.matrix_matrix: np.ndarray | None = None
+        self.active_scale: float | None = None
+        self.current_roi_path: Path | None = None
+        self.current_template_path: Path | None = None
+        self.current_source_calibration_path: Path | None = None
+        self.current_transform_key: str = ""
+        self.current_transform_item: dict | None = None
         self._build_ui()
         self.bind("<Left>", lambda _event: self._nudge(-1, 0))
         self.bind("<Right>", lambda _event: self._nudge(1, 0))
@@ -199,6 +279,9 @@ class RoiTemplateEvaluator(tk.Tk):
         ttk.Label(bar, text="显示").pack(side="left", padx=(14, 4))
         for text, value in (("重合", "overlap"), ("原始 ROI", "roi"), ("干净模板", "template")):
             ttk.Radiobutton(bar, text=text, value=value, variable=self.view_var, command=self._render).pack(side="left")
+        ttk.Button(bar, text="scale对齐", command=lambda: self._set_alignment_mode("scale")).pack(side="left", padx=(18, 4))
+        ttk.Button(bar, text="矩阵对齐", command=lambda: self._set_alignment_mode("matrix")).pack(side="left", padx=4)
+        ttk.Button(bar, text="保存拟合Scale到程序", command=self._save_current_transform_to_program).pack(side="left", padx=(12, 4))
         ttk.Button(bar, text="退出", command=self.destroy).pack(side="right")
 
         align_bar = ttk.Frame(self, padding=(8, 0, 8, 8))
@@ -218,10 +301,129 @@ class RoiTemplateEvaluator(tk.Tk):
         ttk.Label(self, textvariable=self.status_var, anchor="w", padding=(8, 4)).pack(fill="x")
         self.bind("<Configure>", lambda _event: self.after_idle(self._render))
 
+    def _source_transform_item(self, recommendation: dict | None, map_id: str) -> dict | None:
+        self.current_source_calibration_path = None
+        self.current_transform_key = ""
+        if recommendation is None:
+            return None
+        configured = str(recommendation.get("source_calibration", "")).strip()
+        if not configured:
+            return None
+        path = Path(configured)
+        if not path.is_absolute():
+            path = ROOT / path
+        self.current_source_calibration_path = path
+        data = _read_json(path)
+        transforms = data.get("transforms")
+        if not isinstance(transforms, dict):
+            return None
+        keys = [str(recommendation.get("transform_key", "")).strip(), map_id]
+        for key in keys:
+            item = transforms.get(key) if key else None
+            if isinstance(item, dict):
+                self.current_transform_key = key
+                return item
+        for item in transforms.values():
+            if isinstance(item, dict):
+                self.current_transform_key = str(recommendation.get("transform_key", "")).strip() or map_id
+                return item
+        return None
+
+    def _scale_matrix_from_points(self, transform_item: dict | None) -> np.ndarray | None:
+        if not isinstance(transform_item, dict):
+            return None
+        source = transform_item.get("unknown_points")
+        target = transform_item.get("template_points")
+        if not isinstance(source, list) or not isinstance(target, list):
+            return None
+        count = min(len(source), len(target))
+        if count < 2:
+            return None
+        try:
+            source_points = np.asarray(source[:count], dtype=np.float32)
+            target_points = np.asarray(target[:count], dtype=np.float32)
+        except (TypeError, ValueError):
+            return None
+        if source_points.ndim != 2 or target_points.ndim != 2 or source_points.shape[1] < 2 or target_points.shape[1] < 2:
+            return None
+        return _fit_scale_translation_matrix(source_points[:, :2], target_points[:, :2])
+
+    def _fallback_scale_matrix(self, matrix: np.ndarray, scale: float) -> np.ndarray:
+        return np.asarray([[scale, 0.0, matrix[0, 2]], [0.0, scale, matrix[1, 2]]], dtype=np.float32)
+
+    def _set_alignment_mode(self, mode: str) -> None:
+        if mode not in {"scale", "matrix"}:
+            return
+        if mode == "scale" and self.scale_matrix is None:
+            messagebox.showinfo("无法切换", "当前记录没有可用的 scale 对齐矩阵。", parent=self)
+            return
+        if mode == "matrix" and self.matrix_matrix is None:
+            messagebox.showinfo("无法切换", "当前记录没有可用的矩阵对齐。", parent=self)
+            return
+        self.alignment_mode_var.set(mode)
+        self._apply_alignment_matrix()
+
+    def _selected_base_matrix(self) -> np.ndarray | None:
+        if self.alignment_mode_var.get() == "scale":
+            return self.scale_matrix
+        return self.matrix_matrix if self.matrix_matrix is not None else self.scale_matrix
+
+    def _current_effective_matrix(self) -> np.ndarray | None:
+        matrix = self._selected_base_matrix()
+        if matrix is None:
+            return None
+        effective = np.asarray(matrix, dtype=np.float32).copy()
+        effective[0, 2] += float(self.offset_x)
+        effective[1, 2] += float(self.offset_y)
+        return effective
+
+    def _apply_alignment_matrix(self) -> None:
+        if self.template is None or self.roi is None:
+            return
+        matrix = self._selected_base_matrix()
+        if matrix is None:
+            return
+        self.active_matrix = np.asarray(matrix, dtype=np.float32)
+        self.active_scale = _scale_from_matrix(self.active_matrix)
+        size = (self.template.shape[1], self.template.shape[0])
+        self.warped_roi = cv2.warpAffine(self.roi, self.active_matrix, size, flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+        if self.roi_structure_source_mask is not None:
+            self.structure_mask = cv2.warpAffine(self.roi_structure_source_mask, self.active_matrix, size, flags=cv2.INTER_NEAREST)
+        self._update_status()
+        self._render()
+
+    def _save_current_transform_to_program(self) -> None:
+        map_id = self.map_ids[self.index]
+        if self.roi is None or not isinstance(self.current_transform_item, dict):
+            messagebox.showinfo("无法保存", "当前没有可用的标定点对。", parent=self)
+            return
+        try:
+            saved = save_point_pair_scale_to_program(self.project, map_id, (self.roi.shape[1], self.roi.shape[0]), self.current_transform_item)
+        except (TypeError, ValueError, OSError) as exc:
+            messagebox.showerror("Scale保存失败", str(exc), parent=self)
+            return
+        self._status_base = f"{self._status_base}  已保存CV scale={saved['scale']:.8f}"
+        self._update_status()
+        messagebox.showinfo("Scale已保存", f"{map_id}\n点对拟合scale：{saved['scale']:.8f}\nCV会固定该比例并重新匹配位置。\n保存位置：\n" + "\n".join(saved["saved_paths"]), parent=self)
+
     def _load_current(self) -> None:
         self.offset_x = 0
         self.offset_y = 0
         self._update_offset_display()
+        self.template = None
+        self.roi = None
+        self.warped_roi = None
+        self.structure_mask = None
+        self.roi_structure_source_mask = None
+        self.active_matrix = None
+        self.scale_matrix = None
+        self.matrix_matrix = None
+        self.active_scale = None
+        self.current_roi_path = None
+        self.current_template_path = None
+        self.current_source_calibration_path = None
+        self.current_transform_key = ""
+        self.current_transform_item = None
         map_id = self.map_ids[self.index]
         self.map_var.set(map_id)
         sample_dir = self.sample_dirs[map_id]
@@ -240,12 +442,17 @@ class RoiTemplateEvaluator(tk.Tk):
         template = imread_unicode(template_path) if template_path is not None else None
         if roi is None or template is None:
             raise RuntimeError(f"读取布局素材失败：{map_id}")
+        transform_item = self._source_transform_item(recommendation, map_id)
         if recommendation is not None:
             scale = float(recommendation["scale"])
             affine = recommendation.get("initial_scale_translation_affine")
-            if isinstance(affine, list) and len(affine) == 2:
+            calibrated_matrix = transform_item.get("matrix") if isinstance(transform_item, dict) else None
+            if _valid_affine(calibrated_matrix):
+                matrix = np.asarray(calibrated_matrix, dtype=np.float32)
+                position_method = "manual point-pair affine"
+            elif _valid_affine(affine):
                 matrix = np.asarray(affine, dtype=np.float32)
-                position_method = "report translation"
+                position_method = "report affine"
             else:
                 best = result.get("best_position")
                 bbox = result.get("observation_bbox")
@@ -276,17 +483,24 @@ class RoiTemplateEvaluator(tk.Tk):
                 ]
             )
             detail = f"best=({best[0]},{best[1]})  bbox=({bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]})"
-        warped = cv2.warpAffine(roi, matrix, (template.shape[1], template.shape[0]), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
         segmentation = segment_map(roi, self.localizer_cfg)
-        structure = cv2.warpAffine(segmentation.map_mask, matrix, (template.shape[1], template.shape[0]), flags=cv2.INTER_NEAREST)
-        self.template, self.roi, self.warped_roi, self.structure_mask = template, roi, warped, structure
+        self.template = template
+        self.roi = roi
+        self.roi_structure_source_mask = segmentation.map_mask
+        self.matrix_matrix = np.asarray(matrix, dtype=np.float32)
+        self.scale_matrix = self._scale_matrix_from_points(transform_item)
+        if self.scale_matrix is None:
+            self.scale_matrix = self._fallback_scale_matrix(self.matrix_matrix, scale)
+        self.current_roi_path = roi_path
+        self.current_template_path = template_path
+        self.current_transform_item = transform_item or recommendation
+        self.alignment_mode_var.set("scale" if self.scale_matrix is not None else "matrix")
         score = _sample_score(sample_dir)
         self._status_base = (
             f"{map_id}  {self.index + 1}/{len(self.map_ids)}  sample={sample_dir.name}  "
             f"scale={scale:.6f}  {detail}  structure_score={score}"
         )
-        self._update_status()
-        self._render()
+        self._apply_alignment_matrix()
 
     def _render(self) -> None:
         if self.template is None or self.roi is None or self.warped_roi is None:
@@ -319,7 +533,9 @@ class RoiTemplateEvaluator(tk.Tk):
         self.offset_var.set(f"X={self.offset_x:+d}  Y={self.offset_y:+d}")
 
     def _update_status(self) -> None:
-        self.status_var.set(f"{self._status_base}  manual_offset=({self.offset_x:+d},{self.offset_y:+d})")
+        mode = self.alignment_mode_var.get()
+        scale_text = f"active_scale={self.active_scale:.6f}" if self.active_scale is not None else "active_scale=NA"
+        self.status_var.set(f"{self._status_base}  mode={mode}  {scale_text}  manual_offset=({self.offset_x:+d},{self.offset_y:+d})")
 
     def _nudge(self, dx: int, dy: int) -> str:
         self.offset_x += dx

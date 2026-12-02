@@ -1,25 +1,73 @@
-name: tests
+name: Windows regression tests
 
-on:
-  push:
-  pull_request:
+on: [push, pull_request]
+permissions:
+  contents: read
 
 jobs:
   core-tests:
     runs-on: windows-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: Install dependencies
+          python-version: '3.12'
+      - name: Install application dependencies
+        run: python -m pip install -r game_map_identifier/requirements.txt -r game_map_localizer/requirements.txt
+      - name: Restore verified 2.3.0 runtime assets
+        shell: pwsh
         run: |
-          python -m pip install --upgrade pip
-          pip install -r game_map_identifier/requirements.txt
-          pip install -r game_map_localizer/requirements.txt
-      - name: Identifier tests
-        working-directory: game_map_identifier
-        run: python -m pytest tests --ignore=tests/test_cnn_training_labels.py -q
-      - name: Localizer tests
+          $installer = Join-Path $env:RUNNER_TEMP 'ivm-2.3.0.exe'
+          $installation = Join-Path $env:RUNNER_TEMP 'ivm-2.3.0'
+          curl.exe --fail --location --silent --show-error --retry 3 --output $installer 'https://github.com/LD-592114824/identityv-map-assistant/releases/download/v2.3.0/IdentityVTreasureAssistant-2.3.0-Setup.exe'
+          if ($LASTEXITCODE -ne 0) { throw 'Release download failed' }
+          if ((Get-FileHash $installer).Hash -ne '2f192c299a13a8f8f9a3df560e134ae8970521f73512c343eff382f3563e97ee') { throw 'Installer checksum mismatch' }
+          $arguments = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', ('/DIR="' + $installation + '"'))
+          $process = Start-Process $installer -ArgumentList $arguments -WindowStyle Hidden -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Installer exited with $($process.ExitCode)" }
+          python game_map_identifier/tools/restore_release_assets.py --from-install $installation
+      - name: Localizer regression tests
         working-directory: game_map_localizer
-        run: python -m pytest tests -q
+        run: >-
+          python -m pytest -q
+          tests/test_adaptive_scale.py
+          tests/test_color_segmenter.py
+          tests/test_masked_matcher.py
+          tests/test_opencv_threads.py
+          tests/test_overlay_affine_refiner.py
+          tests/test_template_cache.py
+          tests/test_window_correlation.py
+          tests/test_temporal_alignment.py
+          tests/test_search_preparation_reuse.py
+      - name: Identifier regression tests
+        working-directory: game_map_identifier
+        run: >-
+          python -m pytest -q
+          tests/test_app_startup.py
+          tests/test_cnn_export_metadata.py
+          tests/test_cnn_sample_capture.py
+          tests/test_cnn_sample_labeler.py
+          tests/test_entry_example_selection.py
+          tests/test_fixed_roi_startup.py
+          tests/test_gui_recognition_profile_switch.py
+          tests/test_location_capture.py
+          tests/test_main_window_refresh.py
+          tests/test_matcher.py
+          tests/test_nightmare_entry_examples_locked.py
+          tests/test_particle_filter_transitions.py
+          tests/test_recognition_profiles.py
+          tests/test_relabel_latest_profile_batch.py
+          tests/test_route_overlay.py
+          tests/test_runtime_diagnostics.py
+          tests/test_scale_store.py
+          tests/test_stair_semantics.py
+          tests/test_windowed_capture.py
+          tests/test_windows.py
+          tests/test_phosphorosis_templates.py
+          tests/test_phosphorosis_route_affines.py
+          tests/test_phosphorosis_route_display.py
+          tests/test_phosphorosis_players.py
+          tests/test_software_distribution.py

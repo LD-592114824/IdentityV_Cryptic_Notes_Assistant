@@ -1,0 +1,1 @@
+{'enabled': True, 'mode': 'strict', 'config_version': 'transition_hole_repair_v1', 'candidate_components': 1, 'accepted_t1': 0, 'accepted_t2': 1, 'skipped': 0, 'valid_pixels': 2500, 'repair_ratio': 0.0008, 'warning': ''}

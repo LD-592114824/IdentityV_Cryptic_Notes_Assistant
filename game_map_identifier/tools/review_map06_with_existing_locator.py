@@ -104,7 +104,7 @@ def main():
             processed_dir = Path(str(runtime_cfg["processed_template_dir"]))
             processed = load_processed_template(processed_dir, map_id)
             search_cfg = copy.deepcopy(runtime_cfg)
-            search_cfg.update({"fixed_scale": scale, "top_k": 8, "candidate_pool_size": 48, "candidate_border_padding": 256, "geometric_review_enabled": True, "enable_particle_filter": False})
+            search_cfg.update({"fixed_scale": scale, "top_k": 8, "candidate_pool_size": 48, "candidate_border_padding": 256, "enable_particle_filter": False})
             result = match_single_frame(template=processed, observation=observation, cfg=search_cfg, player_roi=None)
             if result.best_position is None or not result.top_k_candidates:
                 continue

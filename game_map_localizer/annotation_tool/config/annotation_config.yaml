@@ -1,0 +1,81 @@
+ui:
+  overlay_alpha: 0.50
+  brush_sizes: [1, 3, 5, 9, 17]
+  default_brush_size: 5
+  magnifier_size: 48
+  magnifier_scale: 10
+drag_macro:
+  default_speed_px_per_second: 80
+  interval_ms: 25
+random_walker:
+  beta: 90
+  edit_bbox_margin: 48
+  max_auto_bbox_margin: 160
+segformer_pilot:
+  model_family: multitask
+  threshold: 0.50
+  input_height: 576
+  input_width: 960
+trimap:
+  hard_fog_threshold: 0.10
+  hard_bg_threshold: 0.90
+  conservative_fog_threshold: 0.05
+  conservative_bg_threshold: 0.95
+transition_hole_repair:
+  enabled: true
+  connectivity: 8
+  min_area_px: 1
+  max_area_px: 20
+  max_bbox_long_side_px: 10
+  reject_if_touch_roi_border: true
+  ring1_radius_px: 1
+  ring2_radius_px: 2
+  ring1_weight: 2.0
+  ring2_weight: 1.0
+  elongation_max: 4.0
+  elongation_long_side_guard_px: 8
+  ignore_ratio_max: 0.20
+  repair_warn_ratio: 0.005
+  repair_review_ratio: 0.01
+  rule_t1:
+    transition_ratio_min: 0.45
+    structure_ratio_max: 0.10
+    valid_nonstructure_ratio_min: 0.90
+  rule_t2:
+    max_area_px: 16
+    structure_ratio_max: 0.08
+    fog_ratio_min: 0.15
+    background_ratio_min: 0.15
+    valid_nonstructure_ratio_min: 0.90
+    distance_to_transition_max_px: 2
+  strict:
+    max_area_px: 16
+    transition_ratio_min: 0.50
+    structure_ratio_max: 0.08
+    fog_ratio_min: 0.20
+    background_ratio_min: 0.20
+    distance_to_transition_max_px: 2
+    elongation_max: 4.0
+  relaxed:
+    max_area_px: 24
+    transition_ratio_min: 0.35
+    structure_ratio_max: 0.12
+    fog_ratio_min: 0.10
+    background_ratio_min: 0.10
+    distance_to_transition_max_px: 3
+    elongation_max: 5.0
+superpixel:
+  enabled: true
+  target_area: 49
+  min_segments: 6000
+  max_segments: 16000
+  compactness: 8
+  sigma: 1
+review:
+  probability_low: 0.30
+  probability_high: 0.70
+autosave:
+  enabled: true
+  interval_seconds: 60
+history:
+  max_steps: 50

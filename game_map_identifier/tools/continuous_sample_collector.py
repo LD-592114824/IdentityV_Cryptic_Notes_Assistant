@@ -8,7 +8,6 @@ import sys
 import threading
 import time
 import tkinter as tk
-from dataclasses import replace
 from pathlib import Path
 from tkinter import messagebox, ttk
 from typing import Optional
@@ -38,10 +37,8 @@ WM_HOTKEY = 0x0312
 
 
 def collection_profile(profile: RecognitionProfile) -> RecognitionProfile:
-    """Extend collection-only labels without changing the deployed model profile."""
-    if profile.key != "nightmare" or "nightmare_14" in profile.labels:
-        return profile
-    return replace(profile, labels=profile.labels + ("nightmare_14",))
+    """Return the recognition profile used by the collector."""
+    return profile
 
 
 class ImagePanel(ttk.Frame):
@@ -373,8 +370,6 @@ def validate_collector_setup(profile: RecognitionProfile) -> dict[str, object]:
         raise ValueError("fixed CNN capture ROI is invalid")
     manifest_labels = tuple(manifest.get("labels", profile.labels))
     accepted_labels = {profile.labels}
-    if profile.key == "nightmare" and profile.labels[-1:] == ("nightmare_14",):
-        accepted_labels.add(profile.labels[:-1])
     if manifest_labels not in accepted_labels:
         raise ValueError(f"manifest labels do not match profile {profile.key}")
     return {

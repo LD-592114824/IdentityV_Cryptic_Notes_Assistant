@@ -1,0 +1,8 @@
+torch
+torchvision
+transformers
+scikit-learn
+scipy
+Pillow
+PyYAML
+tqdm

@@ -1,18 +1,58 @@
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
 from pathlib import Path
 
 import cv2
 import numpy as np
 
-from .color_segmenter import SegmentationResult, edges_from_map_mask, segment_map
+from .color_segmenter import SegmentationResult, build_structure_edge_mask, segment_map
 from .roi_extractor import component_content_bbox
 from .stair_semantics import restrict_template_stair_mask
 from .utils import ensure_dir, imread_unicode, imwrite_unicode, load_json, save_json
 
 
 _PROCESSED_TEMPLATE_CACHE: dict[tuple[str, str], "ProcessedTemplate"] = {}
+
+
+def normalize_template_map_id(stem: str) -> str:
+    if stem.lower().startswith("map_") and stem.endswith(")"):
+        marker = stem.rfind("(")
+        if marker > 0:
+            return stem[:marker]
+    return stem
+
+
+def _deep_merge_dict(base: dict, override: dict) -> dict:
+    for key, value in override.items():
+        if isinstance(value, dict) and isinstance(base.get(key), dict):
+            _deep_merge_dict(base[key], value)
+        else:
+            base[key] = copy.deepcopy(value)
+    return base
+
+
+def template_edge_profile_key(path: Path) -> str:
+    stem = path.stem.strip().lower()
+    if stem.startswith("nightmare_") or any("nightmare" in part.lower() for part in path.parts):
+        return "nightmare"
+    return "difficulty"
+
+
+def template_edge_profile_config(path: Path, cfg: dict) -> dict:
+    profiles = cfg.get("template_edge_profiles")
+    profile_key = template_edge_profile_key(path)
+    if not isinstance(profiles, dict):
+        result = copy.deepcopy(cfg)
+        result["template_edge_profile"] = profile_key
+        return result
+    profile = profiles.get(profile_key)
+    result = copy.deepcopy(cfg)
+    if isinstance(profile, dict):
+        _deep_merge_dict(result, profile)
+    result["template_edge_profile"] = profile_key
+    return result
 
 
 def _clean_template_region_mask(
@@ -50,6 +90,7 @@ def _clean_template_region_mask(
 def _apply_clean_template_semantics(
     image: np.ndarray,
     masks: SegmentationResult,
+    cfg: dict,
     prep: dict,
 ) -> SegmentationResult:
     hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
@@ -99,17 +140,13 @@ def _apply_clean_template_semantics(
     )
     corridor = cv2.bitwise_and(corridor, cv2.bitwise_not(room))
     map_mask = cv2.bitwise_or(corridor, room)
-    edge = edges_from_map_mask(
-        map_mask,
-        int(prep.get("edge_canny1", 45)),
-        int(prep.get("edge_canny2", 135)),
-        mode="semantic_boundary",
-        cleanup_open_kernel=int(prep.get("edge_cleanup_open_kernel", 3)),
-        cleanup_close_kernel=int(prep.get("edge_cleanup_close_kernel", 7)),
-        semantic_masks=(corridor, room),
-        cleanup_min_component_area=minimum_area,
-        cleanup_max_hole_area=max_hole_area,
-    )
+    edge_cfg = dict(cfg)
+    edge_cfg["preprocess"] = {
+        **prep,
+        "edge_cleanup_min_component_area": minimum_area,
+        "edge_cleanup_max_hole_area": max_hole_area,
+    }
+    edge = build_structure_edge_mask(image, map_mask, None, edge_cfg, hsv=hsv)
     zeros = np.zeros_like(map_mask)
     return SegmentationResult(
         corridor_mask=corridor,
@@ -162,7 +199,8 @@ def _apply_bbox(image: np.ndarray, masks: SegmentationResult, bbox: tuple[int, i
     )
 
 
-def preprocess_template(path: Path, cfg: dict, output_dir: Path) -> ProcessedTemplate:
+def preprocess_template(path: Path, cfg: dict, output_dir: Path | None) -> ProcessedTemplate:
+    cfg = template_edge_profile_config(path, cfg)
     image = imread_unicode(path)
     if image is None:
         raise RuntimeError(f"无法读取模板图: {path}")
@@ -171,7 +209,7 @@ def preprocess_template(path: Path, cfg: dict, output_dir: Path) -> ProcessedTem
     masks = segment_map(image, cfg, infer_known_background=False)
     prep = cfg.get("preprocess", {})
     if bool(prep.get("clean_template_semantic_segmentation", False)):
-        masks = _apply_clean_template_semantics(image, masks, prep)
+        masks = _apply_clean_template_semantics(image, masks, cfg, prep)
     if bool(prep.get("disable_template_crop", False)):
         bbox = (0, 0, image.shape[1], image.shape[0])
     else:
@@ -179,14 +217,19 @@ def preprocess_template(path: Path, cfg: dict, output_dir: Path) -> ProcessedTem
         min_area = int(prep.get("min_map_area", 300))
         bbox = component_content_bbox(masks.map_mask, padding=padding, min_area=min_area)
     image, masks = _apply_bbox(image, masks, bbox)
+    map_id = normalize_template_map_id(path.stem)
     masks.stair_mask = restrict_template_stair_mask(
         masks.stair_mask,
-        map_id=path.stem,
+        map_id=map_id,
         cfg=cfg,
         crop_offset=(bbox[0], bbox[1]),
     )
     dist = cv2.distanceTransform(cv2.bitwise_not(masks.edge_mask), cv2.DIST_L2, 3)
-    map_id = path.stem
+    if output_dir is None:
+        return ProcessedTemplate(map_id, image, masks.corridor_mask, masks.room_mask,
+            masks.map_mask, masks.edge_mask, masks.stair_mask, dist.astype(np.float32),
+            (bbox[0], bbox[1]), str(path), masks.corridor_mask.astype(np.float32)/255,
+            masks.room_mask.astype(np.float32)/255)
     target = ensure_dir(output_dir / map_id)
     imwrite_unicode(target / "image.png", image)
     imwrite_unicode(target / "corridor_mask.png", masks.corridor_mask)
@@ -200,6 +243,8 @@ def preprocess_template(path: Path, cfg: dict, output_dir: Path) -> ProcessedTem
         {
             "map_id": map_id,
             "raw_path": str(path),
+            "template_edge_profile": str(cfg.get("template_edge_profile", "")),
+            "edge_source": "hsv_v_canny",
             "crop_offset": [int(bbox[0]), int(bbox[1])],
             "shape": [int(image.shape[0]), int(image.shape[1])],
         },
@@ -221,7 +266,14 @@ def load_processed_template(processed_dir: Path, map_id: str) -> ProcessedTempla
     map_mask = imread_unicode(target / "map_mask.png", cv2.IMREAD_GRAYSCALE)
     edge = imread_unicode(target / "edge_mask.png", cv2.IMREAD_GRAYSCALE)
     stairs = imread_unicode(target / "stair_mask.png", cv2.IMREAD_GRAYSCALE)
-    dist = np.load(target / "distance_transform.npy").astype(np.float32)
+    distance_file = target / "distance_transform.npy"
+    if distance_file.is_file():
+        dist = np.load(distance_file, allow_pickle=False).astype(np.float32)
+    else:
+        # User packages store the same float32 values losslessly. Both paths
+        # populate the existing cache once per floor, never per location.
+        with np.load(target / "distance_transform.npz", allow_pickle=False) as archive:
+            dist = archive["distance_transform"].astype(np.float32)
     if any(v is None for v in (image, corridor, room, map_mask, edge, stairs)):
         raise RuntimeError(f"预处理模板不完整: {target}")
     offset = meta.get("crop_offset", [0, 0])
@@ -253,6 +305,6 @@ def preprocess_template_dir(template_dir: Path, processed_dir: Path, cfg: dict) 
             continue
         if include_prefixes and not any(path.stem.startswith(prefix) for prefix in include_prefixes):
             continue
-        preprocess_template(path, cfg, processed_dir)
-        map_ids.append(path.stem)
+        template = preprocess_template(path, cfg, processed_dir)
+        map_ids.append(template.map_id)
     return map_ids

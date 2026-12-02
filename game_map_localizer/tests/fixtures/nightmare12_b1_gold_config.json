@@ -1,0 +1,327 @@
+{
+  "preprocess": {
+    "crop_padding": 48,
+    "min_map_area": 300,
+    "roi_pre_crop_padding": 32,
+    "roi_pre_crop_min_area": 200,
+    "roi_pre_crop_keep_area_ratio": 0.03,
+    "roi_pre_crop_resegment_enabled": false,
+    "lightweight_roi_pre_crop_enabled": true,
+    "lightweight_roi_pre_crop_padding": 80,
+    "lightweight_roi_pre_crop_canny1": 30,
+    "lightweight_roi_pre_crop_canny2": 80,
+    "lightweight_roi_pre_crop_dilate_kernel": 7,
+    "lightweight_roi_pre_crop_open_kernel": 3,
+    "lightweight_roi_pre_crop_close_kernel": 7,
+    "lightweight_roi_pre_crop_min_area": 20,
+    "lightweight_roi_pre_crop_keep_area_ratio": 0.02,
+    "lightweight_roi_pre_crop_min_area_ratio": 0.04,
+    "edge_mode": "hsv_v_canny",
+    "edge_canny1": 20,
+    "edge_canny2": 68,
+    "edge_gate_neutral_s_max": 118,
+    "edge_gate_neutral_v_min": 58,
+    "edge_gate_warm_enabled": true,
+    "edge_gate_warm_h_min": 5,
+    "edge_gate_warm_h_max": 28,
+    "edge_gate_warm_s_min": 22,
+    "edge_gate_warm_s_max": 170,
+    "edge_gate_warm_v_min": 48,
+    "edge_gate_close_kernel": 1,
+    "edge_gate_dilate_kernel": 3,
+    "edge_gate_exclude_strong_yellow": false,
+    "edge_roi_content_support": true,
+    "edge_content_gray_min": 52,
+    "edge_content_v_min": 42,
+    "edge_content_s_min": 8,
+    "edge_content_open_kernel": 3,
+    "edge_content_open_iterations": 1,
+    "edge_content_close_kernel": 7,
+    "edge_content_close_iterations": 1,
+    "edge_content_dilate_kernel": 1,
+    "edge_candidate_band_radius": 4,
+    "edge_cleanup_kernel": 1,
+    "edge_cleanup_min_component_area": 4,
+    "edge_cleanup_min_component_span": 3,
+    "edge_ignore_guard_dilate": 0,
+    "edge_inpaint_guard_dilate": 0,
+    "edge_inpaint_radius": 5,
+    "edge_output_guard_dilate": 3,
+    "edge_filter_unknown_boundaries": false,
+    "morph_kernel": 3,
+    "player_marker_ignore_dilate": 5,
+    "player_marker_ignore_min_circularity": 0.5,
+    "player_marker_ignore_min_extent": 0.4,
+    "sparse_teammate_player_marker_ignore_enabled": true,
+    "sparse_teammate_player_marker_ignore_max_components": 1,
+    "sparse_teammate_player_marker_ignore_ids": [
+      "2",
+      "3",
+      "4"
+    ],
+    "sparse_teammate_player_marker_ignore_padding": 0,
+    "sparse_teammate_player_marker_ignore_dilate": 1,
+    "teammate_marker_cv_core_dilate": 0,
+    "teammate_marker_cv_highlight_distance": 1,
+    "yellow_door_ignore_min_area": 6,
+    "yellow_door_ignore_max_area": 600,
+    "yellow_door_ignore_dilate": 5,
+    "exit_icon_ignore_min_area": 18,
+    "exit_icon_ignore_max_area": 500,
+    "exit_icon_ignore_max_side": 56,
+    "exit_icon_ignore_dilate": 3,
+    "monster_chest_ignore_min_area": 18,
+    "monster_chest_ignore_max_area": 600,
+    "monster_chest_ignore_dilate": 4,
+    "pale_chest_ignore_min_area": 180,
+    "pale_chest_ignore_max_area": 900,
+    "pale_chest_ignore_min_width": 18,
+    "pale_chest_ignore_max_width": 50,
+    "pale_chest_ignore_min_height": 14,
+    "pale_chest_ignore_max_height": 45,
+    "pale_chest_ignore_min_aspect": 0.7,
+    "pale_chest_ignore_max_aspect": 2.0,
+    "pale_chest_ignore_min_density": 0.25,
+    "gold_chest_ignore_min_area": 24,
+    "gold_chest_ignore_max_area": 700,
+    "gold_chest_ignore_min_width": 10,
+    "gold_chest_ignore_min_height": 7,
+    "gold_chest_ignore_max_side": 60,
+    "gold_chest_ignore_min_aspect": 1.0,
+    "gold_chest_ignore_max_aspect": 2.8,
+    "gold_chest_ignore_min_density": 0.18,
+    "gold_chest_ignore_dilate": 4,
+    "edge_unknown_boundary_guard": 2,
+    "edge_background_v_max": 55,
+    "edge_background_s_max": 88,
+    "edge_background_max_distance": 4,
+    "edge_background_min_area": 24,
+    "semantic_player_marker_fill_enabled": true,
+    "semantic_player_marker_fill_max_distance": 20,
+    "known_background_max_distance": 16,
+    "suppress_fog_like_corridor_enabled": true,
+    "corridor_fog_like_min_component_area": 500,
+    "corridor_fog_like_v_max": 85,
+    "corridor_fog_like_v_std_max": 8.0,
+    "sparse_room_corridor_enabled": true,
+    "sparse_room_corridor_component_min_area": 60,
+    "sparse_room_corridor_max_components": 2,
+    "sparse_room_corridor_room_fraction_min": 0.65,
+    "sparse_room_corridor_seed_min_area": 10,
+    "sparse_room_corridor_support_radius": 8,
+    "sparse_room_corridor_core_scene_enabled": true,
+    "sparse_room_corridor_core_max_components": 2,
+    "sparse_room_corridor_blend_radius": 32,
+    "sparse_room_corridor_blend_max_color_error": 12.0,
+    "sparse_room_corridor_blend_component_fraction_min": 0.65,
+    "stairs": {
+      "enabled": true,
+      "line_min_length": 6,
+      "edge_canny1": 50,
+      "edge_canny2": 120,
+      "template_anchor_radius": 38
+    }
+  },
+  "colors": {
+    "corridor_hsv": [
+      [
+        95,
+        10,
+        72,
+        128,
+        92,
+        215
+      ]
+    ],
+    "room_hsv": [
+      [
+        6,
+        40,
+        45,
+        28,
+        230,
+        190
+      ]
+    ],
+    "player_hsv": [
+      [
+        15,
+        80,
+        80,
+        45,
+        255,
+        255
+      ]
+    ],
+    "yellow_door_hsv": [
+      [
+        18,
+        85,
+        95,
+        38,
+        255,
+        255
+      ]
+    ],
+    "exit_icon_hsv": [
+      [
+        0,
+        0,
+        145,
+        179,
+        85,
+        255
+      ]
+    ],
+    "monster_chest_icon_hsv": [
+      [
+        0,
+        80,
+        60,
+        10,
+        255,
+        255
+      ],
+      [
+        170,
+        80,
+        60,
+        179,
+        255,
+        255
+      ],
+      [
+        15,
+        80,
+        100,
+        40,
+        255,
+        255
+      ]
+    ],
+    "pale_chest_icon_hsv": [
+      [
+        115,
+        15,
+        130,
+        150,
+        90,
+        255
+      ]
+    ],
+    "gold_chest_icon_hsv": [
+      [
+        14,
+        55,
+        135,
+        38,
+        255,
+        255
+      ]
+    ],
+    "player_markers_hsv": {
+      "1": [
+        [
+          15,
+          80,
+          80,
+          45,
+          255,
+          255
+        ]
+      ],
+      "2": [
+        [
+          96,
+          70,
+          70,
+          112,
+          255,
+          255
+        ]
+      ],
+      "3": [
+        [
+          60,
+          60,
+          70,
+          86,
+          255,
+          255
+        ]
+      ],
+      "4": [
+        [
+          4,
+          70,
+          70,
+          18,
+          255,
+          255
+        ]
+      ]
+    },
+    "player_markers_bgr": {
+      "1": [
+        0,
+        255,
+        255
+      ],
+      "2": [
+        255,
+        160,
+        0
+      ],
+      "3": [
+        80,
+        220,
+        80
+      ],
+      "4": [
+        0,
+        140,
+        255
+      ]
+    },
+    "red_icon_hsv": [
+      [
+        0,
+        80,
+        70,
+        10,
+        255,
+        255
+      ],
+      [
+        170,
+        80,
+        70,
+        179,
+        255,
+        255
+      ]
+    ],
+    "purple_white_icon_hsv": [
+      [
+        120,
+        20,
+        100,
+        165,
+        255,
+        255
+      ],
+      [
+        0,
+        0,
+        165,
+        179,
+        75,
+        255
+      ]
+    ],
+    "dark_background_v_max": 45,
+    "known_background_v_max": 60,
+    "visible_s_min": 12,
+    "visible_v_min": 48
+  }
+}

@@ -6,13 +6,14 @@ from src.profile_sample_store import ProfileSampleStore
 from src.recognition_profiles import (
     DIFFICULTY_PROFILE,
     NIGHTMARE_PROFILE,
+    canonical_profile_label,
     get_recognition_profile,
 )
 from src.gui import base_map_id_from_alignment, resolve_entry_template_path
 
 
-def test_nightmare_profile_has_thirteen_layouts_and_three_floors() -> None:
-    assert NIGHTMARE_PROFILE.labels == tuple(f"nightmare_{index:02d}" for index in range(1, 14))
+def test_nightmare_profile_has_eighteen_layouts_and_three_floors() -> None:
+    assert NIGHTMARE_PROFILE.labels == tuple(f"nightmare_{index:02d}" for index in range(1, 19))
     assert NIGHTMARE_PROFILE.entry_floor == "2nd"
     assert NIGHTMARE_PROFILE.entry_door == "second_floor_side_door"
     assert NIGHTMARE_PROFILE.floors == ("b1", "1st", "2nd")
@@ -50,6 +51,12 @@ def test_nightmare_sample_store_writes_profile_metadata(tmp_path: Path) -> None:
 def test_profile_aliases_are_supported() -> None:
     assert get_recognition_profile("hard") is DIFFICULTY_PROFILE
     assert get_recognition_profile("nightmare_mode") is NIGHTMARE_PROFILE
+
+
+def test_legacy_nightmare_custom_model_labels_map_to_formal_layouts() -> None:
+    assert canonical_profile_label(NIGHTMARE_PROFILE, "nightmare_custom_01") == "nightmare_14"
+    assert canonical_profile_label(NIGHTMARE_PROFILE, "nightmare_custom_05") == "nightmare_18"
+    assert canonical_profile_label(NIGHTMARE_PROFILE, "nightmare_13") == "nightmare_13"
 
 
 def test_nightmare_entry_example_resolves_by_layout_id(tmp_path: Path) -> None:

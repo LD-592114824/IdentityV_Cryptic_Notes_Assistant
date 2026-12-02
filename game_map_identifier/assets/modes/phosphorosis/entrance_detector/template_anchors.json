@@ -1,0 +1,418 @@
+{
+  "version": 1,
+  "coordinates": "full source template pixels, tight door-arrow bounding box",
+  "source": "Legacy reviewed boxes from entrance_yolo_20261105/dataset/manifest.json; native rows specify their B1 navigation source.",
+  "templates": {
+    "phosphorosis/difficulty/01/b1": {
+      "sha256": "f05fad46313e17fd5ec4d3709308e84aa54eaee3eeed8128d4710b21bf9ac881",
+      "bbox": [
+        561,
+        1148,
+        595,
+        1185
+      ]
+    },
+    "phosphorosis/difficulty/02/b1": {
+      "sha256": "8bccd288804d386840e32220f3d930758f573fee737873965ab64f4aa90828ef",
+      "bbox": [
+        741,
+        908,
+        775,
+        945
+      ]
+    },
+    "phosphorosis/difficulty/03/b1": {
+      "sha256": "8bccd288804d386840e32220f3d930758f573fee737873965ab64f4aa90828ef",
+      "bbox": [
+        741,
+        908,
+        775,
+        945
+      ]
+    },
+    "phosphorosis/difficulty/04/b1": {
+      "sha256": "b83e524da74216ffe5d7876d5424a18c6c16d113be179965bc4b407afaa0ce7a",
+      "bbox": [
+        801,
+        908,
+        835,
+        945
+      ]
+    },
+    "phosphorosis/difficulty/05/b1": {
+      "sha256": "b83e524da74216ffe5d7876d5424a18c6c16d113be179965bc4b407afaa0ce7a",
+      "bbox": [
+        801,
+        908,
+        835,
+        945
+      ]
+    },
+    "phosphorosis/difficulty/07/b1": {
+      "sha256": "8bccd288804d386840e32220f3d930758f573fee737873965ab64f4aa90828ef",
+      "bbox": [
+        741,
+        908,
+        775,
+        945
+      ]
+    },
+    "phosphorosis/difficulty/08/b1": {
+      "sha256": "a5d8ad75e934ae8f8e8eca2345d36dbf449cbea14672ba9cc9230bc3c923c702",
+      "bbox": [
+        861,
+        848,
+        895,
+        885
+      ]
+    },
+    "phosphorosis/difficulty/09/b1": {
+      "sha256": "61ab81e3ce37e9cda6e7a06e50841c65e893e24e3aa34f042f15f88067b46b00",
+      "bbox": [
+        861,
+        848,
+        895,
+        885
+      ]
+    },
+    "phosphorosis/difficulty/10/b1": {
+      "sha256": "2b29659bbc6383881928c2a30d6bdd09294a0be8d9f426a8f6799e8b29bfb92e",
+      "bbox": [
+        621,
+        848,
+        655,
+        885
+      ]
+    },
+    "phosphorosis/difficulty/11/b1": {
+      "sha256": "624b74e2b22c4c93641c57cae6f79e1d83e73320dadbd725bb293ab9f97f6401",
+      "bbox": [
+        921,
+        848,
+        955,
+        885
+      ]
+    },
+    "phosphorosis/difficulty/12/b1": {
+      "sha256": "da341a42e986b14f29400fce6349a0d3cdb58bf3b016aa0703500bf65f026407",
+      "bbox": [
+        921,
+        848,
+        955,
+        885
+      ]
+    },
+    "phosphorosis/difficulty/13/b1": {
+      "sha256": "8a4e574c5f7ef1171abbab9ae13041209940d9315e9b8dcd33ce27e06e717ea9",
+      "bbox": [
+        741,
+        848,
+        775,
+        885
+      ]
+    },
+    "phosphorosis/difficulty/14/b1": {
+      "sha256": "2b29659bbc6383881928c2a30d6bdd09294a0be8d9f426a8f6799e8b29bfb92e",
+      "bbox": [
+        621,
+        848,
+        655,
+        885
+      ]
+    },
+    "phosphorosis/difficulty/15/b1": {
+      "sha256": "61ab81e3ce37e9cda6e7a06e50841c65e893e24e3aa34f042f15f88067b46b00",
+      "bbox": [
+        861,
+        848,
+        895,
+        885
+      ]
+    },
+    "phosphorosis/nightmare/01/b1": {
+      "sha256": "c1535f46af29f5c0e86c435723c0269b8e937edfcddb96b14b6b61b1eededa8f",
+      "bbox": [
+        621,
+        1268,
+        655,
+        1305
+      ]
+    },
+    "phosphorosis/nightmare/02/b1": {
+      "sha256": "d5442da0dad187eaa71b8a1e2f1036647b9c54ea60b80f15b0063a0d0443aed3",
+      "bbox": [
+        621,
+        1268,
+        655,
+        1305
+      ]
+    },
+    "phosphorosis/nightmare/03/b1": {
+      "sha256": "7f0effcea4e6bfaab7a0acbc144f3294f7a5562eb11371aba3954fff5968bc11",
+      "bbox": [
+        561,
+        1268,
+        595,
+        1305
+      ]
+    },
+    "phosphorosis/nightmare/04/b1": {
+      "sha256": "08f022a1a480bec2b59f7b29f2f122b259982ffbdce834b7944e7fe48832dc16",
+      "bbox": [
+        681,
+        848,
+        715,
+        885
+      ]
+    },
+    "phosphorosis/nightmare/05/b1": {
+      "sha256": "65b97df8f1896e906dfd5d7e8b1bfdff3a911ebcff191aa6666948ec66fd2bce",
+      "bbox": [
+        681,
+        848,
+        715,
+        885
+      ]
+    },
+    "phosphorosis/nightmare/06/b1": {
+      "sha256": "f7a3a76a7170ff1f65b51514ee83bdff03c29cdb0235fc9906b6d1177ec14903",
+      "bbox": [
+        681,
+        848,
+        715,
+        885
+      ]
+    },
+    "phosphorosis/nightmare/07/b1": {
+      "sha256": "1a089f91d2b8ff2d05612f11163bdf769fb753d7115426d454813dce6ba550f9",
+      "bbox": [
+        561,
+        1268,
+        595,
+        1305
+      ]
+    },
+    "phosphorosis/nightmare/08/b1": {
+      "sha256": "f24ccbe6a7102b07722ff6d09d9dfdd0f2983401e5a665c1df52787ad976d8ef",
+      "bbox": [
+        621,
+        848,
+        655,
+        885
+      ]
+    },
+    "phosphorosis/nightmare/09/b1": {
+      "sha256": "e6f886d78b03fabecd5f5f3a442c3c9f3f045bf1613cdf9fb767128e0bddb4f7",
+      "bbox": [
+        681,
+        848,
+        715,
+        885
+      ]
+    },
+    "phosphorosis/nightmare/10/b1": {
+      "sha256": "9a100d8e08213b313de2d54d6910752380a7e0eaa879597903063865c82f9170",
+      "bbox": [
+        621,
+        1268,
+        655,
+        1305
+      ]
+    },
+    "phosphorosis/nightmare/11/b1": {
+      "sha256": "dda3013c628ca32f15473b14880caa58fc5df8aba37f4d7e7399a2e0c837d3c8",
+      "bbox": [
+        681,
+        848,
+        715,
+        885
+      ]
+    },
+    "phosphorosis/nightmare/12/b1": {
+      "sha256": "9e5228c02717673c796645293f266c88df21d648c61246c1c741237c39bada06",
+      "bbox": [
+        561,
+        848,
+        595,
+        885
+      ]
+    },
+    "phosphorosis/nightmare/13/b1": {
+      "sha256": "ee44b93ae1b4279432672b8ce6e79c5017791e55004b28f2099fd8208d618084",
+      "bbox": [
+        621,
+        848,
+        655,
+        885
+      ]
+    },
+    "phosphorosis/nightmare/14/b1": {
+      "sha256": "023368d70d6fa0abc24f917977a8fe66e24aba133d610c29c32f781c44c0c5b7",
+      "bbox": [
+        621,
+        848,
+        655,
+        885
+      ]
+    },
+    "phosphorosis/nightmare/15/b1": {
+      "sha256": "1968ef8245a9379af3ad621e195998e35af28dbb22ed20e4ddf77c629d7fbfe9",
+      "bbox": [
+        621,
+        848,
+        655,
+        885
+      ]
+    },
+    "phosphorosis/difficulty/16/b1": {
+      "sha256": "b145244e2725066312e900cafd70df2ab692972f9cd7b8405856cf5e14cce8ca",
+      "bbox": [
+        578.85,
+        1026.8,
+        607.75,
+        1058.25
+      ],
+      "source": "mine-entry in B1 recognitionRegion, calibrated to reviewed door center"
+    },
+    "phosphorosis/difficulty/17/b1": {
+      "sha256": "660493e508980c21f38db92fb33708d8689ca88aa19c6aaee31c982938c6fdc3",
+      "bbox": [
+        629.85,
+        771.8,
+        658.75,
+        803.25
+      ],
+      "source": "mine-entry in B1 recognitionRegion, calibrated to reviewed door center"
+    },
+    "phosphorosis/difficulty/18/b1": {
+      "sha256": "1da3bb8d9dc6d4ddae749d6881ba390169fdc06bc3b164e2db889ec50557a97c",
+      "bbox": [
+        629.85,
+        1026.8,
+        658.75,
+        1058.25
+      ],
+      "source": "mine-entry in B1 recognitionRegion, calibrated to reviewed door center"
+    },
+    "phosphorosis/difficulty/19/b1": {
+      "sha256": "f0bdf4e913bf417d7799f8393014812a8f4bd2051080fa142d64c264e16cd67a",
+      "bbox": [
+        782.85,
+        924.8,
+        811.75,
+        956.25
+      ],
+      "source": "mine-entry in B1 recognitionRegion, calibrated to reviewed door center"
+    },
+    "phosphorosis/difficulty/20/b1": {
+      "sha256": "f717af87537d586417bef44e2d51a0e1ca4e2b542ae43ba392582a9f53553beb",
+      "bbox": [
+        527.85,
+        771.8,
+        556.75,
+        803.25
+      ],
+      "source": "mine-entry in B1 recognitionRegion, calibrated to reviewed door center"
+    },
+    "phosphorosis/difficulty/21/b1": {
+      "sha256": "c2feb93e6c52c870cc3827901d1510c82255f542828ffd75605d53d76ad03060",
+      "bbox": [
+        731.85,
+        567.8,
+        760.75,
+        599.25
+      ],
+      "source": "mine-entry in B1 recognitionRegion, calibrated to reviewed door center"
+    },
+    "phosphorosis/difficulty/22/b1": {
+      "sha256": "cb41509663f0ba94391d0235f3c42b15fe3168b2c75eac87520a598e9e4a6d39",
+      "bbox": [
+        731.85,
+        516.8,
+        760.75,
+        548.25
+      ],
+      "source": "mine-entry in B1 recognitionRegion, calibrated to reviewed door center"
+    },
+    "phosphorosis/difficulty/23/b1": {
+      "sha256": "b8afe5a0a1d975d6fa79450d36f2af9404c751ef3b4cc7e6a6969de4e333f3a0",
+      "bbox": [
+        578.85,
+        720.8,
+        607.75,
+        752.25
+      ],
+      "source": "mine-entry in B1 recognitionRegion, calibrated to reviewed door center"
+    },
+    "phosphorosis/difficulty/24/b1": {
+      "sha256": "922360d405a971440b021880b99456b8849f96698a7d184a707bbf21048f2e79",
+      "bbox": [
+        680.85,
+        720.8,
+        709.75,
+        752.25
+      ],
+      "source": "mine-entry in B1 recognitionRegion, calibrated to reviewed door center"
+    },
+    "phosphorosis/difficulty/25/b1": {
+      "sha256": "8eb0c3305ab64f623ea055b37260e5549054aba8d7bbc39d4f41fd8c7958236a",
+      "bbox": [
+        680.85,
+        720.8,
+        709.75,
+        752.25
+      ],
+      "source": "mine-entry in B1 recognitionRegion, calibrated to reviewed door center"
+    },
+    "phosphorosis/nightmare/16/b1": {
+      "sha256": "77b04900f3ed8d8de7f09870566253dceaba117d0c4ee843861d1c770ee93326",
+      "bbox": [
+        680.85,
+        822.8,
+        709.75,
+        854.25
+      ],
+      "source": "mine-entry in B1 recognitionRegion, calibrated to reviewed door center"
+    },
+    "phosphorosis/nightmare/17/b1": {
+      "sha256": "4d3763997807db7416d82d13deb5cdfa5ac4122ef32b935b73c6eba974a0c6db",
+      "bbox": [
+        782.85,
+        822.8,
+        811.75,
+        854.25
+      ],
+      "source": "mine-entry in B1 recognitionRegion, calibrated to reviewed door center"
+    },
+    "phosphorosis/nightmare/18/b1": {
+      "sha256": "b734409d6afa82d344b0cc45157804e0e951a37eb3de6c971dfce86aead164eb",
+      "bbox": [
+        1076.3879,
+        570.7153,
+        1105.2879,
+        602.1653
+      ],
+      "source": "mine-entry in B1 recognitionRegion, calibrated to reviewed door center"
+    },
+    "phosphorosis/nightmare/19/b1": {
+      "sha256": "8557b64526f58a1061eedeff0cb45897f3c77e662c34c6b4cfebb9420f5695aa",
+      "bbox": [
+        731.85,
+        618.8,
+        760.75,
+        650.25
+      ],
+      "source": "mine-entry in B1 recognitionRegion, calibrated to reviewed door center"
+    },
+    "phosphorosis/nightmare/20/b1": {
+      "sha256": "9b1b32397236279c97741c343d29d873c32c3b7cee812bddeda1c85be77f5f12",
+      "bbox": [
+        680.85,
+        1026.8,
+        709.75,
+        1058.25
+      ],
+      "source": "mine-entry in B1 recognitionRegion, calibrated to reviewed door center"
+    }
+  }
+}

@@ -34,7 +34,8 @@ class ProjectConfig:
 
 def project_root() -> Path:
     if getattr(sys, "frozen", False):
-        return Path(sys.executable).resolve().parent
+        from .distribution import runtime_root
+        return runtime_root()
     return Path(__file__).resolve().parents[1]
 
 
@@ -146,6 +147,9 @@ def save_maps_json(root_dir: Path, maps: Mapping[str, Mapping[str, Any]], path: 
 
 
 def save_app_config(path: Path, app_config: Mapping[str, Any]) -> None:
+    from .distribution import save_preferences
+    if save_preferences(path, app_config):
+        return
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as f:
         json.dump(app_config, f, ensure_ascii=False, indent=2)

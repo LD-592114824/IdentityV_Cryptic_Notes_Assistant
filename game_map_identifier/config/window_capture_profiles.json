@@ -46,7 +46,7 @@
         2560,
         1440
       ],
-      "confirmed_at": "20260826_001950_362"
+      "confirmed_at": "20261108_203433_337"
     },
     "第五人格|2048x1152": {
       "window_title": "第五人格",
@@ -95,6 +95,54 @@
         1440
       ],
       "confirmed_at": "20260826_105221_006"
+    },
+    "第五人格虚像对齐压力测试|1481x761": {
+      "window_title": "第五人格虚像对齐压力测试",
+      "client_size": [
+        1481,
+        761
+      ],
+      "cnn_reference_size": [
+        2560,
+        1351
+      ],
+      "alignment_reference_size": [
+        2560,
+        1440
+      ],
+      "confirmed_at": "20260827_203234_093"
+    },
+    "第五人格地图识别|1400x950": {
+      "window_title": "第五人格地图识别",
+      "client_size": [
+        1400,
+        950
+      ],
+      "cnn_reference_size": [
+        2560,
+        1351
+      ],
+      "alignment_reference_size": [
+        2560,
+        1440
+      ],
+      "confirmed_at": "20260930_124344_282"
+    },
+    "第五人格摸金助手|1400x950": {
+      "window_title": "第五人格摸金助手",
+      "client_size": [
+        1400,
+        950
+      ],
+      "cnn_reference_size": [
+        2560,
+        1351
+      ],
+      "alignment_reference_size": [
+        2560,
+        1440
+      ],
+      "confirmed_at": "20261005_115658_175"
     }
   }
 }

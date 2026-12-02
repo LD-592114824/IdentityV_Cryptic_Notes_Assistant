@@ -46,8 +46,8 @@
         ]
       ],
       "unknown_image": "assets\\debug\\second_floor_structure_registration\\20260702_125200_460_map_17_2nd_raw_roi.png",
-      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\二楼\\map_17_2nd.png",
-      "app_config": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\config\\config.json",
+      "template_image": "data/templates/second_floor/map_17_2nd.png",
+      "app_config": "config/config.json",
       "created_at": "20260702_131905_966"
     },
     "map_16_2nd": {
@@ -94,8 +94,8 @@
         ]
       ],
       "unknown_image": "assets\\debug\\second_floor_roi_affine_location\\20260702_133521_775_map_16_2nd_raw_roi.png",
-      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\二楼\\map_16_2nd.png",
-      "app_config": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\config\\config.json",
+      "template_image": "data/templates/second_floor/map_16_2nd.png",
+      "app_config": "config/config.json",
       "created_at": "20260702_134058_813"
     },
     "map_05_2nd": {
@@ -142,9 +142,195 @@
         ]
       ],
       "unknown_image": "assets\\debug\\second_floor_roi_affine_location\\20260702_134922_677_map_05_2nd_raw_roi.png",
-      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\二楼\\map_05_2nd.png",
-      "app_config": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\config\\config.json",
+      "template_image": "data/templates/second_floor/map_05_2nd.png",
+      "app_config": "config/config.json",
       "created_at": "20260702_135330_776"
+    },
+    "nightmare_04_2nd": {
+      "type": "affine_2x3",
+      "matrix": [
+        [
+          0.7850009931825424,
+          -0.0016418644524708224,
+          185.157835055028
+        ],
+        [
+          -0.0024333261439790214,
+          0.7739290882837392,
+          103.54094179650164
+        ]
+      ],
+      "source_map_id": "nightmare_04_2nd",
+      "unknown_points": [
+        [
+          193.967,
+          806.966
+        ],
+        [
+          133.333,
+          426.361
+        ],
+        [
+          194.012,
+          183.1
+        ],
+        [
+          636.942,
+          725.975
+        ]
+      ],
+      "template_points": [
+        [
+          335.969,
+          727.026
+        ],
+        [
+          289.375,
+          434.325
+        ],
+        [
+          337.0,
+          244.062
+        ],
+        [
+          684.0,
+          664.0
+        ]
+      ],
+      "unknown_image": "assets/debug/semantic_cv_location/20260904_233340_604_nightmare_04_2nd/input_roi.png",
+      "source_size": [
+        1474,
+        1332
+      ],
+      "template_image": "../game_map_localizer/templates_nightmare_clean/nightmare_04_2nd.png",
+      "app_config": "config/config.json",
+      "created_at": "20260905_002517_588"
+    },
+    "nightmare_19_2nd": {
+      "type": "affine_2x3",
+      "matrix": [
+        [
+          0.9825103282928467,
+          -0.0002269692049594596,
+          633.0489501953125
+        ],
+        [
+          0.003643257776275277,
+          0.9974600076675415,
+          -325.9219970703125
+        ]
+      ],
+      "source_map_id": "nightmare_19_2nd",
+      "source_size": [
+        1474,
+        1332
+      ],
+      "unknown_image": "assets/debug/semantic_cv_location/20260922_195305_851_nightmare_19_2nd/input_roi.png",
+      "template_image": "../game_map_localizer/templates_nightmare_clean/nightmare_19_2nd.png",
+      "app_config": "config/config.json",
+      "created_at": "2026-09-22T20:13:16",
+      "source_calibration": "assets/debug/manual_scale_calibration/nightmare_19_2nd/manual_selected_point_pairs.json",
+      "transform_key": "manual_selected_roi",
+      "alignment_review_mode": "matrix",
+      "manual_offset": [
+        0,
+        0
+      ],
+      "unknown_points": [
+        [
+          513.939,
+          829.874
+        ],
+        [
+          393.936,
+          911.04
+        ],
+        [
+          433.962,
+          1152.041
+        ],
+        [
+          554.987,
+          1151.995
+        ]
+      ],
+      "template_points": [
+        [
+          1136.987,
+          503.884
+        ],
+        [
+          1020.989,
+          584.015
+        ],
+        [
+          1057.975,
+          825.015
+        ],
+        [
+          1178.976,
+          824.985
+        ]
+      ]
+    },
+    "nightmare_20_2nd": {
+      "type": "affine_2x3",
+      "matrix": [
+        [
+          1.1524170637130737,
+          0.0007745652692392468,
+          -328.44146728515625
+        ],
+        [
+          -0.0004309031937737018,
+          1.0993154048919678,
+          -458.9158935546875
+        ]
+      ],
+      "source_map_id": "nightmare_20_2nd",
+      "source_size": [
+        1474,
+        1332
+      ],
+      "unknown_image": "assets/debug/semantic_cv_location/20260921_130417_824_nightmare_20_2nd/input_roi.png",
+      "template_image": "../game_map_localizer/templates_nightmare_clean/nightmare_20_2nd.png",
+      "app_config": "config/config.json",
+      "created_at": "2026-09-22T20:36:21",
+      "source_calibration": "assets/debug/manual_scale_calibration/nightmare_20_2nd/manual_selected_point_pairs.json",
+      "transform_key": "manual_selected_roi",
+      "alignment_review_mode": "matrix",
+      "manual_offset": [
+        0,
+        0
+      ],
+      "unknown_points": [
+        [
+          602.872,
+          806.995
+        ],
+        [
+          682.986,
+          686.044
+        ],
+        [
+          602.95,
+          686.013
+        ]
+      ],
+      "template_points": [
+        [
+          366.944,
+          427.967
+        ],
+        [
+          459.175,
+          294.968
+        ],
+        [
+          366.94,
+          294.968
+        ]
+      ]
     }
   }
 }

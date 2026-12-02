@@ -8,9 +8,15 @@ import sys
 import tkinter as tk
 import webbrowser
 import argparse
+import secrets
+import shutil
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from dataclasses import dataclass
 from pathlib import Path
 from tkinter import messagebox, ttk
+from typing import Any
+from urllib.parse import parse_qs, urlparse
 
 import cv2
 import numpy as np
@@ -28,11 +34,16 @@ from src.utils import ensure_dir, imread_unicode, imwrite_unicode, timestamp
 
 
 IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png")
+NIGHTMARE_19_21_UPDATE_ROOT = Path(r"C:\Users\LD\Desktop\09.19噩梦更新")
+REBUILT_ZHANSHI_ROOT = NIGHTMARE_19_21_UPDATE_ROOT / "重建路线图_参照1-13经验" / "展十"
+REBUILT_LIANGHAPI_ROOT = NIGHTMARE_19_21_UPDATE_ROOT / "重建路线图_凉哈皮点对仿射初版"
+REDRAW_STRUCTURE_AFFINES_PATH = ROOT / "assets" / "calibration" / "nightmare_19_21_route_redraw_structure_affines.json"
 VERSION_LABELS = {
     "clean_template": "干净模板底图",
     "lianghapi": "凉哈皮老师版本",
     "zhanshi": "展十老师版本",
     "zhanshi_fast": "展十老师速刷版",
+    "zhanshi_full_coffin": "展十老师全棺版",
 }
 PROFILE_LABELS = {"difficulty": "困难模式", "nightmare": "噩梦模式"}
 
@@ -59,8 +70,13 @@ def nightmare_template_path(app: dict, map_id: str, floor: str) -> Path | None:
     match = re.fullmatch(r"nightmare_(\d+)", map_id)
     if match is None or floor not in {"b1", "1st", "2nd"}:
         return None
+    canonical = resolve_floor_template_path(app, f"{map_id}_{floor}", floor)
+    if canonical is not None and canonical.is_file():
+        return canonical
     number = int(match.group(1))
-    source_number = 14 if number == 13 else number
+    updated_template = NIGHTMARE_19_21_UPDATE_ROOT / "干净模板底图" / f"nightmare_{number:02d}_{floor}.png"
+    if updated_template.is_file():
+        return updated_template
     root = resolve_config_path(
         ROOT,
         str(app.get("nightmare_clean_template_dir", r"C:\Users\LD\Desktop\摸金工具\nightmare_maps\clean_template")),
@@ -70,7 +86,7 @@ def nightmare_template_path(app: dict, map_id: str, floor: str) -> Path | None:
         "1st": (r"^1楼$", r"^f1$", r".*1楼$"),
         "2nd": (r"^2楼$", r"^f2$", r".*2楼$"),
     }
-    for folder in (root / f"{source_number}_TBD", root / str(source_number)):
+    for folder in (root / str(number), root / f"{number}_TBD"):
         if not folder.is_dir():
             continue
         candidates: list[tuple[int, Path]] = []
@@ -101,12 +117,26 @@ def route_path(app: dict, profile: str, version: str, map_id: str) -> Path | Non
         root = resolve_config_path(ROOT, str(app.get("route_template_maps_dir", r"D:\IVH\assets\route_maps")))
         return image_path_by_stem(root, map_id)
     number = int(map_id.split("_")[1])
-    key = "nightmare_zhanshi_route_maps_dir" if version == "zhanshi" else "nightmare_lianghapi_route_maps_dir"
-    default = (
-        r"C:\Users\LD\Desktop\摸金工具\nightmare_maps\route\zhanshi"
-        if version == "zhanshi"
-        else r"C:\Users\LD\Desktop\摸金工具\nightmare_maps\route\lianghapi"
-    )
+    if 19 <= number <= 21:
+        updated_dirs = {
+            "lianghapi": REBUILT_LIANGHAPI_ROOT,
+            "zhanshi_fast": REBUILT_ZHANSHI_ROOT / "速刷版",
+            "zhanshi_full_coffin": REBUILT_ZHANSHI_ROOT / "全棺版",
+        }
+        updated_root = updated_dirs.get(version)
+        if updated_root is not None:
+            updated_path = image_path_by_stem(updated_root, f"nightmare_{number:02d}")
+            if updated_path is not None:
+                return updated_path
+    if version in {"zhanshi", "zhanshi_fast"}:
+        key = "nightmare_zhanshi_fast_route_maps_dir"
+        default = str(app.get("nightmare_zhanshi_route_maps_dir", r"C:\Users\LD\Desktop\摸金工具\nightmare_maps\route\zhanshi"))
+    elif version == "zhanshi_full_coffin":
+        key = "nightmare_zhanshi_full_coffin_route_maps_dir"
+        default = "assets/nightmare_route_maps_zhanshi_full_coffin_rebuilt"
+    else:
+        key = "nightmare_lianghapi_route_maps_dir"
+        default = r"C:\Users\LD\Desktop\摸金工具\nightmare_maps\route\lianghapi"
     root = resolve_config_path(ROOT, str(app.get(key, default)))
     return image_path_by_stem(root, str(number))
 
@@ -203,6 +233,8 @@ def write_high_resolution_review(
     template_points: list[tuple[float, float]],
     route_points: list[tuple[float, float]],
     regions: list[dict],
+    save_url: str | None = None,
+    redraw_save_url: str | None = None,
 ) -> Path:
     """Create a pan/zoom browser review using the same full-resolution model as the affine inspectors."""
     payload = json.dumps(
@@ -214,6 +246,8 @@ def write_high_resolution_review(
             "template_points": template_points,
             "route_points": route_points,
             "regions": regions,
+            "save_url": save_url,
+            "redraw_save_url": redraw_save_url,
         },
         ensure_ascii=False,
     )
@@ -221,14 +255,16 @@ def write_high_resolution_review(
 <html lang="zh-CN"><head><meta charset="utf-8"><title>路线图高清对齐检查</title>
 <style>
 *{{box-sizing:border-box}}body{{margin:0;background:#101216;color:#edf1f6;font-family:Segoe UI,Microsoft YaHei,sans-serif;overflow:hidden}}
-#bar{{height:68px;display:flex;align-items:center;gap:10px;padding:10px 14px;background:#20242b;border-bottom:1px solid #353b46;flex-wrap:wrap}}
-button,input{{font:14px Segoe UI,Microsoft YaHei,sans-serif}}button{{background:#2d333c;color:#edf1f6;border:1px solid #505866;border-radius:4px;padding:7px 10px}}button.active{{background:#176d8a;border-color:#50bde4}}label{{display:flex;align-items:center;gap:5px;color:#c8d0dc}}#status{{margin-left:4px;color:#d7dde7;white-space:nowrap}}
-#stage{{height:calc(100vh - 68px);position:relative;background:#050607}}canvas{{display:block;width:100%;height:100%;cursor:grab}}canvas.drag{{cursor:grabbing}}#help{{position:absolute;right:14px;bottom:12px;padding:8px 10px;background:#111820cc;border:1px solid #3a4555;border-radius:4px;color:#c6d1e0;font-size:12px;pointer-events:none}}
+#bar{{height:76px;display:flex;align-items:center;gap:10px;padding:10px 14px;background:#20242b;border-bottom:1px solid #353b46;flex-wrap:wrap}}
+button,input{{font:14px Segoe UI,Microsoft YaHei,sans-serif}}button{{background:#2d333c;color:#edf1f6;border:1px solid #505866;border-radius:4px;padding:7px 10px}}button.active{{background:#176d8a;border-color:#50bde4}}button.primary{{background:#2d6846;border-color:#58b878}}button.primary.saved{{background:#225b74;border-color:#5dc6ee}}button:disabled{{opacity:.45;cursor:not-allowed}}label{{display:flex;align-items:center;gap:5px;color:#c8d0dc}}#status{{margin-left:4px;color:#d7dde7;white-space:nowrap}}#saveStatus{{color:#aedaef;white-space:nowrap}}
+#stage{{height:calc(100vh - 76px);position:relative;background:#050607}}canvas{{display:block;width:100%;height:100%;cursor:grab}}canvas.drag{{cursor:grabbing}}#help{{position:absolute;right:14px;bottom:12px;padding:8px 10px;background:#111820cc;border:1px solid #3a4555;border-radius:4px;color:#c6d1e0;font-size:12px;pointer-events:none}}
 </style></head><body>
-<div id="bar"><button id="overlay" class="active" onclick="setMode('overlay')">透明叠加</button><button id="checker" onclick="setMode('checker')">棋盘格</button><button id="blink" onclick="setMode('blink')">闪烁比对</button><label>模板透明度 <input id="alpha" type="range" min="0" max="100" value="52" oninput="render()"></label><label><input id="points" type="checkbox" checked onchange="render()">显示点对</label><button onclick="fit()">适配画面</button><span id="status"></span></div>
+<div id="bar"><button id="overlay" class="active" onclick="setMode('overlay')">透明叠加</button><button id="checker" onclick="setMode('checker')">棋盘格</button><button id="blink" onclick="setMode('blink')">闪烁比对</button><label>模板透明度 <input id="alpha" type="range" min="0" max="100" value="52" oninput="render()"></label><label><input id="points" type="checkbox" checked onchange="render()">显示点对</label><button onclick="fit()">适配画面</button><button id="saveApproved" class="primary" onclick="saveApproved()">验收通过并写入程序</button><button id="saveRedraw" class="primary" onclick="saveRedraw()">应用于路线图重绘配准</button><span id="saveStatus"></span><span id="status"></span></div>
 <div id="stage"><canvas id="canvas"></canvas><div id="help">滚轮缩放 | 右键拖拽平移 | 双击适配 | 空格切换闪烁</div></div>
 <script>
-const data={payload};const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d'),alpha=document.getElementById('alpha'),points=document.getElementById('points'),status=document.getElementById('status');const routeImage=new Image(),templateImage=new Image();let ready=false,zoom=1,panX=0,panY=0,mode='overlay',blinking=false,timer=0,dragging=false,lastX=0,lastY=0;
+const data={payload};const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d'),alpha=document.getElementById('alpha'),points=document.getElementById('points'),status=document.getElementById('status'),saveButton=document.getElementById('saveApproved'),saveRedrawButton=document.getElementById('saveRedraw'),saveStatus=document.getElementById('saveStatus');const routeImage=new Image(),templateImage=new Image();let ready=false,zoom=1,panX=0,panY=0,mode='overlay',blinking=false,timer=0,dragging=false,lastX=0,lastY=0;
+if(!data.save_url){{saveButton.disabled=true;saveStatus.textContent='当前目标没有可写入的运行配置';}}
+if(!data.redraw_save_url){{saveRedrawButton.disabled=true;}}
 function resize(){{const rect=canvas.getBoundingClientRect(),d=Math.max(1,window.devicePixelRatio||1);canvas.width=Math.round(rect.width*d);canvas.height=Math.round(rect.height*d);render()}}window.addEventListener('resize',resize);
 function routeTransform(){{return [zoom,0,0,zoom,canvas.width/2-panX*zoom,canvas.height/2-panY*zoom]}}
 function drawPart(matrix,crop,opacity){{ctx.save();ctx.setTransform(...routeTransform());ctx.globalAlpha=opacity;ctx.transform(matrix[0][0],matrix[1][0],matrix[0][1],matrix[1][1],matrix[0][2],matrix[1][2]);if(crop)ctx.drawImage(templateImage,crop[0],crop[1],crop[2],crop[3],crop[0],crop[1],crop[2],crop[3]);else ctx.drawImage(templateImage,0,0);ctx.restore()}}
@@ -240,6 +276,8 @@ function pointMatrix(point){{for(let i=(data.regions||[]).length-1;i>=0;i--){{co
 function drawPoints(){{ctx.save();ctx.setTransform(...routeTransform());ctx.font=`${{Math.max(12,22/zoom)}}px Segoe UI`;ctx.lineWidth=Math.max(.8,2/zoom);for(let i=0;i<data.route_points.length;i++){{const q=data.route_points[i],p=data.template_points[i],m=pointMatrix(p),pred=[m[0][0]*p[0]+m[0][1]*p[1]+m[0][2],m[1][0]*p[0]+m[1][1]*p[1]+m[1][2]],rad=7/zoom;ctx.fillStyle='#111';ctx.beginPath();ctx.arc(q[0],q[1],rad+2/zoom,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffe34e';ctx.beginPath();ctx.arc(q[0],q[1],rad,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#ffe34e';ctx.fillText(String(i+1),q[0]+10/zoom,q[1]-9/zoom);ctx.strokeStyle='#36e8ff';ctx.beginPath();ctx.moveTo(pred[0]-rad,pred[1]);ctx.lineTo(pred[0]+rad,pred[1]);ctx.moveTo(pred[0],pred[1]-rad);ctx.lineTo(pred[0],pred[1]+rad);ctx.stroke()}}ctx.restore()}}
 function fit(){{if(!ready)return;const pad=36;zoom=Math.min((canvas.width-pad*2)/routeImage.width,(canvas.height-pad*2)/routeImage.height);panX=routeImage.width/2;panY=routeImage.height/2;render()}}
 function setMode(next){{mode=next;blinking=false;clearInterval(timer);if(next==='blink'){{blinking=true;timer=setInterval(()=>{{blinking=!blinking;render()}},500)}}document.querySelectorAll('#overlay,#checker,#blink').forEach(e=>e.classList.toggle('active',e.id===next));render()}}
+async function saveApproved(){{if(!data.save_url||saveButton.disabled)return;saveButton.disabled=true;saveStatus.textContent='正在写入...';try{{const res=await fetch(data.save_url,{{method:'POST'}});const reply=await res.json();if(!res.ok||!reply.ok)throw new Error(reply.error||`HTTP ${{res.status}}`);saveButton.classList.add('saved');saveButton.textContent='已写入程序';saveStatus.textContent=`已替换 ${{reply.map_id}} -> ${{reply.target}}`}}catch(err){{saveButton.disabled=false;saveStatus.textContent=`写入失败：${{err.message||err}}`}}}}
+async function saveRedraw(){{if(!data.redraw_save_url||saveRedrawButton.disabled)return;saveRedrawButton.disabled=true;saveStatus.textContent='正在保存重绘配准矩阵...';try{{const res=await fetch(data.redraw_save_url,{{method:'POST'}});const reply=await res.json();if(!res.ok||!reply.ok)throw new Error(reply.error||`HTTP ${{res.status}}`);saveRedrawButton.classList.add('saved');saveRedrawButton.textContent='已用于重绘配准';saveStatus.textContent=`已保存 ${{reply.map_id}} -> ${{reply.target}}`}}catch(err){{saveRedrawButton.disabled=false;saveStatus.textContent=`重绘配准保存失败：${{err.message||err}}`}}}}
 function render(){{ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#050607';ctx.fillRect(0,0,canvas.width,canvas.height);if(!ready)return;ctx.setTransform(...routeTransform());ctx.drawImage(routeImage,0,0);if(mode==='blink'){{if(blinking)drawTemplate(1)}}else drawTemplate(Number(alpha.value)/100);if(points.checked)drawPoints();status.textContent=`${{data.title}}  点对=${{data.template_points.length}}  分区=${{(data.regions||[]).length}}  缩放=${{(zoom*100).toFixed(0)}}%`}}
 canvas.addEventListener('wheel',event=>{{if(!ready)return;event.preventDefault();const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)*(canvas.width/rect.width),y=(event.clientY-rect.top)*(canvas.height/rect.height),before=[(x-canvas.width/2)/zoom+panX,(y-canvas.height/2)/zoom+panY],factor=event.deltaY<0?1.15:1/1.15;zoom=Math.max(.03,Math.min(20,zoom*factor));panX=before[0]-(x-canvas.width/2)/zoom;panY=before[1]-(y-canvas.height/2)/zoom;render()}},{{passive:false}});
 canvas.addEventListener('pointerdown',event=>{{if(event.button!==2)return;dragging=true;lastX=event.clientX;lastY=event.clientY;canvas.setPointerCapture(event.pointerId);canvas.classList.add('drag')}});canvas.addEventListener('pointermove',event=>{{if(!dragging)return;panX-=(event.clientX-lastX)*(canvas.width/canvas.getBoundingClientRect().width)/zoom;panY-=(event.clientY-lastY)*(canvas.height/canvas.getBoundingClientRect().height)/zoom;lastX=event.clientX;lastY=event.clientY;render()}});canvas.addEventListener('pointerup',()=>{{dragging=false;canvas.classList.remove('drag')}});canvas.addEventListener('contextmenu',event=>event.preventDefault());canvas.addEventListener('dblclick',fit);document.addEventListener('keydown',event=>{{if(event.code==='Space'){{event.preventDefault();setMode('blink')}}}});routeImage.onload=()=>{{if(templateImage.complete){{ready=true;fit()}}}};templateImage.onload=()=>{{if(routeImage.complete){{ready=true;fit()}}}};routeImage.src=data.route;templateImage.src=data.template;resize();
@@ -332,8 +370,20 @@ class UniversalRouteAffineCalibrator(tk.Tk):
         self.layout_var = tk.StringVar(value=map_id.rsplit("_", 1)[0] if map_id else "")
         self.floor_var = tk.StringVar(value=floor)
         self.status_var = tk.StringVar(value="选择目标后打开精细点对标定。")
+        self._approval_records: dict[str, dict[str, Any]] = {}
+        self._approval_server: ThreadingHTTPServer | None = None
+        self._approval_server_thread: threading.Thread | None = None
+        self._approval_base_url: str | None = None
         self._build()
         self._refresh_options()
+        self.protocol("WM_DELETE_WINDOW", self._close)
+
+    def _close(self) -> None:
+        if self._approval_server is not None:
+            self._approval_server.shutdown()
+            self._approval_server.server_close()
+            self._approval_server = None
+        self.destroy()
 
     def _build(self) -> None:
         frame = ttk.Frame(self, padding=18)
@@ -360,11 +410,11 @@ class UniversalRouteAffineCalibrator(tk.Tk):
 
     def _refresh_options(self) -> None:
         profile = self.profile_var.get()
-        versions = ["lianghapi", "zhanshi", "zhanshi_fast", "clean_template"] if profile == "difficulty" else ["clean_template", "zhanshi", "lianghapi"]
+        versions = ["lianghapi", "zhanshi", "zhanshi_fast", "clean_template"] if profile == "difficulty" else ["clean_template", "zhanshi_fast", "zhanshi_full_coffin", "zhanshi", "lianghapi"]
         self.version_box["values"] = versions
         if self.version_var.get() not in versions:
             self.version_var.set(versions[0])
-        layouts = [f"map_{number:02d}" for number in range(1, 29)] if profile == "difficulty" else [f"nightmare_{number:02d}" for number in range(1, 14)]
+        layouts = [f"map_{number:02d}" for number in range(1, 29)] if profile == "difficulty" else [f"nightmare_{number:02d}" for number in range(1, 22)]
         self.layout_box["values"] = layouts
         if self.layout_var.get() not in layouts:
             self.layout_var.set(layouts[0])
@@ -405,6 +455,211 @@ class UniversalRouteAffineCalibrator(tk.Tk):
             / context.map_id
             / "manual_precise_route_point_pairs.json"
         )
+
+    def _runtime_affine_path(self, context: CalibrationContext) -> Path | None:
+        app = self.project.app
+        if context.version == "clean_template":
+            return None
+        if context.profile == "nightmare":
+            if context.version == "lianghapi":
+                key, default = "nightmare_lianghapi_route_affine_path", "config/nightmare_lianghapi_route_map_affines.json"
+            elif context.version == "zhanshi_full_coffin":
+                key, default = "nightmare_zhanshi_full_coffin_route_affine_path", "config/nightmare_zhanshi_full_coffin_route_map_affines.json"
+            elif context.version in {"zhanshi", "zhanshi_fast"}:
+                key = "nightmare_zhanshi_fast_route_affine_path"
+                default = str(app.get("nightmare_zhanshi_route_affine_path", "config/nightmare_zhanshi_route_map_affines.json"))
+            else:
+                return None
+            return resolve_config_path(ROOT, str(app.get(key, default)))
+        if context.version == "zhanshi_fast":
+            return resolve_config_path(ROOT, str(app.get("difficulty_zhanshi_fast_route_affine_path", "config/zhanshi_fast_route_map_affines.json")))
+        if context.version in {"zhanshi", "zhanshi_full_coffin"}:
+            default = str(app.get("zhanshi_route_affine_path", "config/zhanshi_route_map_affines.json"))
+            configured = app.get("difficulty_zhanshi_full_coffin_route_affine_path", default)
+            return resolve_config_path(ROOT, str(configured))
+        return None
+
+    def _start_approval_server(self) -> None:
+        if self._approval_server is not None and self._approval_base_url is not None:
+            return
+        app = self
+
+        class ApprovalHandler(BaseHTTPRequestHandler):
+            def log_message(self, _format: str, *_args: object) -> None:
+                return
+
+            def _send_json(self, status: int, payload: dict[str, Any]) -> None:
+                body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+                self.send_header("Access-Control-Allow-Headers", "Content-Type")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def do_OPTIONS(self) -> None:
+                self._send_json(200, {"ok": True})
+
+            def do_POST(self) -> None:
+                parsed = urlparse(self.path)
+                if parsed.path not in {"/approve", "/apply-redraw"}:
+                    self._send_json(404, {"ok": False, "error": "unknown endpoint"})
+                    return
+                token = parse_qs(parsed.query).get("token", [""])[0]
+                record = app._approval_records.get(token)
+                if record is None:
+                    self._send_json(404, {"ok": False, "error": "approval token expired or invalid"})
+                    return
+                try:
+                    result = app._write_runtime_affine(record) if parsed.path == "/approve" else app._write_redraw_structure_affine(record)
+                except Exception as exc:
+                    self._send_json(500, {"ok": False, "error": str(exc)})
+                    return
+                self._send_json(200, {"ok": True, **result})
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), ApprovalHandler)
+        self._approval_server = server
+        self._approval_base_url = f"http://127.0.0.1:{server.server_address[1]}"
+        self._approval_server_thread = threading.Thread(
+            target=server.serve_forever,
+            name="route-affine-approval-server",
+            daemon=True,
+        )
+        self._approval_server_thread.start()
+
+    def _approval_url(self, context: CalibrationContext, payload: dict[str, Any], record_path: Path) -> str | None:
+        target_path = self._runtime_affine_path(context)
+        if target_path is None:
+            return None
+        self._start_approval_server()
+        if self._approval_base_url is None:
+            return None
+        token = secrets.token_urlsafe(24)
+        self._approval_records[token] = {
+            "context": context,
+            "payload": payload,
+            "record_path": record_path,
+            "target_path": target_path,
+        }
+        return f"{self._approval_base_url}/approve?token={token}"
+
+    def _redraw_approval_url(self, context: CalibrationContext, payload: dict[str, Any], record_path: Path) -> str | None:
+        if context.profile != "nightmare":
+            return None
+        match = re.fullmatch(r"nightmare_(\d+)_(b1|1st|2nd)", context.map_id)
+        if match is None or not 19 <= int(match.group(1)) <= 21:
+            return None
+        self._start_approval_server()
+        if self._approval_base_url is None:
+            return None
+        token = secrets.token_urlsafe(24)
+        self._approval_records[token] = {
+            "context": context,
+            "payload": payload,
+            "record_path": record_path,
+            "target_path": REDRAW_STRUCTURE_AFFINES_PATH,
+        }
+        return f"{self._approval_base_url}/apply-redraw?token={token}"
+
+    def _write_runtime_affine(self, record: dict[str, Any]) -> dict[str, Any]:
+        context = record["context"]
+        payload = record["payload"]
+        target_path = Path(record["target_path"])
+        ensure_dir(target_path.parent)
+        data: dict[str, Any]
+        if target_path.is_file():
+            data = json.loads(target_path.read_text(encoding="utf-8-sig"))
+            if not isinstance(data, dict):
+                raise RuntimeError(f"运行配置格式无效：{target_path}")
+            backup_path = target_path.with_name(f"{target_path.name}.bak_{timestamp()}")
+            shutil.copy2(target_path, backup_path)
+        else:
+            data = {
+                "version": 3,
+                "description": "Runtime route map affine transforms written from manual visual approval.",
+                "created_at": timestamp(),
+                "maps": {},
+            }
+            backup_path = None
+        maps = data.get("maps")
+        if not isinstance(maps, dict):
+            maps = {}
+            data["maps"] = maps
+        maps[context.map_id] = {
+            "route_image": payload["route_image"],
+            "template_image": payload["template_image"],
+            "matrix": payload["matrix"],
+            "template_points": payload["template_points"],
+            "route_points": payload["route_points"],
+            "regions": payload.get("regions", []),
+            "source": "manual_precise_visual_approval",
+            "source_record": str(record["record_path"]),
+            "approved_at": timestamp(),
+        }
+        data["updated_at"] = timestamp()
+        target_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return {
+            "map_id": context.map_id,
+            "target": str(target_path),
+            "backup": str(backup_path) if backup_path is not None else None,
+        }
+
+    def _write_redraw_structure_affine(self, record: dict[str, Any]) -> dict[str, Any]:
+        context = record["context"]
+        payload = record["payload"]
+        target_path = Path(record["target_path"])
+        ensure_dir(target_path.parent)
+        if target_path.is_file():
+            data = json.loads(target_path.read_text(encoding="utf-8-sig"))
+            if not isinstance(data, dict):
+                raise RuntimeError(f"重绘配准配置格式无效：{target_path}")
+            backup_path = target_path.with_name(f"{target_path.name}.bak_{timestamp()}")
+            shutil.copy2(target_path, backup_path)
+        else:
+            data = {
+                "version": 1,
+                "description": "Manual template-to-route matrices for Nightmare 19-21 route redraw structure registration. Not used by runtime localization.",
+                "created_at": timestamp(),
+                "maps": {},
+            }
+            backup_path = None
+        maps = data.get("maps")
+        if not isinstance(maps, dict):
+            maps = {}
+            data["maps"] = maps
+        version_maps = maps.get(context.version)
+        if not isinstance(version_maps, dict):
+            version_maps = {}
+            maps[context.version] = version_maps
+        version_maps[context.map_id] = {
+            "profile": context.profile,
+            "route_version": context.version,
+            "floor": context.floor,
+            "route_image": payload["route_image"],
+            "template_image": payload["template_image"],
+            "matrix": payload["matrix"],
+            "template_points": payload["template_points"],
+            "route_points": payload["route_points"],
+            "regions": payload.get("regions", []),
+            "source": "manual_redraw_structure_registration_approval",
+            "source_record": str(record["record_path"]),
+            "approved_at": timestamp(),
+        }
+        data["updated_at"] = timestamp()
+        target_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+        redraw_record_dir = ensure_dir(ROOT / "assets" / "debug" / "nightmare_19_21_route_redraw_manual_affines" / context.version / context.map_id)
+        redraw_record_path = redraw_record_dir / "manual_redraw_structure_affine.json"
+        redraw_record_path.write_text(json.dumps(version_maps[context.map_id], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return {
+            "map_id": context.map_id,
+            "route_version": context.version,
+            "target": str(target_path),
+            "record": str(redraw_record_path),
+            "backup": str(backup_path) if backup_path is not None else None,
+        }
 
     def _load_saved_points(self, context: CalibrationContext) -> tuple[list[tuple[float, float]], list[tuple[float, float]], list[dict]]:
         path = self._record_path(context)
@@ -475,7 +730,7 @@ class UniversalRouteAffineCalibrator(tk.Tk):
             "route_version": context.version,
             "map_id": context.map_id,
             "floor": context.floor,
-            "description": "Manual precise template-to-route affine candidate. Review-only; not applied to runtime.",
+            "description": "Manual precise template-to-route affine candidate. Use the visual review approval button to write it to runtime config.",
             "matrix": np.asarray(matrix, dtype=float).tolist(),
             "template_image": str(context.template_path),
             "route_image": str(context.route_path),
@@ -486,6 +741,8 @@ class UniversalRouteAffineCalibrator(tk.Tk):
         }
         record_path = self._record_path(context)
         record_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        save_url = self._approval_url(context, payload, record_path)
+        redraw_save_url = self._redraw_approval_url(context, payload, record_path)
         overlay = make_partitioned_overlay(route, template, matrix, regions, 0.52, False)
         imwrite_unicode(output_dir / "alignment_preview.png", overlay)
         review_path = write_high_resolution_review(
@@ -497,9 +754,13 @@ class UniversalRouteAffineCalibrator(tk.Tk):
             template_points=calibrator.unknown_points[:count],
             route_points=calibrator.template_points[:count],
             regions=regions,
+            save_url=save_url,
+            redraw_save_url=redraw_save_url,
         )
         restored_note = "已恢复并更新" if saved_template_points else "已保存"
-        self.status_var.set(f"{restored_note} {count} 组手动点对、{len(regions)} 个有效分区：{record_path.name}\n关闭检查页后再次打开同一目标即可继续修改；Ctrl+左键删点对，Shift+右键框选分区。")
+        approval_note = "验收页可一键写入主程序矩阵。" if save_url else "当前目标没有对应的主程序仿射配置写入入口。"
+        redraw_note = "可另存为路线图重绘配准矩阵。" if redraw_save_url else "当前目标不属于 19-21 重绘配准保存范围。"
+        self.status_var.set(f"{restored_note} {count} 组手动点对、{len(regions)} 个有效分区：{record_path.name}\n{approval_note} {redraw_note} 关闭检查页后再次打开同一目标即可继续修改；Ctrl+左键删点对，Shift+右键框选分区。")
         webbrowser.open_new_tab(review_path.resolve().as_uri())
 
 

@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 import json
-import shutil
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -211,13 +209,10 @@ class OpenCVDNNClassifier:
             str(path).encode("ascii")
             return cv2.dnn.readNetFromONNX(str(path))
         except UnicodeEncodeError:
-            temp_dir = Path(tempfile.gettempdir()) / "GameMapIdentifier"
-            temp_dir.mkdir(parents=True, exist_ok=True)
-            temp_path = temp_dir / f"{path.stem}_{path.stat().st_mtime_ns}.onnx"
-            if not temp_path.exists() or temp_path.stat().st_size != path.stat().st_size:
-                shutil.copy2(path, temp_path)
-            self._temp_onnx_path = temp_path
-            return cv2.dnn.readNetFromONNX(str(temp_path))
+            # OpenCV's native file API does not accept every Windows Unicode
+            # path. Read bytes in Python, including when the user/TEMP path
+            # also contains Chinese characters; no temporary copy is needed.
+            return cv2.dnn.readNetFromONNX(np.fromfile(path, dtype=np.uint8))
 
     def predict_proba(self, image: np.ndarray) -> list[tuple[str, float]]:
         blob = preprocess_for_cnn_array(image, self.info.image_size, self.info.mean, self.info.std)[None, ...]

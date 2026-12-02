@@ -48,8 +48,11 @@ def main() -> int:
     checkpoint = torch.load(checkpoint_path, map_location="cpu")
 
     labels = [str(v) for v in checkpoint["labels"]]
-    if labels != list(profile.labels):
-        raise RuntimeError(f"checkpoint labels do not match profile {profile.key!r}")
+    missing_profile_labels = [label for label in profile.labels if label not in labels]
+    if missing_profile_labels:
+        raise RuntimeError(
+            f"checkpoint labels do not cover profile {profile.key!r}: missing {missing_profile_labels}"
+        )
     image_size = tuple(int(v) for v in checkpoint["image_size"])
     mean = [float(v) for v in checkpoint["mean"]]
     std = [float(v) for v in checkpoint["std"]]

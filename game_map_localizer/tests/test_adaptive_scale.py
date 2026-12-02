@@ -1,6 +1,12 @@
+import cv2
+import numpy as np
+import pytest
+
 from localize_frame import (
     _adaptive_fallback_reason,
     _adaptive_scale_refine_config,
+    _configured_roi_to_template_affine,
+    _cropped_observation_affine,
     _debug_images_enabled,
     _early_structure_overlay_enabled,
     _scale_hypotheses,
@@ -92,6 +98,46 @@ def test_early_structure_overlay_can_ignore_player_priors_for_known_scale() -> N
 def test_scale_hypotheses_preserve_rank_and_remove_duplicates() -> None:
     result = _result(_candidate(0.82), _candidate(0.82), _candidate(0.84), _candidate(0.86))
     assert _scale_hypotheses(result, 2) == [0.82, 0.84]
+
+
+def test_roi_affine_is_rescaled_from_current_roi_to_calibration_size() -> None:
+    mapping = _configured_roi_to_template_affine(
+        {
+            "roi_to_template_affine_runtime_enabled": True,
+            "roi_to_template_affine": [[2.0, 0.0, 10.0], [0.0, 3.0, 20.0]],
+            "roi_to_template_affine_source_size": [200, 300],
+        },
+        (100, 150),
+    )
+    assert mapping is not None
+    matrix, effective_size, calibration_size = mapping
+
+    assert effective_size == (100, 150)
+    assert calibration_size == (200, 300)
+    actual = cv2.transform(np.float32([[[4.0, 5.0]]]), matrix)[0, 0]
+    assert actual == pytest.approx((26.0, 50.0))
+
+
+def test_roi_affine_is_disabled_by_default_for_scale_only_runtime() -> None:
+    mapping = _configured_roi_to_template_affine(
+        {
+            "roi_to_template_affine": [[2.0, 0.0, 10.0], [0.0, 3.0, 20.0]],
+            "roi_to_template_affine_source_size": [200, 300],
+        },
+        (100, 150),
+    )
+    assert mapping is None
+
+
+def test_cropped_observation_affine_applies_observation_and_template_offsets() -> None:
+    matrix = _cropped_observation_affine(
+        np.float32([[1.5, 0.0, 30.0], [0.0, 2.0, 40.0]]),
+        (10.0, 20.0),
+        (5.0, 7.0),
+    )
+
+    mapped = cv2.transform(np.float32([[[2.0, 3.0]]]), matrix)[0, 0]
+    assert mapped == pytest.approx((43.0, 79.0))
 
 
 def test_adaptive_wide_fallback_triggers_at_fast_window_boundary() -> None:

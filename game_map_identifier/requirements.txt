@@ -4,4 +4,6 @@ mss>=9.0
 Pillow>=10.0
 pygetwindow>=0.0.9
 pytest>=7.0
-
+PySide6>=6.7,<7
+cryptography>=41
+PyYAML>=6

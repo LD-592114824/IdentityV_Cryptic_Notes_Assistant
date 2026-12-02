@@ -22,6 +22,7 @@ exe = EXE(
     [],
     exclude_binaries=True,
     name='GameMapIdentifier',
+    icon='assets/ui/app_icon.ico',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

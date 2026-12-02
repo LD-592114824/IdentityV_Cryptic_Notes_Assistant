@@ -53,9 +53,9 @@
           615.361
         ]
       ],
-      "unknown_image": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\semantic_cv_location\\20260714_112646_175_map_14_1st\\input_roi.png",
-      "template_image": "C:\\Users\\LD\\Desktop\\摸金工具\\地图合集\\一楼\\map_14_1st.png",
-      "app_config": "D:\\Codex\\2026-06-23\\python-opencv-16-1-16-16\\game_map_identifier\\config\\config.json",
+      "unknown_image": "assets/debug/semantic_cv_location/20260714_112646_175_map_14_1st/input_roi.png",
+      "template_image": "data/templates/first_floor/map_14_1st.png",
+      "app_config": "config/config.json",
       "created_at": "20260730_014224_822"
     }
   }

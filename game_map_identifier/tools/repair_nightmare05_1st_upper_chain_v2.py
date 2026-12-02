@@ -184,7 +184,7 @@ def main() -> int:
             "large_room": {"source": list(large_room_src), "target": list(large_room_dst)},
         },
         "review_best_position": list(position),
-        "review_score": review.get("top_k_candidates", [{}])[0].get("score"),
+        "alignment_score": review.get("top_k_candidates", [{}])[0].get("score"),
         "residual_cleanup": "old source and transformed destination bounds were cleared before one-pass reconstruction",
     }
     (DEBUG / "repair_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

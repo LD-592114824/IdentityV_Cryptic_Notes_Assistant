@@ -13,7 +13,6 @@ from src.gui import (
     crop_route_overlay_content,
     crop_route_image_to_template_bounds,
     detect_open_map_floor,
-    enforce_semantic_cv_geometric_review,
     GameMapIdentifierGUI,
     HOTKEY_DEFAULTS,
     RouteMapOverlayWindow,
@@ -25,12 +24,13 @@ from src.gui import (
     nightmare_three_cheatsheet_enabled,
     route_to_screen_roi_affine,
     route_to_screen_roi_from_calibrated_affines,
+    route_drag_cursor_target,
     semantic_cv_adaptive_scale_window,
     semantic_cv_confirmed_scale_for_map,
     semantic_cv_estimated_scale_window_for_map,
+    semantic_cv_floor_transition_key,
     semantic_cv_fixed_scale_for_map,
     semantic_cv_reference_scale_for_map,
-    semantic_cv_geometric_review_enabled_for_map,
     semantic_cv_resolution_scale_multiplier,
     semantic_cv_reference_map_roi_size,
     semantic_cv_reference_roi_normalization,
@@ -45,6 +45,7 @@ from src.gui import (
     remap_piecewise_route_to_template,
     semantic_cv_requires_initial_scale_confirmation,
     semantic_cv_scale_cache_key,
+    semantic_cv_scale_manager_record_for_map,
     semantic_cv_unconfigured_scale_step,
     semantic_cv_unconfigured_scale_window,
     semantic_cv_uses_reference_screen_base_scale,
@@ -55,6 +56,8 @@ from src.gui import (
     trim_dark_image_border,
     warp_route_overlay_visible_region,
 )
+from src.recognition_profiles import NIGHTMARE_PROFILE
+from src.scale_store import scale_profile_app_config
 
 
 class _FakeOverlayWidget:
@@ -289,6 +292,42 @@ def test_open_map_floor_detector_uses_three_tab_specific_fallback() -> None:
     assert details["anchor_source"] == "fallback_three_tabs"
 
 
+def test_saved_side_door_regions_are_parsed_from_calibration_entries() -> None:
+    regions = GameMapIdentifierGUI._constraint_regions_from_entry(
+        {
+            "regions": [
+                {"center": [120, 240], "width": 80, "height": 60},
+                [180, 260, 40, 30],
+            ]
+        }
+    )
+
+    assert regions == [
+        {"center": [120.0, 240.0], "width": 80.0, "height": 60.0},
+        {"center": [180.0, 260.0], "width": 40.0, "height": 30.0},
+    ]
+
+
+def test_saved_transition_regions_are_parsed_per_floor() -> None:
+    regions = GameMapIdentifierGUI._constraint_regions_from_transition(
+        {
+            "regions": {
+                "1st": [
+                    {"center": [100, 150], "width": 70, "height": 50},
+                    [160, 180, 30, 20],
+                ],
+                "2nd": [{"center": [200, 250], "width": 90, "height": 40}],
+            }
+        },
+        "1st",
+    )
+
+    assert regions == [
+        {"center": [100.0, 150.0], "width": 70.0, "height": 50.0},
+        {"center": [160.0, 180.0], "width": 30.0, "height": 20.0},
+    ]
+
+
 def test_development_roi_capture_persists_before_cv_result_exists(tmp_path: Path) -> None:
     call_dir = tmp_path / "pending_nightmare_08_b1"
     roi = np.full((120, 200, 3), 37, dtype=np.uint8)
@@ -327,6 +366,48 @@ def test_scale_research_does_not_consume_first_floor_side_door_constraint() -> N
     )
     assert attempted_floors == set()
     assert consume_initial_first_floor_location_attempt(attempted_floors, "1st")
+
+
+def test_semantic_cv_floor_transition_key_resolves_adjacent_floor_pairs() -> None:
+    assert semantic_cv_floor_transition_key("2nd", "1st") == "1st_2nd"
+    assert semantic_cv_floor_transition_key("1st", "2nd") == "1st_2nd"
+    assert semantic_cv_floor_transition_key("1st", "b1") == "b1_1st"
+    assert semantic_cv_floor_transition_key("b1", "1st") == "b1_1st"
+    assert semantic_cv_floor_transition_key("2nd", "b1") is None
+    assert semantic_cv_floor_transition_key("1st", "1st") is None
+
+
+def test_nightmare_floor_transitions_can_be_filtered_by_floor_pair(tmp_path: Path) -> None:
+    config_dir = tmp_path / "config"
+    config_dir.mkdir()
+    (config_dir / "nightmare_floor_transition_links.json").write_text(
+        json.dumps(
+            {
+                "maps": {
+                    "nightmare_01": {
+                        "b1_1st": [{"b1": [10, 20], "1st": [30, 40]}],
+                        "1st_2nd": [{"1st": [50, 60], "2nd": [70, 80]}],
+                    }
+                }
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    harness = SimpleNamespace(
+        project_config=SimpleNamespace(
+            root_dir=tmp_path,
+            app={"nightmare_floor_transition_links_path": "config/nightmare_floor_transition_links.json"},
+        )
+    )
+
+    one_two = GameMapIdentifierGUI._semantic_cv_floor_transitions(harness, "nightmare_01_1st", "1st_2nd")
+    basement = GameMapIdentifierGUI._semantic_cv_floor_transitions(harness, "nightmare_01_b1", "b1_1st")
+    all_links = GameMapIdentifierGUI._semantic_cv_floor_transitions(harness, "nightmare_01_1st")
+
+    assert one_two == [{"1st": [50, 60], "2nd": [70, 80]}]
+    assert basement == [{"b1": [10, 20], "1st": [30, 40]}]
+    assert len(all_links) == 2
 
 
 def test_cheatsheet_geometry_reserves_a_separate_control_row() -> None:
@@ -483,10 +564,14 @@ def test_route_warp_reports_empty_region_when_fully_offscreen() -> None:
 def test_ambiguous_entry_images_resolve_relative_to_package_root(tmp_path: Path, monkeypatch) -> None:
     entry_dir = tmp_path / "assets" / "entry_templates"
     entry_dir.mkdir(parents=True)
+    nightmare_entry_dir = entry_dir / "nightmare"
+    nightmare_entry_dir.mkdir()
     required_map_ids = ("map_01", "map_18", "map_04", "map_16", "map_20", "map_21")
     for map_id in required_map_ids:
         number = int(map_id.split("_")[-1])
         (entry_dir / f"{number} entry.png").write_bytes(b"placeholder")
+    (nightmare_entry_dir / "nightmare_17.png").write_bytes(b"placeholder")
+    (nightmare_entry_dir / "nightmare_18.png").write_bytes(b"placeholder")
 
     unrelated_cwd = tmp_path / "unrelated"
     unrelated_cwd.mkdir()
@@ -494,7 +579,10 @@ def test_ambiguous_entry_images_resolve_relative_to_package_root(tmp_path: Path,
     harness = object.__new__(GameMapIdentifierGUI)
     harness.project_config = SimpleNamespace(
         root_dir=tmp_path,
-        app={"ambiguous_map_entry_dir": "assets/entry_templates"},
+        app={
+            "ambiguous_map_entry_dir": "assets/entry_templates",
+            "nightmare_recognition_entry_template_dir": str(nightmare_entry_dir),
+        },
     )
 
     assert harness._ambiguous_entry_dir() == entry_dir
@@ -502,6 +590,46 @@ def test_ambiguous_entry_images_resolve_relative_to_package_root(tmp_path: Path,
         path = harness._ambiguous_entry_image_path(map_id)
         assert path is not None
         assert path.parent == entry_dir
+    for map_id in ("nightmare_17", "nightmare_18"):
+        path = harness._ambiguous_entry_image_path(map_id)
+        assert path is not None
+        assert path.parent == nightmare_entry_dir
+
+
+def test_nightmare_17_18_are_manual_ambiguous_group() -> None:
+    harness = object.__new__(GameMapIdentifierGUI)
+    harness._ambiguous_map_groups = {
+        "map_01_18": ("map_01", "map_18"),
+        "map_04_16_20_21": ("map_04", "map_16", "map_20", "map_21"),
+        "nightmare_17_18": ("nightmare_17", "nightmare_18"),
+    }
+    harness._ambiguous_map_ids = tuple(
+        map_id for group in harness._ambiguous_map_groups.values() for map_id in group
+    )
+    summary = SimpleNamespace(best=SimpleNamespace(map_id="nightmare_17"))
+
+    assert GameMapIdentifierGUI._is_ambiguous_family_present(harness, summary)
+    assert GameMapIdentifierGUI._ambiguous_map_ids_for_summary(harness, summary) == (
+        "nightmare_17",
+        "nightmare_18",
+    )
+
+
+def test_nightmare_custom_cnn_labels_are_mapped_to_formal_runtime_structures() -> None:
+    harness = SimpleNamespace(recognition_profile=NIGHTMARE_PROFILE)
+    harness._recognition_runtime_map_id = lambda map_id: GameMapIdentifierGUI._recognition_runtime_map_id(harness, map_id)
+
+    scores = GameMapIdentifierGUI._normalize_cnn_scores(
+        harness,
+        {
+            "nightmare_custom_01": 0.4,
+            "nightmare_custom_03": 0.8,
+        },
+    )
+
+    assert scores["nightmare_22"] == 0.4
+    assert scores["nightmare_24"] == 0.8
+    assert "nightmare_14" not in scores
 
 
 def test_game_map_toggle_display_names_support_mouse_and_any_virtual_key() -> None:
@@ -1437,6 +1565,88 @@ def test_semantic_cv_fixed_scale_resolves_relative_table_from_runtime_root(tmp_p
     assert semantic_cv_fixed_scale_for_map(app, "map_07_2nd", tmp_path) == 0.628
 
 
+def test_nightmare_fixed_scale_accepts_map_prefix_alias(tmp_path: Path) -> None:
+    config_dir = tmp_path / "config"
+    config_dir.mkdir()
+    (config_dir / "nightmare_scales.json").write_text(
+        json.dumps({"layouts": {"nightmare_19_b1": {"scale": 1.1709703049646993}}}),
+        encoding="utf-8",
+    )
+    app = scale_profile_app_config(
+        {"nightmare_semantic_cv_per_layout_scale_path": "config/nightmare_scales.json"},
+        "nightmare",
+    )
+
+    assert semantic_cv_fixed_scale_for_map(app, "map_19_b1", tmp_path) == pytest.approx(1.1709703049646993)
+
+
+def test_semantic_cv_scale_manager_record_prefers_active_roi_record(tmp_path: Path) -> None:
+    config_dir = tmp_path / "config"
+    config_dir.mkdir()
+    (config_dir / "baseline.json").write_text(
+        json.dumps({"layouts": {"map_07_2nd": {"scale": 0.628}}}),
+        encoding="utf-8",
+    )
+    (config_dir / "confirmed.json").write_text(
+        json.dumps(
+            {
+                "layouts": {
+                    "map_07_2nd": {
+                        "900x812": {"scale": 0.79, "confirmed_at": "2026-09-13T10:00:00+0800"},
+                        "1106x999": {"scale": 0.834, "confirmed_at": "2026-09-14T10:00:00+0800"},
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    app = {
+        "alignment_reference_capture_size": [2560, 1440],
+        "semantic_cv_reference_map_roi_size": [1474, 1332],
+        "semantic_cv_per_layout_scale_path": "config/baseline.json",
+        "semantic_cv_confirmed_scale_path": "config/confirmed.json",
+    }
+
+    record = semantic_cv_scale_manager_record_for_map(
+        tmp_path,
+        app,
+        "map_07_2nd",
+        (1106, 999),
+        (1920, 1080),
+    )
+
+    assert record is not None
+    assert record.kind == "confirmed"
+    assert record.resolution == "1106x999"
+    assert record.scale == 0.834
+
+
+def test_nightmare_scale_manager_record_accepts_map_prefix_alias(tmp_path: Path) -> None:
+    config_dir = tmp_path / "config"
+    config_dir.mkdir()
+    (config_dir / "nightmare_baseline.json").write_text(
+        json.dumps({"layouts": {"nightmare_20_2nd": {"scale": 1.125553270513128}}}),
+        encoding="utf-8",
+    )
+    (config_dir / "nightmare_confirmed.json").write_text(json.dumps({"layouts": {}}), encoding="utf-8")
+    app = scale_profile_app_config(
+        {
+            "alignment_reference_capture_size": [2560, 1440],
+            "semantic_cv_reference_map_roi_size": [1474, 1332],
+            "nightmare_semantic_cv_per_layout_scale_path": "config/nightmare_baseline.json",
+            "nightmare_semantic_cv_confirmed_scale_path": "config/nightmare_confirmed.json",
+        },
+        "nightmare",
+    )
+
+    record = semantic_cv_scale_manager_record_for_map(tmp_path, app, "map_20_2nd", (1474, 1332), (2560, 1440))
+
+    assert record is not None
+    assert record.kind == "baseline"
+    assert record.map_id == "nightmare_20_2nd"
+    assert record.scale == pytest.approx(1.125553270513128)
+
+
 def test_semantic_cv_resolution_multiplier_uses_reference_map_roi_size() -> None:
     app = {
         "alignment_map_roi_key": "alignment_map_roi",
@@ -1667,6 +1877,41 @@ def test_estimated_layout_scale_window_precedes_floor_fallback(tmp_path: Path) -
     assert abs(minimum - 2.04 * multiplier) < 1e-9
     assert abs(maximum - 2.59 * multiplier) < 1e-9
     assert abs(step - 0.02 * multiplier) < 1e-9
+
+
+def test_nightmare_estimated_scale_window_accepts_map_prefix_alias(tmp_path: Path) -> None:
+    path = tmp_path / "config" / "nightmare_estimated_ranges.json"
+    path.parent.mkdir()
+    path.write_text(
+        json.dumps({"layouts": {"nightmare_19_2nd": {"min": 0.95, "max": 1.05, "step": 0.02}}}),
+        encoding="utf-8",
+    )
+    app = scale_profile_app_config(
+        {"nightmare_semantic_cv_estimated_scale_ranges_path": "config/nightmare_estimated_ranges.json"},
+        "nightmare",
+    )
+
+    window = semantic_cv_estimated_scale_window_for_map(tmp_path, app, "map_19_2nd", (1474, 1332))
+
+    assert window == pytest.approx((0.95, 1.05, 0.02, 1.0))
+
+
+def test_missing_estimated_scale_window_can_fall_back_to_unconfigured_range(tmp_path: Path) -> None:
+    path = tmp_path / "config" / "nightmare_estimated_ranges.json"
+    path.parent.mkdir()
+    path.write_text(json.dumps({"layouts": {}}), encoding="utf-8")
+    app = scale_profile_app_config(
+        {
+            "nightmare_semantic_cv_estimated_scale_ranges_path": "config/nightmare_estimated_ranges.json",
+            "nightmare_semantic_cv_estimated_scale_ranges_required": True,
+            "semantic_cv_unconfigured_base_scale_min": 0.5,
+            "semantic_cv_unconfigured_base_scale_max": 0.8,
+        },
+        "nightmare",
+    )
+
+    assert semantic_cv_estimated_scale_window_for_map(tmp_path, app, "map_21_2nd", (1474, 1332)) is None
+    assert semantic_cv_unconfigured_scale_window(app, (1474, 1332), "2nd") == pytest.approx((0.8, 1.6, 1.0))
 
 
 def test_semantic_cv_scale_cache_is_floor_and_roi_specific() -> None:
@@ -1981,37 +2226,6 @@ def test_semantic_cv_weight_overrides_disable_stairs_for_both_map_groups() -> No
     }
 
 
-def test_geometric_review_is_enabled_for_all_maps() -> None:
-    app = {
-        "semantic_cv_geometric_review_enabled": True,
-        "semantic_cv_geometric_review_groups": [
-            {"min_map": 1, "max_map": 28, "enabled": True},
-        ],
-    }
-    assert semantic_cv_geometric_review_enabled_for_map(app, "map_10_1st") is True
-    assert semantic_cv_geometric_review_enabled_for_map(app, "map_23_1st") is True
-    assert semantic_cv_geometric_review_enabled_for_map(app, "map_28_1st") is True
-
-
-def test_geometric_review_every_location_disables_unreviewed_shortcuts() -> None:
-    cfg = {
-        "geometric_review_enabled": False,
-        "reuse_early_structure_match_for_fixed_scale": True,
-        "semantic_cv_fast_fixed_scale_mode": True,
-        "early_structure_overlay_enabled": True,
-        "fixed_scale": 0.83,
-        "candidate_pool_size": 16,
-    }
-
-    enforce_semantic_cv_geometric_review(cfg)
-
-    assert cfg["geometric_review_enabled"] is True
-    assert cfg["reuse_early_structure_match_for_fixed_scale"] is False
-    assert cfg["semantic_cv_fast_fixed_scale_mode"] is False
-    assert cfg["early_structure_overlay_enabled"] is False
-    assert cfg["fixed_scale"] == 0.83
-    assert cfg["candidate_pool_size"] == 16
-
 
 def test_route_to_screen_roi_affine_inverts_cv_and_template_route_transforms() -> None:
     template_to_route = np.float32([[2.0, 0.0, 30.0], [0.0, 2.0, 40.0]])
@@ -2026,6 +2240,65 @@ def test_route_to_screen_roi_affine_inverts_cv_and_template_route_transforms() -
     route_points = cv2.transform(template_points.reshape(1, -1, 2), template_to_route).reshape(-1, 2)
     recovered_roi = cv2.transform(route_points.reshape(1, -1, 2), route_to_roi).reshape(-1, 2)
     assert np.allclose(recovered_roi, roi_points, atol=1e-4)
+
+
+def test_route_drag_cursor_target_preserves_anchor_precision() -> None:
+    target = route_drag_cursor_target(
+        overlay_anchor=(830, 41, 1474, 1332),
+        cursor_anchor=(1000, 700),
+        cursor_current=(1114, 657),
+        gain=(1.0, 1.0),
+    )
+    assert target == (944, -2, 1474, 1332)
+
+
+def test_route_drag_cursor_target_supports_per_axis_calibration() -> None:
+    target = route_drag_cursor_target(
+        overlay_anchor=(20, 30, 400, 300),
+        cursor_anchor=(100, 100),
+        cursor_current=(140, 124),
+        gain=(0.5, 1.25),
+    )
+    assert target == (40, 60, 400, 300)
+
+
+def test_route_drag_tracking_moves_overlay_from_cursor_delta_without_capture() -> None:
+    class Overlay:
+        _visible = True
+        _last_screen_roi = (830, 41, 1474, 1332)
+
+        def __init__(self) -> None:
+            self.moves: list[tuple[int, int]] = []
+
+        def move_by(self, dx: int, dy: int) -> bool:
+            self.moves.append((dx, dy))
+            x, y, width, height = self._last_screen_roi
+            self._last_screen_roi = (x + dx, y + dy, width, height)
+            return True
+
+    overlay = Overlay()
+    cursor = [(1000, 700), (1114, 657)]
+    harness = SimpleNamespace(
+        _route_drag_tracking_request_id=7,
+        _route_overlay_visible_request_id=7,
+        _last_alignment_map_screen_roi=(830, 41, 1474, 1332),
+        _route_drag_tracking_cursor_anchor=None,
+        _route_drag_tracking_overlay_anchor=None,
+        _route_drag_tracking_overlay_offset=(0.0, 0.0),
+        route_overlay=overlay,
+        project_config=SimpleNamespace(
+            app={"route_overlay_drag_cursor_gain_x": 1.0, "route_overlay_drag_cursor_gain_y": 1.0}
+        ),
+        _global_cursor_position=lambda: cursor.pop(0),
+        _is_global_key_down=lambda key: key == 0x01,
+        _stop_route_overlay_drag_tracking=lambda: pytest.fail("tracking unexpectedly stopped"),
+    )
+
+    GameMapIdentifierGUI._poll_route_overlay_drag_tracking(harness)
+    GameMapIdentifierGUI._poll_route_overlay_drag_tracking(harness)
+
+    assert overlay.moves == [(114, -43)]
+    assert overlay._last_screen_roi == (944, -2, 1474, 1332)
 
 
 def test_reference_roi_normalization_uses_independent_axis_ratios() -> None:
@@ -2047,6 +2320,93 @@ def test_reference_roi_normalization_uses_independent_axis_ratios() -> None:
     template_points = cv2.transform(raw_points.reshape(1, -1, 2), matrix).reshape(-1, 2)
     expected = raw_points * np.float32([0.67 * 1474 / 1106, 0.67 * 1332 / 999]) + np.float32([100.0, 200.0])
     assert np.allclose(template_points, expected, atol=1e-4)
+
+
+def test_reference_roi_normalization_keeps_reference_observation_offset() -> None:
+    app = {
+        "semantic_cv_reference_map_roi_size": [1474, 1332],
+        "semantic_cv_reference_roi_normalization_enabled": True,
+    }
+    normalization = semantic_cv_reference_roi_normalization(app, (1106, 999), 1.7864242792)
+    assert normalization is not None
+    matrix = reference_normalized_roi_to_template_affine(
+        best_position_full=(687.0, 1220.0),
+        best_scale=1.7864242792,
+        raw_to_reference_scale=tuple(normalization["raw_to_reference_scale"]),
+        observation_offset=(539.0, 619.0),
+    )
+    raw_observation_origin = np.float32(
+        [
+            539.0 / normalization["raw_to_reference_scale"][0],
+            619.0 / normalization["raw_to_reference_scale"][1],
+        ]
+    )
+    mapped_origin = cv2.transform(raw_observation_origin.reshape(1, 1, 2), matrix).reshape(2)
+    assert np.allclose(mapped_origin, np.float32([687.0, 1220.0]), atol=1e-3)
+
+
+def test_overlay_reference_normalization_falls_back_to_runtime_config(tmp_path: Path) -> None:
+    processed_dir = tmp_path / "run"
+    processed_dir.mkdir()
+    (processed_dir / "config_runtime.json").write_text(
+        json.dumps(
+            {
+                "scale_runtime": {
+                    "reference_roi_normalization": {
+                        "raw_roi_size": [1106, 999],
+                        "reference_roi_size": [1474, 1332],
+                        "raw_to_reference_scale": [1474 / 1106, 1332 / 999],
+                    }
+                },
+                "map_roi": [0, 0, 1474, 1332],
+            }
+        ),
+        encoding="utf-8",
+    )
+    harness = SimpleNamespace(
+        _scale_storage_app_config=lambda: {
+            "semantic_cv_reference_map_roi_size": [1474, 1332],
+            "semantic_cv_reference_roi_normalization_enabled": True,
+        }
+    )
+
+    normalization, source = GameMapIdentifierGUI._semantic_cv_overlay_reference_normalization(
+        harness,
+        result_data={},
+        processed_dir=processed_dir,
+        raw_roi_size=(1106, 999),
+        best_scale=1.7864242792,
+    )
+
+    assert source == "config_runtime"
+    assert normalization is not None
+    assert normalization["raw_to_reference_scale"] == [1474 / 1106, 1332 / 999]
+
+
+def test_overlay_reference_normalization_ignores_raw_sized_runtime(tmp_path: Path) -> None:
+    processed_dir = tmp_path / "run"
+    processed_dir.mkdir()
+    (processed_dir / "config_runtime.json").write_text(
+        json.dumps({"map_roi": [0, 0, 1106, 999], "scale_runtime": {}}),
+        encoding="utf-8",
+    )
+    harness = SimpleNamespace(
+        _scale_storage_app_config=lambda: {
+            "semantic_cv_reference_map_roi_size": [1474, 1332],
+            "semantic_cv_reference_roi_normalization_enabled": True,
+        }
+    )
+
+    normalization, source = GameMapIdentifierGUI._semantic_cv_overlay_reference_normalization(
+        harness,
+        result_data={},
+        processed_dir=processed_dir,
+        raw_roi_size=(1106, 999),
+        best_scale=1.7864242792,
+    )
+
+    assert normalization is None
+    assert source == "none"
 
 
 def test_reference_scale_falls_back_to_confirmed_reference_roi_record(tmp_path: Path) -> None:
@@ -2098,6 +2458,8 @@ def test_route_to_screen_roi_affine_accounts_for_auto_cropped_observation() -> N
     assert np.allclose(recovered_roi, roi_points, atol=1e-4)
 
 
+
+
 def test_calibrated_route_overlay_affine_inverts_roi_template_route_chain() -> None:
     roi_to_template = np.float32([[0.67, 0.0, -20.0], [0.0, 0.67, 6.0]])
     template_to_route = np.float32([[1.2, 0.0, 30.0], [0.0, 1.1, -8.0]])
@@ -2131,6 +2493,47 @@ def test_nightmare_clean_template_does_not_inherit_difficulty_route_setting() ->
     harness.project_config.app["nightmare_route_map_version"] = "lianghapi"
     assert nightmare_route_map_version(harness.project_config.app) == "lianghapi"
     assert GameMapIdentifierGUI._uses_versioned_route_for_map(harness, "nightmare_12_1st")
+
+
+def test_nightmare_clean_template_overlay_uses_calibrated_lianghapi_route(tmp_path: Path) -> None:
+    affine_path = tmp_path / "nightmare_lianghapi.json"
+    route_path = tmp_path / "assets" / "route.png"
+    route_path.parent.mkdir()
+    route_path.write_bytes(b"route")
+    affine_path.write_text(
+        json.dumps(
+            {
+                "maps": {
+                    "nightmare_01_b1": {
+                        "route_image": "assets/route.png",
+                        "matrix": [[0.43131, 0.0, 95.3], [0.0, 0.43131, 1735.3]],
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    gui = object.__new__(GameMapIdentifierGUI)
+    gui.project_config = SimpleNamespace(
+        root_dir=tmp_path,
+        app={
+            "nightmare_route_map_version": "clean_template",
+            "nightmare_lianghapi_route_affine_path": affine_path.name,
+            "route_map_coordinate_mode": "scale_to_route",
+        },
+    )
+    gui._semantic_cv_affine_cache = {}
+
+    record = GameMapIdentifierGUI._route_overlay_affine_record(gui, "nightmare_01_b1")
+    assert record is not None
+    assert GameMapIdentifierGUI._resolve_route_overlay_template_path(gui, "nightmare_01_b1") == route_path
+    matrix = GameMapIdentifierGUI._template_to_route_affine(
+        gui,
+        map_id="nightmare_01_b1",
+        locate_size=(1920, 1691),
+        route_size=(1000, 2655),
+    )
+    assert np.allclose(matrix, np.float32([[0.43131, 0.0, 95.3], [0.0, 0.43131, 1735.3]]))
 
 
 def test_nightmare_zhanshi_variant_is_normalized_and_independent_from_difficulty() -> None:

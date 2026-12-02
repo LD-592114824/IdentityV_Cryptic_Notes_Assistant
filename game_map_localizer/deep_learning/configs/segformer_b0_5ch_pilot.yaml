@@ -1,0 +1,10 @@
+experiment: {name: segformer_b0_5ch_pilot, seed: 42}
+data: {num_folds: 5, use_weight_mask: true, use_soft_probability_target: false}
+input: {channels: 5, distance_normalization_px: 32.0, width: 960, height: 576}
+model: {architecture: segformer_b0, pretrained: true, num_classes: 2, extra_channel_init_scale: 0.10}
+optimizer: {type: AdamW, encoder_lr: 0.00006, new_layer_lr: 0.00030, weight_decay: 0.0001}
+scheduler: {type: cosine, warmup_epochs: 5}
+training: {max_epochs: 100, freeze_encoder_epochs: 5, effective_batch_size: 8, mixed_precision: true, gradient_clip_norm: 1.0, early_stopping_patience: 15}
+loss: {focal_gamma: 2.0, focal_weight: 0.60, tversky_alpha: 0.80, tversky_beta: 0.20, tversky_weight: 0.40, boundary_radius: 2, boundary_multiplier: 2.5}
+evaluation: {threshold_start: 0.50, threshold_end: 0.995, threshold_step: 0.005, pilot_target_micro_fpr: 0.005, pilot_target_p95_image_fpr: 0.010}
+postprocess: {min_component_area: 24, proximity_distance_px: 8, min_near_structure_pixels: 8}

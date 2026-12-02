@@ -4,8 +4,8 @@
   "created_at": "2026-08-24T22:21:28",
   "maps": {
     "map_01_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_01.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_01_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_01.jpg",
+      "template_image": "data/templates/first_floor/map_01_1st.png",
       "matrix": [
         [
           3.516889888203283,
@@ -198,7 +198,7 @@
     },
     "map_01_2nd": {
       "route_image": "assets/route_maps_zhanshi/map_01.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_01_2nd.png",
+      "template_image": "data/templates/second_floor/map_01_2nd.png",
       "matrix": [
         [
           3.513676772585754,
@@ -448,11 +448,11 @@
         "reason": "user-reviewed manual point pairs take precedence over automatic candidate"
       },
       "regions": [],
-      "manual_point_pairs_path": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\universal_route_affine_calibration\\difficulty\\zhanshi\\map_01_2nd\\manual_precise_route_point_pairs.json"
+      "manual_point_pairs_path": "assets/debug/universal_route_affine_calibration/difficulty/zhanshi/map_01_2nd/manual_precise_route_point_pairs.json"
     },
     "map_02_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_02.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_02_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_02.jpg",
+      "template_image": "data/templates/first_floor/map_02_1st.png",
       "matrix": [
         [
           4.477846185159446,
@@ -628,8 +628,8 @@
       }
     },
     "map_02_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_02.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_02_2nd.png",
+      "route_image": "assets/route_maps_zhanshi/map_02.jpg",
+      "template_image": "data/templates/second_floor/map_02_2nd.png",
       "matrix": [
         [
           4.484412912156279,
@@ -789,8 +789,8 @@
       }
     },
     "map_03_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_03.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_03_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_03.jpg",
+      "template_image": "data/templates/first_floor/map_03_1st.png",
       "matrix": [
         [
           3.995038646334727,
@@ -998,8 +998,8 @@
       }
     },
     "map_03_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_03.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_03_2nd.png",
+      "route_image": "assets/route_maps_zhanshi/map_03.jpg",
+      "template_image": "data/templates/second_floor/map_03_2nd.png",
       "matrix": [
         [
           4.602851005557316,
@@ -1175,8 +1175,8 @@
       }
     },
     "map_04_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_04.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_04_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_04.jpg",
+      "template_image": "data/templates/first_floor/map_04_1st.png",
       "matrix": [
         [
           3.575698829313212,
@@ -1361,7 +1361,7 @@
     },
     "map_04_2nd": {
       "route_image": "assets/route_maps_zhanshi/map_04.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_04_2nd.png",
+      "template_image": "data/templates/second_floor/map_04_2nd.png",
       "matrix": [
         [
           3.552288685435093,
@@ -1603,11 +1603,11 @@
         "reason": "user-reviewed manual point pairs take precedence over automatic candidate"
       },
       "regions": [],
-      "manual_point_pairs_path": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\universal_route_affine_calibration\\difficulty\\zhanshi\\map_04_2nd\\manual_precise_route_point_pairs.json"
+      "manual_point_pairs_path": "assets/debug/universal_route_affine_calibration/difficulty/zhanshi/map_04_2nd/manual_precise_route_point_pairs.json"
     },
     "map_05_1st": {
       "route_image": "assets/route_maps_zhanshi/map_05.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_05_1st.png",
+      "template_image": "data/templates/first_floor/map_05_1st.png",
       "matrix": [
         [
           4.518911475516537,
@@ -1882,11 +1882,11 @@
         "reason": "user-reviewed manual point pairs take precedence over automatic candidate"
       },
       "regions": [],
-      "manual_point_pairs_path": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\universal_route_affine_calibration\\difficulty\\zhanshi\\map_05_1st\\manual_precise_route_point_pairs.json"
+      "manual_point_pairs_path": "assets/debug/universal_route_affine_calibration/difficulty/zhanshi/map_05_1st/manual_precise_route_point_pairs.json"
     },
     "map_05_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_05.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_05_2nd.png",
+      "route_image": "assets/route_maps_zhanshi/map_05.jpg",
+      "template_image": "data/templates/second_floor/map_05_2nd.png",
       "matrix": [
         [
           4.524086292221695,
@@ -2046,8 +2046,8 @@
       }
     },
     "map_06_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_06.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_06_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_06.jpg",
+      "template_image": "data/templates/first_floor/map_06_1st.png",
       "matrix": [
         [
           3.124576201491694,
@@ -2223,8 +2223,8 @@
       }
     },
     "map_06_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_06.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_06_2nd.png",
+      "route_image": "assets/route_maps_zhanshi/map_06.jpg",
+      "template_image": "data/templates/second_floor/map_06_2nd.png",
       "matrix": [
         [
           3.261276874511021,
@@ -2392,8 +2392,8 @@
       }
     },
     "map_07_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_07.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_07_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_07.jpg",
+      "template_image": "data/templates/first_floor/map_07_1st.png",
       "matrix": [
         [
           3.8537279389505414,
@@ -2569,8 +2569,8 @@
       }
     },
     "map_07_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_07.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_07_2nd.png",
+      "route_image": "assets/route_maps_zhanshi/map_07.jpg",
+      "template_image": "data/templates/second_floor/map_07_2nd.png",
       "matrix": [
         [
           3.8589523276114837,
@@ -2770,8 +2770,8 @@
       }
     },
     "map_08_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_08.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_08_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_08.jpg",
+      "template_image": "data/templates/first_floor/map_08_1st.png",
       "matrix": [
         [
           3.579989790523195,
@@ -2931,8 +2931,8 @@
       }
     },
     "map_08_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_08.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_08_2nd.png",
+      "route_image": "assets/route_maps_zhanshi/map_08.jpg",
+      "template_image": "data/templates/second_floor/map_08_2nd.png",
       "matrix": [
         [
           3.549149089768559,
@@ -3140,8 +3140,8 @@
       }
     },
     "map_09_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_09.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_09_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_09.jpg",
+      "template_image": "data/templates/first_floor/map_09_1st.png",
       "matrix": [
         [
           1.3800982759489206,
@@ -3301,8 +3301,8 @@
       }
     },
     "map_09_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_09.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_09_2nd.png",
+      "route_image": "assets/route_maps_zhanshi/map_09.jpg",
+      "template_image": "data/templates/second_floor/map_09_2nd.png",
       "matrix": [
         [
           1.3920356186772076,
@@ -3494,8 +3494,8 @@
       }
     },
     "map_10_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_10.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_10_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_10.jpg",
+      "template_image": "data/templates/first_floor/map_10_1st.png",
       "matrix": [
         [
           3.7668867160001263,
@@ -3679,8 +3679,8 @@
       }
     },
     "map_10_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_10.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_10_2nd.png",
+      "route_image": "assets/route_maps_zhanshi/map_10.jpg",
+      "template_image": "data/templates/second_floor/map_10_2nd.png",
       "matrix": [
         [
           3.7460820869178155,
@@ -3848,8 +3848,8 @@
       }
     },
     "map_11_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_11.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_11_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_11.jpg",
+      "template_image": "data/templates/first_floor/map_11_1st.png",
       "matrix": [
         [
           3.7403620596086435,
@@ -4017,8 +4017,8 @@
       }
     },
     "map_11_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_11.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_11_2nd.png",
+      "route_image": "assets/route_maps_zhanshi/map_11.jpg",
+      "template_image": "data/templates/second_floor/map_11_2nd.png",
       "matrix": [
         [
           3.750596517158666,
@@ -4194,8 +4194,8 @@
       }
     },
     "map_12_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_12.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_12_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_12.jpg",
+      "template_image": "data/templates/first_floor/map_12_1st.png",
       "matrix": [
         [
           3.337622546966414,
@@ -4379,8 +4379,8 @@
       }
     },
     "map_12_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_12.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_12_2nd.png",
+      "route_image": "assets/route_maps_zhanshi/map_12.jpg",
+      "template_image": "data/templates/second_floor/map_12_2nd.png",
       "matrix": [
         [
           3.3522181062146155,
@@ -4548,8 +4548,8 @@
       }
     },
     "map_13_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_13.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_13_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_13.jpg",
+      "template_image": "data/templates/first_floor/map_13_1st.png",
       "matrix": [
         [
           3.25434815041391,
@@ -4717,8 +4717,8 @@
       }
     },
     "map_13_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_13.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_13_2nd.png",
+      "route_image": "assets/route_maps_zhanshi/map_13.jpg",
+      "template_image": "data/templates/second_floor/map_13_2nd.png",
       "matrix": [
         [
           3.293051807152015,
@@ -4894,321 +4894,72 @@
       }
     },
     "map_14_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_14.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_14_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_14.jpg",
+      "template_image": "data/templates/first_floor/map_14_1st.png",
       "matrix": [
         [
-          3.6949690894789695,
-          0.0,
-          212.86309073490122
+          3.687547345726441,
+          -0.0034108071042110266,
+          217.71166512880293
         ],
         [
-          0.0,
-          3.693939280991614,
-          2000.017689791121
+          0.004691368206950421,
+          3.6974729037743197,
+          1996.6366485703347
         ]
       ],
       "template_points": [
         [
-          97.41728973388672,
-          685.0631713867188
+          394.036,
+          737.985
         ],
         [
-          222.33592224121094,
-          194.67823791503906
+          84.964,
+          737.985
         ],
         [
-          310.6143493652344,
-          382.7191467285156
+          791.051,
+          762.946
         ],
         [
-          351.6135559082031,
-          366.66571044921875
+          160.882,
+          209.974
         ],
         [
-          363.6776123046875,
-          279.42657470703125
-        ],
-        [
-          375.1477355957031,
-          194.41249084472656
-        ],
-        [
-          375.22198486328125,
-          611.1873168945312
-        ],
-        [
-          376.46710205078125,
-          247.10092163085938
-        ],
-        [
-          400.4009704589844,
-          622.89501953125
-        ],
-        [
-          424.2132873535156,
-          473.14990234375
-        ],
-        [
-          424.85394287109375,
-          422.9005432128906
-        ],
-        [
-          499.3163757324219,
-          599.6405639648438
-        ],
-        [
-          500.00592041015625,
-          649.1289672851562
-        ],
-        [
-          527.2291259765625,
-          373.3783264160156
-        ],
-        [
-          527.4553833007812,
-          423.50677490234375
-        ],
-        [
-          551.8423461914062,
-          626.2461547851562
-        ],
-        [
-          575.9942016601562,
-          422.97882080078125
-        ],
-        [
-          576.2657470703125,
-          549.5233764648438
-        ],
-        [
-          587.6082763671875,
-          271.4789123535156
-        ],
-        [
-          600.794189453125,
-          524.4435424804688
-        ],
-        [
-          631.7218627929688,
-          720.423583984375
-        ],
-        [
-          672.5068969726562,
-          591.4061279296875
-        ],
-        [
-          674.3267822265625,
-          322.3407287597656
-        ],
-        [
-          677.0740966796875,
-          572.7307739257812
-        ],
-        [
-          753.62158203125,
-          599.208984375
+          740.003,
+          234.925
         ]
       ],
       "route_points": [
         [
-          573.4129028320312,
-          4522.73388671875
+          1667.644,
+          4726.02
         ],
         [
-          1033.0072021484375,
-          2717.192626953125
+          529.89,
+          4725.895
         ],
         [
-          1363.5345458984375,
-          3411.984619140625
+          3131.315,
+          4822.265
         ],
         [
-          1513.70947265625,
-          3356.58251953125
+          808.959,
+          2774.33
         ],
         [
-          1555.9837646484375,
-          3030.579833984375
-        ],
-        [
-          1598.010009765625,
-          2718.0732421875
-        ],
-        [
-          1598.687255859375,
-          4253.3828125
-        ],
-        [
-          1600.486328125,
-          2911.16748046875
-        ],
-        [
-          1693.6265869140625,
-          4302.2138671875
-        ],
-        [
-          1780.8411865234375,
-          3746.849853515625
-        ],
-        [
-          1785.253662109375,
-          3563.8818359375
-        ],
-        [
-          2059.808837890625,
-          4218.15771484375
-        ],
-        [
-          2061.390869140625,
-          4400.64208984375
-        ],
-        [
-          2159.1748046875,
-          3380.510498046875
-        ],
-        [
-          2158.48388671875,
-          3561.644287109375
-        ],
-        [
-          2248.89990234375,
-          4314.244140625
-        ],
-        [
-          2341.395263671875,
-          3562.177001953125
-        ],
-        [
-          2343.04150390625,
-          4031.55322265625
-        ],
-        [
-          2380.213134765625,
-          3003.9013671875
-        ],
-        [
-          2433.660400390625,
-          3937.620361328125
-        ],
-        [
-          2544.836669921875,
-          4658.16943359375
-        ],
-        [
-          2701.9619140625,
-          4186.44970703125
-        ],
-        [
-          2707.60693359375,
-          3192.256591796875
-        ],
-        [
-          2714.989501953125,
-          4119.2724609375
-        ],
-        [
-          2996.386962890625,
-          4216.67724609375
+          2947.027,
+          2868.191
         ]
       ],
-      "source": "difficulty_zhanshi_diagonal_scale_from_existing_distributed_pairs",
-      "fit_model": "independent_x_y_scale_and_translation_no_rotation_no_shear",
-      "metrics": {
-        "point_pair_count": 25,
-        "rms_px": 3.3860021063884664,
-        "median_px": 3.138767455972539,
-        "max_px": 7.888105255474785,
-        "scale_x": 3.6949690894789695,
-        "scale_y": 3.693939280991614,
-        "source_span_fraction": [
-          0.7291158803304036,
-          0.584456770155165
-        ],
-        "structure_forward_residual_px": 13.143608093261719
-      },
-      "model_candidates": {
-        "global_diagonal": {
-          "structure_forward_residual_px": 13.143608093261719,
-          "metrics": {
-            "point_pair_count": 25,
-            "rms_px": 3.3860021063884664,
-            "median_px": 3.138767455972539,
-            "max_px": 7.888105255474785,
-            "scale_x": 3.6949690894789695,
-            "scale_y": 3.693939280991614,
-            "source_span_fraction": [
-              0.7291158803304036,
-              0.584456770155165
-            ],
-            "structure_forward_residual_px": 13.143608093261719
-          },
-          "pair_source": "automatic_sift_ransac_distributed_pairs"
-        },
-        "automatic_piecewise": {
-          "structure_forward_residual_px": 13.148067474365234,
-          "metrics": {
-            "point_pair_count": 25,
-            "upper_point_pair_count": 12,
-            "lower_point_pair_count": 13,
-            "rms_px": 3.1675102493907605,
-            "median_px": 3.2519990324994286,
-            "max_px": 6.406110714056604,
-            "upper_scale_x": 3.694129613327201,
-            "upper_scale_y": 3.697831224656768,
-            "lower_scale_x": 3.694374771868775,
-            "lower_scale_y": 3.6740829446250296,
-            "source_span_fraction": [
-              0.7291158803304036,
-              0.584456770155165
-            ],
-            "structure_forward_residual_px": 13.148067474365234
-          },
-          "piecewise": {
-            "type": "vertical_blend_diagonal_affines",
-            "upper_matrix": [
-              [
-                3.694129613327201,
-                0.0,
-                212.83124951349518
-              ],
-              [
-                0.0,
-                3.697831224656768,
-                1998.5450810103862
-              ]
-            ],
-            "lower_matrix": [
-              [
-                3.694374771868775,
-                0.0,
-                213.54491285989457
-              ],
-              [
-                0.0,
-                3.6740829446250296,
-                2012.161022312604
-              ]
-            ],
-            "source_y_blend": [
-              448,
-              538
-            ],
-            "upper_source": "compact_existing_point_pairs_upper",
-            "lower_source": "compact_existing_point_pairs_lower"
-          }
-        }
-      },
-      "selection": {
-        "selected_model": "global_diagonal",
-        "selected_structure_forward_residual_px": 13.143608093261719,
-        "minimum_piecewise_improvement_px": 0.01,
-        "minimum_piecewise_improvement_ratio": 0.03
-      }
+      "regions": [],
+      "source": "manual_precise_visual_approval",
+      "source_record": "assets/debug/universal_route_affine_calibration/difficulty/zhanshi/map_14_1st/manual_precise_route_point_pairs.json",
+      "approved_at": "20260921_001332_420"
     },
     "map_14_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_14.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_14_2nd.png",
+      "route_image": "assets/route_maps_zhanshi/map_14.jpg",
+      "template_image": "data/templates/second_floor/map_14_2nd.png",
       "matrix": [
         [
           3.689804727970511,
@@ -5376,8 +5127,8 @@
       }
     },
     "map_15_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_15.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_15_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_15.jpg",
+      "template_image": "data/templates/first_floor/map_15_1st.png",
       "matrix": [
         [
           4.104651060806014,
@@ -5561,8 +5312,8 @@
       }
     },
     "map_15_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_15.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_15_2nd.png",
+      "route_image": "assets/route_maps_zhanshi/map_15.jpg",
+      "template_image": "data/templates/second_floor/map_15_2nd.png",
       "matrix": [
         [
           4.127060392152087,
@@ -5722,8 +5473,8 @@
       }
     },
     "map_16_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_16.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_16_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_16.jpg",
+      "template_image": "data/templates/first_floor/map_16_1st.png",
       "matrix": [
         [
           3.2236643722241367,
@@ -5916,7 +5667,7 @@
     },
     "map_16_2nd": {
       "route_image": "assets/route_maps_zhanshi/map_16.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_16_2nd.png",
+      "template_image": "data/templates/second_floor/map_16_2nd.png",
       "matrix": [
         [
           3.228201714068218,
@@ -6175,11 +5926,11 @@
         "reason": "user-reviewed manual point pairs take precedence over automatic candidate"
       },
       "regions": [],
-      "manual_point_pairs_path": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\universal_route_affine_calibration\\difficulty\\zhanshi\\map_16_2nd\\manual_precise_route_point_pairs.json"
+      "manual_point_pairs_path": "assets/debug/universal_route_affine_calibration/difficulty/zhanshi/map_16_2nd/manual_precise_route_point_pairs.json"
     },
     "map_17_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_17.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_17_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_17.jpg",
+      "template_image": "data/templates/first_floor/map_17_1st.png",
       "matrix": [
         [
           3.569795006258776,
@@ -6364,7 +6115,7 @@
     },
     "map_17_2nd": {
       "route_image": "assets/route_maps_zhanshi/map_17.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_17_2nd.png",
+      "template_image": "data/templates/second_floor/map_17_2nd.png",
       "matrix": [
         [
           3.8551018192658666,
@@ -6799,11 +6550,11 @@
           ]
         }
       ],
-      "manual_point_pairs_path": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\universal_route_affine_calibration\\difficulty\\zhanshi\\map_17_2nd\\manual_precise_route_point_pairs.json"
+      "manual_point_pairs_path": "assets/debug/universal_route_affine_calibration/difficulty/zhanshi/map_17_2nd/manual_precise_route_point_pairs.json"
     },
     "map_18_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_18.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_18_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_18.jpg",
+      "template_image": "data/templates/first_floor/map_18_1st.png",
       "matrix": [
         [
           3.8383572783814364,
@@ -7012,7 +6763,7 @@
     },
     "map_18_2nd": {
       "route_image": "assets/route_maps_zhanshi/map_18.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_18_2nd.png",
+      "template_image": "data/templates/second_floor/map_18_2nd.png",
       "matrix": [
         [
           3.934871878411599,
@@ -7287,11 +7038,11 @@
         "reason": "user-reviewed manual point pairs take precedence over automatic candidate"
       },
       "regions": [],
-      "manual_point_pairs_path": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\universal_route_affine_calibration\\difficulty\\zhanshi\\map_18_2nd\\manual_precise_route_point_pairs.json"
+      "manual_point_pairs_path": "assets/debug/universal_route_affine_calibration/difficulty/zhanshi/map_18_2nd/manual_precise_route_point_pairs.json"
     },
     "map_19_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_19.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_19_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_19.jpg",
+      "template_image": "data/templates/first_floor/map_19_1st.png",
       "matrix": [
         [
           3.4461393481662568,
@@ -7483,8 +7234,8 @@
       }
     },
     "map_19_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_19.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_19_2nd.png",
+      "route_image": "assets/route_maps_zhanshi/map_19.jpg",
+      "template_image": "data/templates/second_floor/map_19_2nd.png",
       "matrix": [
         [
           3.473451807957105,
@@ -7660,8 +7411,8 @@
       }
     },
     "map_20_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_20.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_20_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_20.jpg",
+      "template_image": "data/templates/first_floor/map_20_1st.png",
       "matrix": [
         [
           3.4141445571739064,
@@ -7869,8 +7620,8 @@
       }
     },
     "map_20_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_20.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_20_2nd.png",
+      "route_image": "assets/route_maps_zhanshi/map_20.jpg",
+      "template_image": "data/templates/second_floor/map_20_2nd.png",
       "matrix": [
         [
           3.3653102978320146,
@@ -8054,8 +7805,8 @@
       }
     },
     "map_21_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_21.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_21_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_21.jpg",
+      "template_image": "data/templates/first_floor/map_21_1st.png",
       "matrix": [
         [
           2.6901702866465995,
@@ -8247,8 +7998,8 @@
       }
     },
     "map_21_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_21.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_21_2nd.png",
+      "route_image": "assets/route_maps_zhanshi/map_21.jpg",
+      "template_image": "data/templates/second_floor/map_21_2nd.png",
       "matrix": [
         [
           2.702610700478416,
@@ -8432,8 +8183,8 @@
       }
     },
     "map_22_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_22.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_22_1st.png",
+      "route_image": "assets/route_maps_zhanshi/map_22.jpg",
+      "template_image": "data/templates/first_floor/map_22_1st.png",
       "matrix": [
         [
           2.692730061196715,
@@ -8610,7 +8361,7 @@
     },
     "map_22_2nd": {
       "route_image": "assets/route_maps_zhanshi/map_22.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_22_2nd.png",
+      "template_image": "data/templates/second_floor/map_22_2nd.png",
       "matrix": [
         [
           2.6826123299558815,
@@ -9068,7 +8819,7 @@
               "scale_y": 2.7059843434631548
             }
           },
-          "manual_point_pairs_path": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\manual_route_affine_calibration\\map_22_2nd\\manual_precise_route_point_pairs.json",
+          "manual_point_pairs_path": "assets/debug/manual_route_affine_calibration/map_22_2nd/manual_precise_route_point_pairs.json",
           "inlier_indices_ransac_4px": [
             0,
             1,
@@ -9138,11 +8889,11 @@
           ]
         }
       ],
-      "manual_point_pairs_path": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\universal_route_affine_calibration\\difficulty\\zhanshi\\map_22_2nd\\manual_precise_route_point_pairs.json"
+      "manual_point_pairs_path": "assets/debug/universal_route_affine_calibration/difficulty/zhanshi/map_22_2nd/manual_precise_route_point_pairs.json"
     },
     "map_23_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_23.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_23_1st(03).jpg",
+      "route_image": "assets/route_maps_zhanshi/map_23.jpg",
+      "template_image": "data/templates/first_floor/map_23_1st(03).jpg",
       "matrix": [
         [
           3.148874090527098,
@@ -9310,8 +9061,8 @@
       }
     },
     "map_23_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_23.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_23_2nd.jpg",
+      "route_image": "assets/route_maps_zhanshi/map_23.jpg",
+      "template_image": "data/templates/second_floor/map_23_2nd.jpg",
       "matrix": [
         [
           3.221263610016564,
@@ -9519,8 +9270,8 @@
       }
     },
     "map_24_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_24.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_24_1st(11).png",
+      "route_image": "assets/route_maps_zhanshi/map_24.jpg",
+      "template_image": "data/templates/first_floor/map_24_1st(11).png",
       "matrix": [
         [
           2.959632963204308,
@@ -9712,8 +9463,8 @@
       }
     },
     "map_24_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_24.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_24_2nd.png",
+      "route_image": "assets/route_maps_zhanshi/map_24.jpg",
+      "template_image": "data/templates/second_floor/map_24_2nd.png",
       "matrix": [
         [
           2.8293571996462425,
@@ -9897,8 +9648,8 @@
       }
     },
     "map_25_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_25.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_25_1st(10).jpg",
+      "route_image": "assets/route_maps_zhanshi/map_25.jpg",
+      "template_image": "data/templates/first_floor/map_25_1st(10).jpg",
       "matrix": [
         [
           3.0460599034584233,
@@ -10074,8 +9825,8 @@
       }
     },
     "map_25_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_25.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_25_2nd.jpg",
+      "route_image": "assets/route_maps_zhanshi/map_25.jpg",
+      "template_image": "data/templates/second_floor/map_25_2nd.jpg",
       "matrix": [
         [
           3.651181047554766,
@@ -10283,8 +10034,8 @@
       }
     },
     "map_26_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_26.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_26_1st(07).jpg",
+      "route_image": "assets/route_maps_zhanshi/map_26.jpg",
+      "template_image": "data/templates/first_floor/map_26_1st(07).jpg",
       "matrix": [
         [
           3.214448136945746,
@@ -10492,8 +10243,8 @@
       }
     },
     "map_26_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_26.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_26_2nd.jpg",
+      "route_image": "assets/route_maps_zhanshi/map_26.jpg",
+      "template_image": "data/templates/second_floor/map_26_2nd.jpg",
       "matrix": [
         [
           3.0454442554831584,
@@ -10701,8 +10452,8 @@
       }
     },
     "map_27_1st": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_27.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_27_1st(02).jpg",
+      "route_image": "assets/route_maps_zhanshi/map_27.jpg",
+      "template_image": "data/templates/first_floor/map_27_1st(02).jpg",
       "matrix": [
         [
           3.155696466803735,
@@ -10862,8 +10613,8 @@
       }
     },
     "map_27_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_27.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_27_2nd.jpg",
+      "route_image": "assets/route_maps_zhanshi/map_27.jpg",
+      "template_image": "data/templates/second_floor/map_27_2nd.jpg",
       "matrix": [
         [
           3.2023771426639644,
@@ -11048,7 +10799,7 @@
     },
     "map_28_1st": {
       "route_image": "assets/route_maps_zhanshi/map_28.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\first_floor\\map_28_1st(04).jpg",
+      "template_image": "data/templates/first_floor/map_28_1st(04).jpg",
       "matrix": [
         [
           3.177020383176472,
@@ -11371,11 +11122,11 @@
         "reason": "user-reviewed manual point pairs take precedence over automatic candidate"
       },
       "regions": [],
-      "manual_point_pairs_path": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\debug\\universal_route_affine_calibration\\difficulty\\zhanshi\\map_28_1st\\manual_precise_route_point_pairs.json"
+      "manual_point_pairs_path": "assets/debug/universal_route_affine_calibration/difficulty/zhanshi/map_28_1st/manual_precise_route_point_pairs.json"
     },
     "map_28_2nd": {
-      "route_image": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\assets\\route_maps_zhanshi\\map_28.jpg",
-      "template_image": "D:\\IVH\\assets\\clean_templates\\second_floor\\map_28_2nd.jpg",
+      "route_image": "assets/route_maps_zhanshi/map_28.jpg",
+      "template_image": "data/templates/second_floor/map_28_2nd.jpg",
       "matrix": [
         [
           3.5418478860757334,
@@ -11545,5 +11296,6 @@
     "map_22_2nd",
     "map_28_1st"
   ],
-  "candidate_source": "D:\\IVH\\python-opencv-16-1-16-16\\game_map_identifier\\config\\zhanshi_route_map_affines_candidates.json"
+  "candidate_source": "config/zhanshi_route_map_affines_candidates.json",
+  "updated_at": "20260921_001332_420"
 }

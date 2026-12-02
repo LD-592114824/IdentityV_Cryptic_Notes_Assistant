@@ -44,23 +44,12 @@ def main() -> int:
 
     root = project_root()
     cfg = load_yaml(resolve_path(root, args.config))
-    # Nightmare clean templates are authoritative full-canvas references. Keep
-    # every room/corridor pixel and generate masks without content cropping.
+    # Nightmare clean templates are authoritative full-canvas references.
+    # Edge extraction itself is controlled by the nightmare profile in
+    # config.yaml, so it stays on the HSV + V-channel Canny pipeline used by
+    # the production matcher.
     cfg = copy.deepcopy(cfg)
     cfg.setdefault("preprocess", {})["disable_template_crop"] = True
-    cfg["preprocess"]["edge_mode"] = "semantic_boundary"
-    cfg["preprocess"]["edge_cleanup_open_kernel"] = 3
-    cfg["preprocess"]["edge_cleanup_close_kernel"] = 7
-    cfg["preprocess"]["edge_cleanup_min_component_area"] = 24
-    cfg["preprocess"]["edge_cleanup_max_hole_area"] = 320
-    cfg["preprocess"]["clean_template_semantic_segmentation"] = True
-    cfg["preprocess"]["clean_template_value_min"] = 45
-    cfg["preprocess"]["clean_template_corridor_h_min"] = 80
-    cfg["preprocess"]["clean_template_corridor_h_max"] = 150
-    cfg["preprocess"]["clean_template_room_s_min"] = 25
-    cfg["preprocess"]["clean_template_room_h_max"] = 45
-    cfg["preprocess"]["clean_template_max_hole_area"] = 1200
-    cfg["preprocess"]["clean_template_background_lab_distance"] = 12.0
     processed_dir = resolve_path(root, cfg["processed_template_dir"])
     source_cache = ensure_dir(root / "templates_nightmare_clean")
     processed_ids: list[str] = []

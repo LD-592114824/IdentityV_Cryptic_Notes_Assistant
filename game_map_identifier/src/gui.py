@@ -4,7 +4,7 @@ import logging
 import ctypes
 import importlib.util
 import json
-from multiprocessing import shared_memory
+from .shared_image_buffer import SharedImageBuffer
 import os
 import queue
 import re
@@ -51,7 +51,9 @@ from .matcher import MatchSummary
 from .matcher import MatchResult
 from .preprocess import PreprocessConfig
 from .runtime_diagnostics import diagnostic_event, diagnostic_path
-from .recognition_profiles import RecognitionProfile, get_recognition_profile
+from .user_package_policy import debug_artifacts_enabled, debug_output_dir
+from .recognition_profiles import RecognitionProfile, canonical_profile_label, get_recognition_profile
+from .nightmare_layout_catalog import nightmare_runtime_label, nightmare_structure_label, NIGHTMARE_AMBIGUOUS_STRUCTURES
 from .sample_database import ScreenshotSampleDatabase
 from .structure_registration import StructureRegistrationResult, align_structure_to_known, parse_scales, resolve_template_path
 from .utils import crop_roi, ensure_dir, imread_unicode, imwrite_unicode, make_side_by_side, timestamp
@@ -67,12 +69,14 @@ HOTKEY_DEFAULTS = {
     "confirm_structure": "F4",
     "switch_layout": "F1",
     "locate_current_floor": "key:71:G",
+    "cycle_sheet_floor": "F6",
 }
 HOTKEY_LABELS = {
     "recognize": "开始识别",
     "confirm_structure": "确认当前侧门结构",
     "switch_layout": "切换同结构布局",
     "locate_current_floor": "自动楼层定位",
+    "cycle_sheet_floor": "切换小抄楼层",
 }
 
 
@@ -83,13 +87,29 @@ def detect_open_map_floor(
     search_roi_normalized: object = None,
     available_floors: tuple[str, ...] = ("1st", "2nd"),
     debug_details: Optional[dict[str, Any]] = None,
+    tab_boxes_normalized: Optional[Mapping[str, tuple[float, float, float, float]]] = None,
 ) -> tuple[str, float, float, float]:
-    """Detect the selected floor from the top-right map-tab backplates."""
+    """Detect selected backplate; explicit boxes support the new vertical tabs."""
     if not isinstance(image, np.ndarray) or image.ndim not in {2, 3} or image.size == 0:
         raise ValueError("invalid map ROI for floor detection")
     height, width = image.shape[:2]
     if width < 200 or height < 120:
         raise ValueError(f"map ROI is too small for floor detection: {width}x{height}")
+
+    if tab_boxes_normalized is not None:
+        boxes = {}
+        for floor in available_floors:
+            if floor not in tab_boxes_normalized:
+                raise ValueError(f"missing floor-tab region: {floor}")
+            x, y, w, h = tab_boxes_normalized[floor]
+            if not (0 <= x < x+w <= 1 and 0 <= y < y+h <= 1):
+                raise ValueError(f"floor-tab region is outside the map ROI: {floor}")
+            boxes[floor] = (round(x*width), round(y*height), round((x+w)*width), round((y+h)*height))
+        if len(boxes) < 2:
+            raise ValueError("floor detection requires at least two tab regions")
+        if debug_details is not None:
+            debug_details['anchor_source'] = 'explicit_tab_backplates'
+        return _score_map_floor_tabs(image, boxes, minimum_margin, debug_details)
 
     scale_x = width / 1474.0
     scale_y = height / 1332.0
@@ -182,34 +202,31 @@ def detect_open_map_floor(
         spacing = ((second_x0 + second_x1) - (first_x0 + first_x1)) / 2.0
         tab_boxes["b1"] = (round(first_x0 - spacing), round(first_x1 - spacing))
 
-    scores: dict[str, float] = {}
+    boxes = {}
     for floor in requested_floors:
         x0, x1 = tab_boxes[floor]
         x0 = max(search_x0, min(search_x1 - 1, x0))
         x1 = max(x0 + 1, min(search_x1, x1))
-        tab = image[score_y0:score_y1, x0:x1]
+        boxes[floor] = (x0, score_y0, x1, score_y1)
+    if debug_details is not None:
+        debug_details.update(anchor_source=anchor_source,
+            search_roi=[search_x0, search_y0, search_x1-search_x0, search_y1-search_y0],
+            score_y_range=[score_y0, score_y1])
+    return _score_map_floor_tabs(image, boxes, minimum_margin, debug_details)
+
+
+def _score_map_floor_tabs(image, boxes, minimum_margin, debug_details):
+    """Shared selected-backplate brightness and runner-up margin algorithm."""
+    scores = {}
+    for floor, (x0, y0, x1, y1) in boxes.items():
+        tab = image[y0:y1, x0:x1]
         if tab.size == 0:
             raise ValueError(f"floor-tab region is outside the map ROI: {floor}")
         if tab.ndim == 3:
             tab = cv2.cvtColor(tab, cv2.COLOR_BGR2GRAY)
         scores[floor] = float(np.mean(tab))
-
     if debug_details is not None:
-        debug_details.update(
-            {
-                "anchor_source": anchor_source,
-                "search_roi": [search_x0, search_y0, search_x1 - search_x0, search_y1 - search_y0],
-                "score_y_range": [score_y0, score_y1],
-                "tab_boxes": {
-                    floor: [int(tab_boxes[floor][0]), score_y0, int(tab_boxes[floor][1]), score_y1]
-                    for floor in requested_floors
-                },
-                "scores": scores.copy(),
-            }
-        )
-
-    first_score = scores.get("1st", 0.0)
-    second_score = scores.get("2nd", 0.0)
+        debug_details.update(tab_boxes={floor:list(box) for floor,box in boxes.items()}, scores=scores.copy())
     ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)
     detected_floor, detected_score = ranked[0]
     runner_up_score = ranked[1][1] if len(ranked) > 1 else detected_score
@@ -219,7 +236,7 @@ def detect_open_map_floor(
             "unable to determine the selected map floor "
             f"(scores={scores}, margin={confidence:.1f})"
         )
-    return detected_floor, confidence, first_score, second_score
+    return detected_floor, confidence, scores.get("1st", 0.0), scores.get("2nd", 0.0)
 
 
 def floor_detection_search_roi(
@@ -296,6 +313,15 @@ def consume_initial_first_floor_location_attempt(
     return is_initial_first_floor
 
 
+def semantic_cv_floor_transition_key(source_floor: Optional[str], target_floor: Optional[str]) -> Optional[str]:
+    floors = {str(source_floor or "").strip(), str(target_floor or "").strip()}
+    if floors == {"1st", "2nd"}:
+        return "1st_2nd"
+    if floors == {"b1", "1st"}:
+        return "b1_1st"
+    return None
+
+
 def crop_route_overlay_content(
     image: np.ndarray,
     *,
@@ -340,17 +366,39 @@ def warp_route_overlay_visible_region(
     bottom = min(roi_height, int(np.ceil(np.max(transformed[:, 1]))) + padding)
     if right <= left or bottom <= top:
         return np.zeros((1, 1, 3), dtype=np.uint8), (0, 0, 0, 0)
-    local_affine = np.float32(source_to_roi).copy()
-    local_affine[:, 2] -= np.float32([left, top])
-    warped = cv2.warpAffine(
+    # Render in the same destination coordinate system as the full-canvas
+    # path, then crop the requested visible bounds. Re-warping directly into
+    # the cropped canvas changes OpenCV's border interpolation at the patch
+    # edges and can shift a few anti-aliased route pixels.
+    warped_full = cv2.warpAffine(
         route_image,
-        local_affine,
-        (right - left, bottom - top),
+        np.float32(source_to_roi),
+        (roi_width, roi_height),
         flags=cv2.INTER_LINEAR,
         borderMode=cv2.BORDER_CONSTANT,
         borderValue=(0, 0, 0),
     )
+    warped = warped_full[top:bottom, left:right].copy()
     return warped, (left, top, right - left, bottom - top)
+
+
+def route_drag_cursor_target(
+    overlay_anchor: tuple[int, int, int, int],
+    cursor_anchor: tuple[int, int],
+    cursor_current: tuple[int, int],
+    gain: tuple[float, float],
+) -> tuple[int, int, int, int]:
+    """Map an in-progress map drag directly from physical cursor motion to the overlay."""
+    overlay_x, overlay_y, width, height = (int(value) for value in overlay_anchor)
+    anchor_x, anchor_y = (int(value) for value in cursor_anchor)
+    current_x, current_y = (int(value) for value in cursor_current)
+    gain_x, gain_y = (float(value) for value in gain)
+    return (
+        int(round(overlay_x + (current_x - anchor_x) * gain_x)),
+        int(round(overlay_y + (current_y - anchor_y) * gain_y)),
+        width,
+        height,
+    )
 VARIANT_RETURN_HOTKEY = "F3"
 GAME_MAP_MOUSE_BINDINGS = {
     "left": ("鼠标左键", 0x0002, 0x0004, 0),
@@ -428,57 +476,6 @@ def configured_hotkey_display_name(owner: object, action: str) -> str:
     return hotkey_binding_display_name(binding)
 
 
-class ImagePanel(ttk.Frame):
-    def __init__(
-        self,
-        master,
-        title: str,
-        width: int = 300,
-        height: int = 220,
-        on_image=None,
-    ) -> None:
-        super().__init__(master, style="Main.Panel.TFrame")
-        self.width = width
-        self.height = height
-        self._on_image = on_image
-        self._photo: Optional[ImageTk.PhotoImage] = None
-        self._display_info: Optional[tuple[int, int, int, int, int, int]] = None
-        ttk.Label(self, text=title, style="Main.Panel.TLabel").pack(anchor="w")
-        self.label = ttk.Label(self, relief="solid", anchor="center", style="Main.Preview.TLabel")
-        self.label.pack(fill="both", expand=True)
-
-    def set_image(self, image: Optional[np.ndarray]) -> None:
-        if image is None:
-            self.label.configure(image="", text="暂无图像")
-            self._photo = None
-            self._display_info = None
-            return
-        if self._on_image is not None:
-            self._on_image()
-        src_h, src_w = image.shape[:2]
-        if image.ndim == 2:
-            pil = Image.fromarray(image)
-        else:
-            pil = Image.fromarray(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
-        pil.thumbnail((self.width, self.height), Image.Resampling.LANCZOS)
-        canvas = Image.new("RGB", (self.width, self.height), (32, 32, 32))
-        x = (self.width - pil.width) // 2
-        y = (self.height - pil.height) // 2
-        canvas.paste(pil.convert("RGB"), (x, y))
-        self._display_info = (x, y, pil.width, pil.height, src_w, src_h)
-        self._photo = ImageTk.PhotoImage(canvas)
-        self.label.configure(image=self._photo, text="")
-
-    def widget_to_image_point(self, event_x: int, event_y: int) -> Optional[tuple[float, float]]:
-        if self._display_info is None:
-            return None
-        x, y, display_w, display_h, src_w, src_h = self._display_info
-        if event_x < x or event_y < y or event_x >= x + display_w or event_y >= y + display_h:
-            return None
-        return (
-            float((event_x - x) * src_w / max(display_w, 1)),
-            float((event_y - y) * src_h / max(display_h, 1)),
-        )
 
 
 class HiddenPreviewSink:
@@ -486,6 +483,16 @@ class HiddenPreviewSink:
 
     def set_image(self, _image: Optional[np.ndarray]) -> None:
         return
+
+def hud_font(size, bold=False):
+    name = "msyhbd.ttc" if bold else "msyh.ttc"
+    for candidate in (Path("C:/Windows/Fonts") / name, Path(name)):
+        try:
+            return ImageFont.truetype(str(candidate), size)
+        except OSError:
+            continue
+    return ImageFont.load_default()
+
 
 class CheatSheetWindow:
     CONTROL_ROW_HEIGHT = 34
@@ -1234,6 +1241,32 @@ class CheatSheetWindow:
             register_regions([yes_region, no_region])
         self._force_interactive_input_mode()
 
+    def show_manual_maps(self, sheet, regions, on_choice, on_back):
+        height, width = sheet.shape[:2]
+        canvas = Image.new('RGB', (width,height+46), (23,31,27))
+        canvas.paste(Image.fromarray(cv2.cvtColor(sheet,cv2.COLOR_BGR2RGB)))
+        back = (0,height,width,height+45)
+        self._draw_fitted_text(ImageDraw.Draw(canvas),'返回',back,max_size=20,min_size=14,bold=True,centered=True)
+        image = cv2.cvtColor(np.asarray(canvas),cv2.COLOR_RGB2BGR)
+        def clicked(point):
+            x,y = point
+            for mid,(x1,y1,x2,y2) in regions:
+                if x1<=x<x2 and y1<=y<y2:
+                    self.master.after_idle(lambda:on_choice(mid))
+                    return True
+            if y>=height:
+                self.master.after_idle(on_back)
+                return True
+            return False
+        self.clear_bottom_action()
+        self._configure_image_adaptive_size(image,reserved_height=60)
+        self.set_click_handler(clicked)
+        title='磷光症 · 手动选图'
+        self._last_content=('interactive_image',(image.copy(),title))
+        self._render_image(image,title)
+        self._set_hud_interactive_image_regions([rect for _,rect in regions]+[back])
+        self._force_interactive_input_mode()
+
     def show_image_confirmation_with_choices(
         self,
         image: np.ndarray,
@@ -1632,13 +1665,7 @@ class CheatSheetWindow:
             self._render_message(message, title)
 
     def _font(self, size: int, bold: bool = False) -> ImageFont.ImageFont:
-        name = "msyhbd.ttc" if bold else "msyh.ttc"
-        for candidate in (Path("C:/Windows/Fonts") / name, Path(name)):
-            try:
-                return ImageFont.truetype(str(candidate), size)
-            except OSError:
-                continue
-        return ImageFont.load_default()
+        return hud_font(size, bold)
 
     def _image_to_pil(self, image: np.ndarray, *, trim_dark_border: bool = True) -> Image.Image:
         if trim_dark_border and bool(self.project_config.app.get("cheatsheet_trim_dark_border", True)):
@@ -1939,13 +1966,18 @@ def resolve_floor_template_path(app: dict, alignment_map_id: str, floor_suffix: 
             ),
         )
         number = int(nightmare_match.group(1))
-        source_number = 14 if number == 13 else number
         patterns = {
             "b1": (r"^负一楼$", r"^f-?1$", r"^b1$"),
             "1st": (r"^1楼$", r"^f1$", r".*1楼$"),
             "2nd": (r"^2楼$", r"^f2$", r".*2楼$"),
         }
-        for directory in (root / f"{source_number}_TBD", root / str(source_number)):
+        # The canonical clean-template store uses flat nightmare_<n>_<floor>.png names.
+        for stem in (f"nightmare_{number:02d}_{floor_suffix}", f"nightmare_{number}_{floor_suffix}"):
+            for extension in (".png", ".jpg", ".jpeg"):
+                path = root / f"{stem}{extension}"
+                if path.exists():
+                    return path
+        for directory in (root / str(number), root / f"{number}_TBD"):
             if not directory.exists():
                 continue
             candidates: list[tuple[int, str, Path]] = []
@@ -2004,6 +2036,8 @@ def entry_template_dir(app: dict, profile_key: str = "difficulty") -> Path:
 def resolve_entry_template_path(app: dict, alignment_map_id: str) -> Optional[Path]:
     base = base_map_id_from_alignment(alignment_map_id)
     profile_key = "nightmare" if base.startswith("nightmare_") else "difficulty"
+    if profile_key == "nightmare":
+        base = nightmare_structure_label(base)
     pattern = r"nightmare_(\d+)" if profile_key == "nightmare" else r"map_(\d+)"
     match = re.fullmatch(pattern, base)
     if match is None:
@@ -2172,6 +2206,19 @@ def lianghapi_dual_cheatsheet_enabled(
 def nightmare_three_cheatsheet_enabled(app: dict) -> bool:
     return (
         nightmare_route_map_version(app) == "clean_template"
+        and str(app.get("nightmare_cheatsheet_mode", "single")).strip().lower() == "triple"
+    )
+
+
+def nightmare_clean_template_only(app: Mapping[str, Any], map_id: str) -> bool:
+    """Keep staged layouts on clean sheets until their route sets are released."""
+    layouts = app.get("nightmare_clean_template_only_layouts", ())
+    return isinstance(layouts, (list, tuple)) and base_map_id_from_alignment(map_id) in layouts
+
+
+def nightmare_three_cheatsheet_for_map(app: Mapping[str, Any], map_id: str) -> bool:
+    return nightmare_three_cheatsheet_enabled(app) or (
+        nightmare_clean_template_only(app, map_id)
         and str(app.get("nightmare_cheatsheet_mode", "single")).strip().lower() == "triple"
     )
 
@@ -2439,17 +2486,18 @@ def semantic_cv_fixed_scale_for_map(
     root_dir: Optional[Path] = None,
 ) -> Optional[float]:
     """Read the one current scale for this exact layout, without map groups."""
-    normalized_map_id = str(map_id).strip().lower()
+    map_id_candidates = semantic_cv_scale_map_id_candidates(app_config, map_id)
     configured_scales = app_config.get("semantic_cv_per_layout_scales")
-    if isinstance(configured_scales, dict) and normalized_map_id in configured_scales:
-        value = configured_scales.get(normalized_map_id)
+    if isinstance(configured_scales, dict):
+        value = next((configured_scales.get(candidate) for candidate in map_id_candidates if candidate in configured_scales), None)
         if isinstance(value, dict):
             value = value.get("scale")
         try:
             scale = float(value)
         except (TypeError, ValueError):
-            return None
-        return scale if scale > 0 else None
+            scale = None
+        if scale is not None and scale > 0:
+            return scale
     scale_path_value = str(app_config.get("semantic_cv_per_layout_scale_path", "")).strip()
     if scale_path_value:
         scale_path = Path(scale_path_value)
@@ -2459,7 +2507,7 @@ def semantic_cv_fixed_scale_for_map(
         try:
             data = json.loads(scale_path.read_text(encoding="utf-8-sig"))
             layouts = data.get("layouts", {}) if isinstance(data, dict) else {}
-            value = layouts.get(normalized_map_id) if isinstance(layouts, dict) else None
+            value = next((layouts.get(candidate) for candidate in map_id_candidates if candidate in layouts), None) if isinstance(layouts, dict) else None
             if isinstance(value, dict):
                 value = value.get("scale")
             scale = float(value)
@@ -2475,6 +2523,21 @@ def semantic_cv_fixed_scale_for_map(
     except (TypeError, ValueError):
         return None
     return scale if scale > 0 else None
+
+
+def semantic_cv_scale_map_id_candidates(app_config: Mapping[str, Any], map_id: str) -> list[str]:
+    """Return storage keys that may represent the same layout in this scale profile."""
+    normalized = str(map_id).strip().lower()
+    candidates = [normalized] if normalized else []
+    profile = str(app_config.get("semantic_cv_scale_profile", "")).strip().lower()
+    if profile == "nightmare":
+        match = re.fullmatch(r"map_(\d+)(_(?:b1|1st|2nd))?", normalized)
+        if match is not None:
+            candidates.append(f"nightmare_{int(match.group(1)):02d}{match.group(2) or ''}")
+        match = re.fullmatch(r"nightmare_(\d+)(_(?:b1|1st|2nd))?", normalized)
+        if match is not None:
+            candidates.append(f"map_{int(match.group(1)):02d}{match.group(2) or ''}")
+    return list(dict.fromkeys(candidate for candidate in candidates if candidate))
 
 
 def semantic_cv_reference_scale_for_map(
@@ -2494,6 +2557,138 @@ def semantic_cv_reference_scale_for_map(
         map_id,
         reference_roi_size,
     )
+
+
+def semantic_cv_scale_manager_record_for_map(
+    root_dir: Path,
+    app_config: Mapping[str, Any],
+    map_id: str,
+    roi_size: tuple[int, int],
+    capture_target_size: tuple[int, int] | None,
+) -> Optional[SavedScale]:
+    """Return the Scale-manager active record that should own this localization run."""
+    normalized_map_ids = set(semantic_cv_scale_map_id_candidates(app_config, map_id))
+    current_roi_resolution = f"{int(roi_size[0])}x{int(roi_size[1])}"
+    current_client_resolution = None
+    if capture_target_size is not None:
+        try:
+            current_client_resolution = f"{int(capture_target_size[0])}x{int(capture_target_size[1])}"
+        except (TypeError, ValueError, IndexError):
+            current_client_resolution = None
+    matching = [
+        record
+        for record in saved_scale_records(root_dir, app_config)
+        if str(record.map_id).strip().lower() in normalized_map_ids
+    ]
+    exact_confirmed = [
+        record
+        for record in matching
+        if record.kind == "confirmed" and str(record.resolution).strip().lower() == current_roi_resolution
+    ]
+    if exact_confirmed:
+        return exact_confirmed[-1]
+    if current_client_resolution:
+        client_confirmed = [
+            record
+            for record in matching
+            if record.kind == "confirmed"
+            and scale_client_resolution(app_config, record) == current_client_resolution
+        ]
+        if client_confirmed:
+            return client_confirmed[-1]
+    baseline = [record for record in matching if record.kind == "baseline"]
+    if baseline:
+        return baseline[-1]
+    # A confirmed value belongs to its source ROI, even when the manager is
+    # displaying it as the only active value for this layout. Prefer the
+    # reference measurement; otherwise reuse the newest convertible record.
+    reference_roi = semantic_cv_reference_map_roi_size(app_config)
+    reference_resolution = (
+        f"{reference_roi[0]}x{reference_roi[1]}" if reference_roi is not None else None
+    )
+    reusable = [
+        record for record in matching
+        if semantic_cv_scale_manager_runtime(app_config, roi_size, record) is not None
+    ]
+    return max(
+        reusable,
+        key=lambda record: (record.resolution == reference_resolution, record.detail),
+        default=None,
+    )
+
+
+def semantic_cv_scale_manager_runtime(
+    app_config: Mapping[str, Any],
+    raw_roi_size: tuple[int, int],
+    record: SavedScale,
+) -> Optional[dict[str, Any]]:
+    """Resolve a saved measurement into this run's actual CV input space.
+
+    Scale maps ROI pixels to template pixels. Moving a measurement from a
+    larger source ROI to a smaller destination therefore *increases* Scale.
+    Persistent records and their source resolution remain unchanged.
+    """
+    reference_size = semantic_cv_reference_map_roi_size(app_config)
+    try:
+        raw_size = tuple(int(value) for value in raw_roi_size)
+        source_scale = float(record.scale)
+        if record.kind == "baseline":
+            source_size = reference_size
+        elif record.kind == "confirmed":
+            source_size = tuple(int(value) for value in record.resolution.lower().split("x"))
+        else:
+            return None
+        if (
+            len(raw_size) != 2 or source_size is None or len(source_size) != 2
+            or min(*raw_size, *source_size) <= 0
+            or not np.isfinite(source_scale) or source_scale <= 0
+        ):
+            return None
+    except (TypeError, ValueError):
+        return None
+
+    def converted_scale(destination: tuple[int, int]) -> Optional[float]:
+        ratio_x = source_size[0] / destination[0]
+        ratio_y = source_size[1] / destination[1]
+        # Capture preserves the map canvas aspect ratio. Allow pixel rounding,
+        # but do not pretend an unrelated/asymmetrically cropped ROI is the
+        # same coordinate space merely because a scale value exists for it.
+        if abs(ratio_x / ratio_y - 1.0) > 0.01:
+            return None
+        return source_scale * float(np.sqrt(ratio_x * ratio_y))
+
+    reference_scale = converted_scale(reference_size) if reference_size is not None else None
+    normalization = None
+    if source_size == raw_size:
+        fixed_scale = source_scale
+        input_space = "current_roi"
+    elif (
+        reference_size is not None and reference_scale is not None
+        and bool(app_config.get("semantic_cv_reference_roi_normalization_enabled", True))
+    ):
+        if converted_scale(raw_size) is None:
+            return None
+        fixed_scale = reference_scale
+        normalization = semantic_cv_reference_roi_normalization(
+            app_config, raw_size, reference_scale,
+        )
+        input_space = "reference_roi"
+    else:
+        fixed_scale = converted_scale(raw_size)
+        if fixed_scale is None:
+            return None
+        input_space = "current_roi"
+    return {
+        "fixed_scale": fixed_scale,
+        "reference_scale": reference_scale,
+        "reference_roi_normalization": normalization,
+        "cv_input_space": input_space,
+        "source_kind": record.kind,
+        "source_resolution": record.resolution,
+        "source_roi_size": list(source_size),
+        "source_scale": source_scale,
+        "scale_conversion_factor": fixed_scale / source_scale,
+    }
 
 
 def semantic_cv_resolution_scale_multiplier(app_config: dict, roi_size: tuple[int, int]) -> float:
@@ -2540,8 +2735,9 @@ def semantic_cv_reference_roi_normalization(
     base_scale: Optional[float],
     *,
     force_scale_research: bool = False,
+    allow_unknown_scale: bool = False,
 ) -> Optional[dict[str, Any]]:
-    """Describe raw-ROI to reference-ROI normalization for a known base scale."""
+    """Describe normalization for fixed-scale matching or initial scale search."""
     if force_scale_research or not bool(app_config.get("semantic_cv_reference_roi_normalization_enabled", True)):
         return None
     try:
@@ -2550,7 +2746,9 @@ def semantic_cv_reference_roi_normalization(
     except (TypeError, ValueError, IndexError):
         return None
     reference_size = semantic_cv_reference_map_roi_size(app_config)
-    if raw_width <= 0 or raw_height <= 0 or reference_size is None or scale <= 0 or not np.isfinite(scale):
+    if raw_width <= 0 or raw_height <= 0 or reference_size is None:
+        return None
+    if not allow_unknown_scale and (scale <= 0 or not np.isfinite(scale)):
         return None
     reference_width, reference_height = reference_size
     if (raw_width, raw_height) == reference_size:
@@ -2569,7 +2767,14 @@ def reference_normalized_roi_to_template_affine(
     raw_to_reference_scale: tuple[float, float],
     observation_offset: tuple[float, float] = (0.0, 0.0),
 ) -> np.ndarray:
-    """Map raw ROI pixels to template pixels after reference-ROI localization."""
+    """Map raw ROI pixels to template pixels after reference-ROI localization.
+
+    ``best_position`` is reported in the normalized reference-ROI coordinate
+    space.  The worker's ``observation_bbox`` is also reported in that same
+    reference coordinate space; only the input screen pixel coordinates need
+    conversion.  Scaling the observation offset a second time introduces a
+    resolution-dependent translation error for non-reference-sized captures.
+    """
     try:
         position = np.float32(best_position_full)
         reference_scale_x, reference_scale_y = (float(value) for value in raw_to_reference_scale)
@@ -2695,7 +2900,14 @@ def semantic_cv_estimated_scale_window_for_map(
     try:
         data = json.loads(path.read_text(encoding="utf-8-sig"))
         layouts = data.get("layouts", {}) if isinstance(data, dict) else {}
-        item = layouts.get(str(map_id).strip().lower()) if isinstance(layouts, dict) else None
+        item = (
+            next(
+                (layouts.get(candidate) for candidate in semantic_cv_scale_map_id_candidates(app_config, map_id) if candidate in layouts),
+                None,
+            )
+            if isinstance(layouts, dict)
+            else None
+        )
         if not isinstance(item, dict):
             return None
         base_minimum = float(item["min"])
@@ -2762,7 +2974,8 @@ def semantic_cv_confirmed_scale_for_map(
     roi_size: tuple[int, int],
 ) -> Optional[float]:
     data = load_semantic_cv_confirmed_scales(path)
-    layout = data["layouts"].get(str(map_id).strip().lower())
+    map_id_candidates = semantic_cv_scale_map_id_candidates({"semantic_cv_scale_profile": "nightmare"}, map_id)
+    layout = next((data["layouts"].get(candidate) for candidate in map_id_candidates if candidate in data["layouts"]), None)
     if not isinstance(layout, dict):
         return None
     roi_key = f"{int(roi_size[0])}x{int(roi_size[1])}"
@@ -2780,6 +2993,8 @@ def save_semantic_cv_confirmed_scale(
     map_id: str,
     roi_size: tuple[int, int],
     scale: float,
+    *,
+    provenance: Optional[Mapping[str, Any]] = None,
 ) -> None:
     scale_value = float(scale)
     if scale_value <= 0 or not np.isfinite(scale_value):
@@ -2798,6 +3013,8 @@ def save_semantic_cv_confirmed_scale(
         "roi_size": [width, height],
         "confirmed_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     }
+    if provenance is not None:
+        layout[f"{width}x{height}"]["provenance"] = dict(provenance)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f"{path.name}.tmp")
     temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -2836,36 +3053,6 @@ def semantic_cv_weight_overrides_for_map(app_config: dict, map_id: str) -> dict[
     return {}
 
 
-def semantic_cv_geometric_review_enabled_for_map(app_config: dict, map_id: str) -> bool:
-    """Enable the experimental second-stage review only for validated groups."""
-    match = re.fullmatch(r"map_(\d+)(?:_.+)?", str(map_id).strip().lower())
-    if match is None:
-        return False
-    map_number = int(match.group(1))
-    groups = app_config.get("semantic_cv_geometric_review_groups", [])
-    if isinstance(groups, list):
-        for group in groups:
-            if not isinstance(group, dict):
-                continue
-            try:
-                minimum = int(group.get("min_map"))
-                maximum = int(group.get("max_map"))
-            except (TypeError, ValueError):
-                continue
-            if minimum <= map_number <= maximum:
-                return bool(group.get("enabled", False))
-        return False
-    return bool(app_config.get("semantic_cv_geometric_review_enabled", False))
-
-
-def enforce_semantic_cv_geometric_review(cfg: dict) -> None:
-    """Require every published localization to use the reviewed match."""
-    cfg["geometric_review_enabled"] = True
-    cfg["reuse_early_structure_match_for_fixed_scale"] = False
-    cfg["semantic_cv_fast_fixed_scale_mode"] = False
-    cfg["early_structure_overlay_enabled"] = False
-
-
 class RouteMapOverlayWindow:
     """Borderless, click-through route overlay placed directly over the game map."""
 
@@ -2898,6 +3085,8 @@ class RouteMapOverlayWindow:
         self._photo_size: Optional[tuple[int, int]] = None
         self._magenta_buffer: Optional[np.ndarray] = None
         self._native_bgra_buffer: Optional[np.ndarray] = None
+        self._native_source_image: Optional[np.ndarray] = None
+        self._native_source_format: Optional[tuple[bool, int]] = None
         self._native_hwnd: Optional[int] = None
         self._native_memory_dc: Optional[int] = getattr(self, "_native_memory_dc", None)
         self._native_bitmap: Optional[int] = getattr(self, "_native_bitmap", None)
@@ -2973,6 +3162,8 @@ class RouteMapOverlayWindow:
         self,
         bgra: np.ndarray,
         screen_roi: tuple[int, int, int, int],
+        *,
+        emit_diagnostic: bool = True,
     ) -> None:
         class BITMAPINFOHEADER(ctypes.Structure):
             _fields_ = [
@@ -3047,14 +3238,15 @@ class RouteMapOverlayWindow:
         user32.SetWindowLongW.argtypes = [wintypes.HWND, ctypes.c_int, ctypes.c_long]
         user32.SetWindowLongW.restype = ctypes.c_long
         hwnd = self._native_window_handle()
-        diagnostic_event(
-            "overlay_native_submit_begin",
-            hwnd=hwnd,
-            screen_roi=screen_roi,
-            buffer_shape=list(bgra.shape),
-            buffer_bytes=int(bgra.nbytes),
-            surface_size=self._native_surface_size,
-        )
+        if emit_diagnostic:
+            diagnostic_event(
+                "overlay_native_submit_begin",
+                hwnd=hwnd,
+                screen_roi=screen_roi,
+                buffer_shape=list(bgra.shape),
+                buffer_bytes=int(bgra.nbytes),
+                surface_size=self._native_surface_size,
+            )
         gwl_exstyle = -20
         ws_ex_layered = 0x00080000
         ws_ex_transparent = 0x00000020
@@ -3131,12 +3323,91 @@ class RouteMapOverlayWindow:
                 2,
             ):
                 raise ctypes.WinError(ctypes.get_last_error())
-            diagnostic_event(
-                "overlay_native_submit_success",
-                hwnd=hwnd,
-                screen_roi=screen_roi,
-                surface_size=self._native_surface_size,
-            )
+            if emit_diagnostic:
+                diagnostic_event(
+                    "overlay_native_submit_success",
+                    hwnd=hwnd,
+                    screen_roi=screen_roi,
+                    surface_size=self._native_surface_size,
+                )
+        finally:
+            if screen_dc:
+                user32.ReleaseDC(wintypes.HWND(0), screen_dc)
+
+    def _move_native_layered_surface(self, screen_roi: tuple[int, int, int, int]) -> None:
+        """Present the existing native DIB at a new position without copying pixels again."""
+        class BLENDFUNCTION(ctypes.Structure):
+            _fields_ = [
+                ("BlendOp", wintypes.BYTE),
+                ("BlendFlags", wintypes.BYTE),
+                ("SourceConstantAlpha", wintypes.BYTE),
+                ("AlphaFormat", wintypes.BYTE),
+            ]
+
+        x, y, width, height = (int(value) for value in screen_roi)
+        if self._native_surface_size != (width, height):
+            raise RuntimeError("native overlay surface size changed during drag")
+        memory_dc = int(self._native_memory_dc or 0)
+        if not memory_dc:
+            raise RuntimeError("native overlay surface is unavailable")
+        user32 = ctypes.windll.user32  # type: ignore[attr-defined]
+        user32.GetDC.argtypes = [wintypes.HWND]
+        user32.GetDC.restype = ctypes.c_void_p
+        user32.ReleaseDC.argtypes = [wintypes.HWND, ctypes.c_void_p]
+        user32.UpdateLayeredWindow.argtypes = [
+            wintypes.HWND,
+            ctypes.c_void_p,
+            ctypes.POINTER(wintypes.POINT),
+            ctypes.POINTER(wintypes.SIZE),
+            ctypes.c_void_p,
+            ctypes.POINTER(wintypes.POINT),
+            wintypes.COLORREF,
+            ctypes.POINTER(BLENDFUNCTION),
+            wintypes.DWORD,
+        ]
+        user32.SetWindowPos.argtypes = [
+            wintypes.HWND,
+            wintypes.HWND,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_int,
+            wintypes.UINT,
+        ]
+        user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
+        screen_dc = user32.GetDC(wintypes.HWND(0))
+        try:
+            destination = wintypes.POINT(x, y)
+            size = wintypes.SIZE(width, height)
+            source = wintypes.POINT(0, 0)
+            blend = BLENDFUNCTION(0, 0, int(round(self.alpha * 255.0)), 1)
+            hwnd = self._native_window_handle()
+            # A left click activates the game window and can place it above an
+            # existing topmost overlay. Reassert the overlay's z-order without
+            # activating it, so the click still passes through to the game.
+            if not user32.SetWindowPos(
+                wintypes.HWND(hwnd),
+                wintypes.HWND(-1),  # HWND_TOPMOST
+                x,
+                y,
+                width,
+                height,
+                0x0010 | 0x0400,  # SWP_NOACTIVATE | SWP_NOSENDCHANGING
+            ):
+                raise ctypes.WinError(ctypes.get_last_error())
+            user32.ShowWindow(wintypes.HWND(hwnd), 4)  # SW_SHOWNOACTIVATE
+            if not user32.UpdateLayeredWindow(
+                hwnd,
+                screen_dc,
+                ctypes.byref(destination),
+                ctypes.byref(size),
+                ctypes.c_void_p(memory_dc),
+                ctypes.byref(source),
+                0,
+                ctypes.byref(blend),
+                2,  # ULW_ALPHA
+            ):
+                raise ctypes.WinError(ctypes.get_last_error())
         finally:
             if screen_dc:
                 user32.ReleaseDC(wintypes.HWND(0), screen_dc)
@@ -3159,7 +3430,16 @@ class RouteMapOverlayWindow:
         target_roi = (int(x), int(y), int(width), int(height))
         if bool(getattr(self, "_native_layered_enabled", False)):
             try:
-                bgra = self._native_overlay_bgra(image, image_is_rgb=image_is_rgb, threshold=threshold)
+                source_format = (image_is_rgb, threshold)
+                if (not image.flags.writeable
+                        and image is getattr(self, "_native_source_image", None)
+                        and source_format == getattr(self, "_native_source_format", None)
+                        and self._native_bgra_buffer is not None):
+                    bgra = self._native_bgra_buffer
+                else:
+                    bgra = self._native_overlay_bgra(image, image_is_rgb=image_is_rgb, threshold=threshold)
+                self._native_source_image = image if not image.flags.writeable else None
+                self._native_source_format = source_format
                 diagnostic_event(
                     "overlay_buffer_ready",
                     screen_roi=target_roi,
@@ -3264,6 +3544,26 @@ class RouteMapOverlayWindow:
             self._visible = True
         self._last_show_cached_ms = (time.perf_counter() - started) * 1000.0
         return True
+
+    def move_by(self, dx: int, dy: int) -> bool:
+        """Move an already-rendered overlay without re-warping its route pixels."""
+        if not bool(getattr(self, "_visible", False)) or self._last_screen_roi is None:
+            return False
+        move_x, move_y = int(dx), int(dy)
+        if move_x == 0 and move_y == 0:
+            return True
+        x, y, width, height = self._last_screen_roi
+        target = (x + move_x, y + move_y, width, height)
+        try:
+            if bool(getattr(self, "_native_layered_enabled", False)) and sys.platform.startswith("win"):
+                self._move_native_layered_surface(target)
+            else:
+                self.window.geometry(f"{width}x{height}+{target[0]}+{target[1]}")
+            self._last_screen_roi = target
+            return True
+        except Exception:
+            LOGGER.debug("failed to move route overlay during map drag", exc_info=True)
+            return False
 
     def hide(self) -> None:
         diagnostic_event(
@@ -3394,8 +3694,16 @@ class GameMapIdentifierGUI(tk.Tk):
         preprocess_config: PreprocessConfig,
         map_db: MapDatabase,
         sample_db: ScreenshotSampleDatabase,
+        *,
+        presentation_mode: str = "legacy_tk",
     ) -> None:
         super().__init__()
+        # MIGRATION TEMPORARY: this hidden Tk host owns legacy HUD, settings,
+        # overlays, hotkey polling and scheduled callbacks while Qt owns the
+        # only visible main window. The legacy entry keeps its original path.
+        self._presentation_mode = presentation_mode
+        if presentation_mode == "qt":
+            self.withdraw()
         self.project_config = project_config
         self.recognition_profile = get_recognition_profile(project_config.app.get("recognition_profile"))
         self.preprocess_config = preprocess_config
@@ -3412,8 +3720,9 @@ class GameMapIdentifierGUI(tk.Tk):
         self._main_background_photo: Optional[ImageTk.PhotoImage] = None
         self._main_background_item: Optional[int] = None
         self._main_background_resize_job: Optional[str] = None
-        self._configure_main_window_styles()
-        self._setup_main_window_background()
+        if presentation_mode != "qt":
+            self._configure_main_window_styles()
+            self._setup_main_window_background()
 
         self.last_capture: Optional[CaptureInfo] = None
         self.last_current_roi: Optional[np.ndarray] = None
@@ -3422,6 +3731,7 @@ class GameMapIdentifierGUI(tk.Tk):
         self.last_alignment_capture: Optional[CaptureInfo] = None
         self.last_alignment_roi: Optional[np.ndarray] = None
         self._alignment_preview_roi: Optional[np.ndarray] = None
+        self._alignment_preview_stale = False
         self._last_alignment_map_screen_roi: Optional[tuple[int, int, int, int]] = None
         self.last_summary: Optional[MatchSummary] = None
         self.cnn_load_error = ""
@@ -3470,6 +3780,10 @@ class GameMapIdentifierGUI(tk.Tk):
         self._route_overlay_close_requested = threading.Event()
         self._route_overlay_cancel_reason = "unspecified"
         self._route_overlay_close_monitor: Optional[threading.Thread] = None
+        self._route_drag_tracking_request_id: Optional[int] = None
+        self._route_drag_tracking_cursor_anchor: Optional[tuple[int, int]] = None
+        self._route_drag_tracking_overlay_anchor: Optional[tuple[int, int, int, int]] = None
+        self._route_drag_tracking_overlay_offset = (0.0, 0.0)
         self._anchor_key_down = False
         self._awaiting_click_started_at = 0.0
         self._last_hotkey_time = 0.0
@@ -3512,17 +3826,13 @@ class GameMapIdentifierGUI(tk.Tk):
         self._ambiguous_map_groups: dict[str, tuple[str, ...]] = {
             "map_01_18": ("map_01", "map_18"),
             "map_04_16_20_21": ("map_04", "map_16", "map_20", "map_21"),
+            "nightmare_17_18_21_27": NIGHTMARE_AMBIGUOUS_STRUCTURES,
         }
         self._ambiguous_map_ids = tuple(
             map_id for group in self._ambiguous_map_groups.values() for map_id in group
         )
         self._active_ambiguous_map_ids = self._ambiguous_map_groups["map_04_16_20_21"]
-        self._ambiguous_choice_photos: dict[str, ImageTk.PhotoImage] = {}
-        self._ambiguous_choice_buttons: dict[str, ttk.Button] = {}
-        self._ambiguous_choice_visible = False
         self._ambiguous_cheatsheet_click_regions: list[tuple[str, tuple[int, int, int, int]]] = []
-        self._manual_choice_window: Optional[tk.Toplevel] = None
-        self._manual_choice_window_photos: list[ImageTk.PhotoImage] = []
         self._debug_cleanup_running = False
         self._yolo_server_prewarm_started = False
         self._semantic_cv_worker: Optional[subprocess.Popen] = None
@@ -3561,7 +3871,11 @@ class GameMapIdentifierGUI(tk.Tk):
         self.cheatsheet_base_height = 480
         current_width = float(project_config.app.get("cheatsheet_width", self.cheatsheet_base_width))
         self.cheatsheet_size_var = tk.DoubleVar(value=max(0.5, min(1.6, current_width / self.cheatsheet_base_width)))
-        self.cheatsheet = CheatSheetWindow(self, project_config)
+        if self._presentation_mode == "qt":
+            from .ui_adapter.hud_adapter import QtHUDAdapter
+            self.cheatsheet = QtHUDAdapter(self, project_config)
+        else:
+            self.cheatsheet = CheatSheetWindow(self, project_config)
         self.route_overlay = RouteMapOverlayWindow(self, project_config)
 
         self._build_widgets()
@@ -3587,6 +3901,7 @@ class GameMapIdentifierGUI(tk.Tk):
             return None
 
     def _reset_recognition_session_for_profile(self, profile: RecognitionProfile) -> None:
+        self._semantic_cv_temporal_session_generation = self.__dict__.get("_semantic_cv_temporal_session_generation", 0) + 1
         self._recognition_running = False
         self._recognition_loop_active = False
         self._recognition_confirm_pending = False
@@ -3611,6 +3926,7 @@ class GameMapIdentifierGUI(tk.Tk):
         self._recognition_preview_roi = None
         self._recognition_preview_locked = False
         self._alignment_preview_roi = None
+        self._alignment_preview_stale = False
         self._last_unknown_anchor = None
         self._semantic_cv_pf = None
         self._semantic_cv_pf_key = None
@@ -3643,7 +3959,7 @@ class GameMapIdentifierGUI(tk.Tk):
             error = self.cnn_load_error or f"无法加载{target.display_name}模型"
             self.cnn_load_error = previous_error
             self.status_var.set(error)
-            messagebox.showerror("切换难度失败", error)
+            self._notify_user('error', "切换难度失败", error)
             return
 
         previous_profile = self.recognition_profile
@@ -3663,7 +3979,7 @@ class GameMapIdentifierGUI(tk.Tk):
                 self.project_config.app["recognition_profile"] = previous_config_value
             self.cnn_load_error = previous_error
             self.status_var.set(f"无法保存难度设置：{exc}")
-            messagebox.showerror("切换难度失败", str(exc))
+            self._notify_user('error', "切换难度失败", str(exc))
             return
 
         self.cnn_load_error = ""
@@ -3751,6 +4067,11 @@ class GameMapIdentifierGUI(tk.Tk):
             self._render_main_window_controls()
 
     def _build_widgets(self) -> None:
+        if self._presentation_mode == "qt":
+            self._main_controls_initialized = False
+            self.raw_panel = HiddenPreviewSink()
+            self.roi_panel = HiddenPreviewSink()
+            return
         self._main_controls_initialized = False
         self._main_button_rectangles: dict[str, int] = {}
         self._main_control_photos: list[ImageTk.PhotoImage] = []
@@ -3812,10 +4133,12 @@ class GameMapIdentifierGUI(tk.Tk):
     def _start_main_recognition_preview_session(self) -> None:
         self._recognition_preview_locked = False
         self._recognition_preview_roi = None
+        self._alignment_preview_stale = getattr(self, "_alignment_preview_roi", None) is not None
         self._refresh_main_window_controls()
 
     def _set_main_alignment_preview(self, roi: np.ndarray) -> None:
         self._alignment_preview_roi = roi.copy()
+        self._alignment_preview_stale = False
         self._refresh_main_window_controls()
 
     def _draw_main_roi_preview(
@@ -3830,17 +4153,17 @@ class GameMapIdentifierGUI(tk.Tk):
         x1, y1, x2, y2 = bounds
         self._draw_main_glass_surface(
             bounds,
-            fill=(31, 12, 10, 52),
-            outline=(236, 187, 122, 122),
+            fill=(25, 14, 13, 116),
+            outline=(221, 177, 119, 92),
             radius=7,
         )
-        self._main_canvas.create_line(x1 + 16, y1 + 15, x1 + 16, y1 + 36, fill=accent, width=2, tags="main-control")
+        self._main_canvas.create_line(x1 + 16, y1 + 15, x1 + 16, y1 + 36, fill="#7aa2f7", width=2, tags="main-control")
         self._main_canvas.create_text(
-            x1 + 28, y1 + 20, anchor="w", text=title, fill="#fff0d8",
+            x1 + 28, y1 + 20, anchor="w", text=title, fill="#eceef2",
             font=("Microsoft YaHei UI", 10, "bold"), tags="main-control",
         )
         self._main_canvas.create_text(
-            x1 + 28, y1 + 39, anchor="w", text=subtitle, fill="#ddc0a0",
+            x1 + 28, y1 + 39, anchor="w", text=subtitle, fill="#969ca7",
             font=("Microsoft YaHei UI", 8), tags="main-control",
         )
         source_h, source_w = image.shape[:2]
@@ -4042,8 +4365,8 @@ class GameMapIdentifierGUI(tk.Tk):
         root = self._main_canvas
         self._draw_main_glass_surface(
             bounds,
-            fill=(25, 14, 13, 116),
-            outline=(221, 177, 119, 92),
+            fill=(24, 27, 32, 255),
+            outline=(48, 52, 60, 255),
             radius=6,
         )
         label_width = 48
@@ -4159,6 +4482,8 @@ class GameMapIdentifierGUI(tk.Tk):
         self._main_canvas.itemconfigure(value_text, text=self._format_main_slider_value(value, value_format))
 
     def _render_main_window_controls(self) -> None:
+        if self._presentation_mode == "qt":
+            return
         if not getattr(self, "_main_controls_initialized", False):
             return
         root = self._main_canvas
@@ -4185,7 +4510,7 @@ class GameMapIdentifierGUI(tk.Tk):
             margin,
             header_y + 13,
             fill="#f1be73",
-            width=3,
+            width=2,
             tags="main-control",
         )
         root.create_text(
@@ -4211,7 +4536,7 @@ class GameMapIdentifierGUI(tk.Tk):
         self._draw_main_canvas_button(
             "main-pause",
             (actions_left, top, actions_left + action_width, actions_bottom),
-            "▶ 已暂停" if self._program_paused else "Ⅱ 暂停",
+            "已暂停" if self._program_paused else "暂停",
             self._toggle_program_paused,
         )
         self._draw_main_canvas_button(
@@ -4330,8 +4655,8 @@ class GameMapIdentifierGUI(tk.Tk):
                     y - 6,
                     knob_x + 6,
                     y + 6,
-                    fill="#fff0d5",
-                    outline="#e9a95f",
+                fill="#fff0d5",
+                outline="#e9a95f",
                     width=2,
                     tags=("main-control", slider_tag),
                 )
@@ -4360,8 +4685,8 @@ class GameMapIdentifierGUI(tk.Tk):
         )
 
         preview_images = [
-            (f"{configured_hotkey_display_name(self, 'recognize')} 地图识别 ROI", "已确认，保持本次识别画面" if self._recognition_preview_locked else "等待玩家确认侧门结构", self._recognition_preview_roi, "#71c7e8"),
-            (f"{configured_hotkey_display_name(self, 'locate_current_floor')} 定位 ROI", "当前定位使用的地图裁剪画面", self._alignment_preview_roi, "#d8bc7a"),
+                (f"{configured_hotkey_display_name(self, 'recognize')} 地图识别 ROI", "已确认，保持本次识别画面" if self._recognition_preview_locked else "等待玩家确认侧门结构", self._recognition_preview_roi, "#71c7e8"),
+                (f"{configured_hotkey_display_name(self, 'locate_current_floor')} 定位 ROI", "当前定位使用的地图裁剪画面", self._alignment_preview_roi, "#d8bc7a"),
         ]
         visible_previews = [item for item in preview_images if item[2] is not None]
         preview_bottom = settings_bottom
@@ -4392,8 +4717,8 @@ class GameMapIdentifierGUI(tk.Tk):
             result_top = max(settings_bottom + 14, result_bottom - 64)
         self._draw_main_glass_surface(
             (margin, result_top, width - margin, result_bottom),
-            fill=(16, 15, 17, 142),
-            outline=(211, 158, 96, 118),
+            fill=(20, 22, 26, 255),
+            outline=(48, 52, 60, 255),
             radius=6,
         )
         root.create_line(
@@ -4458,6 +4783,10 @@ class GameMapIdentifierGUI(tk.Tk):
             font=("Microsoft YaHei UI", 9),
             tags="main-control",
         )
+
+
+
+
 
     def _toggle_program_paused(self) -> None:
         next_state = not self._program_paused
@@ -4530,6 +4859,10 @@ class GameMapIdentifierGUI(tk.Tk):
         render_main = getattr(self, "_render_main_window_controls", None)
         if callable(render_main):
             render_main()
+        refresh=getattr(getattr(self,'cheatsheet',None),'refresh_bindings',None)
+        if callable(refresh):
+            refresh()
+            return
         if not (
             getattr(self, "_side_door_structure_confirmed", False)
             and self._has_multiple_route_layouts()
@@ -4602,6 +4935,8 @@ class GameMapIdentifierGUI(tk.Tk):
         return "break"
 
     def _trigger_hotkey_action(self, action: str) -> None:
+        if getattr(self,'_qt_preview_game_mode','misfortune')=='phosphorosis':
+            return
         if self._hotkey_configuring:
             return
         now = time.monotonic()
@@ -4624,6 +4959,9 @@ class GameMapIdentifierGUI(tk.Tk):
                 self._accept_recognized_side_door_structure()
         elif action == "switch_layout":
             self.cycle_side_door_layout()
+        elif action == "cycle_sheet_floor":
+            cycle=getattr(self.cheatsheet,'cycle_floor',None)
+            if callable(cycle):cycle()
         elif action == "locate_current_floor":
             if not self._side_door_structure_confirmed or self._active_route_layout_id() is None:
                 hotkey = hotkey_binding_display_name(
@@ -4633,34 +4971,6 @@ class GameMapIdentifierGUI(tk.Tk):
                 return
             self._request_map_location_after_toggle(None)
 
-    def _build_ambiguous_choice_panel(self, parent: ttk.Frame) -> None:
-        self.ambiguous_choice_frame = ttk.LabelFrame(parent, text="易混淆地图人工锁定")
-        hint = ttk.Label(
-            self.ambiguous_choice_frame,
-            text="识别到 04 / 16 / 20 / 21 时显示。请在小抄界面点击入口结构图手动锁定。",
-            wraplength=320,
-        )
-        hint.pack(fill="x", padx=6, pady=(6, 4))
-        grid = ttk.Frame(self.ambiguous_choice_frame)
-        grid.pack(fill="x", padx=6, pady=(4, 8))
-        for idx, map_id in enumerate(self._ambiguous_map_ids):
-            block = ttk.Frame(grid)
-            block.grid(row=idx // 2, column=idx % 2, sticky="nsew", padx=4, pady=5)
-            photo = self._make_ambiguous_entry_photo(map_id, max_width=150, max_height=70)
-            image_label = ttk.Label(block, anchor="center", relief="solid")
-            if photo is not None:
-                self._ambiguous_choice_photos[map_id] = photo
-                image_label.configure(image=photo)
-            else:
-                image_label.configure(text=f"{map_id}\n入口结构图未找到")
-            image_label.pack(fill="x")
-            button = ttk.Button(block, text=f"锁定 {map_id}", command=lambda value=map_id: self.confirm_manual_map_choice(value))
-            button.pack(fill="x", pady=(3, 0))
-            self._ambiguous_choice_buttons[map_id] = button
-        grid.columnconfigure(0, weight=1)
-        grid.columnconfigure(1, weight=1)
-        for row in range(2):
-            grid.rowconfigure(row, weight=1)
 
     def _ambiguous_entry_dir(self) -> Path:
         raw = self.project_config.app.get(
@@ -4669,135 +4979,44 @@ class GameMapIdentifierGUI(tk.Tk):
         )
         return resolve_config_path(self.project_config.root_dir, str(raw))
 
+    def _ambiguous_entry_dirs_for_map(self, map_id: str) -> tuple[Path, ...]:
+        if str(map_id).startswith("nightmare_"):
+            nightmare_dir = entry_template_dir(self.project_config.app, "nightmare")
+            fallback_dir = self._ambiguous_entry_dir()
+            if fallback_dir == nightmare_dir:
+                return (nightmare_dir,)
+            return (nightmare_dir, fallback_dir)
+        return (self._ambiguous_entry_dir(),)
+
     def _ambiguous_entry_image_path(self, map_id: str) -> Optional[Path]:
-        folder = self._ambiguous_entry_dir()
-        if not folder.exists():
-            return None
         target = int(map_id.split("_")[-1])
         suffixes = {".png", ".jpg", ".jpeg", ".bmp"}
-        for path in sorted(folder.iterdir()):
-            if path.suffix.lower() not in suffixes:
+        expected_stems = {map_id, f"{target}", f"{target:02d}"}
+        for folder in self._ambiguous_entry_dirs_for_map(map_id):
+            if not folder.exists():
                 continue
-            prefix = ""
-            for char in path.stem.strip():
-                if char.isdigit():
-                    prefix += char
-                else:
-                    break
-            if prefix and int(prefix) == target:
-                return path
+            for path in sorted(folder.iterdir()):
+                if path.suffix.lower() not in suffixes:
+                    continue
+                stem = path.stem.strip()
+                if stem in expected_stems:
+                    return path
+                prefix = ""
+                for char in stem:
+                    if char.isdigit():
+                        prefix += char
+                    else:
+                        break
+                if prefix and int(prefix) == target:
+                    return path
         return None
 
-    def _make_ambiguous_entry_photo(self, map_id: str, *, max_width: int, max_height: int) -> Optional[ImageTk.PhotoImage]:
-        path = self._ambiguous_entry_image_path(map_id)
-        if path is None:
-            return None
-        image = imread_unicode(path)
-        if image is None:
-            return None
-        pil = Image.fromarray(cv2.cvtColor(image, cv2.COLOR_BGR2RGB)) if image.ndim == 3 else Image.fromarray(image).convert("RGB")
-        pil.thumbnail((max_width, max_height), Image.Resampling.LANCZOS)
-        canvas = Image.new("RGB", (max_width, max_height), (32, 32, 32))
-        x = (max_width - pil.width) // 2
-        y = (max_height - pil.height) // 2
-        canvas.paste(pil, (x, y))
-        return ImageTk.PhotoImage(canvas)
 
-    def _hide_manual_layout_chooser(self) -> None:
-        if self._manual_choice_window is not None:
-            try:
-                self._manual_choice_window.destroy()
-            except tk.TclError:
-                pass
-        self._manual_choice_window = None
-        self._manual_choice_window_photos = []
 
-    def _show_manual_layout_chooser(self, template_image: Optional[np.ndarray], template_title: str) -> None:
-        self._hide_manual_layout_chooser()
-        dialog = tk.Toplevel(self)
-        dialog.title("选择正确布局")
-        dialog.configure(bg="#111827")
-        dialog.attributes("-topmost", True)
-        dialog.resizable(False, False)
-        dialog.transient(self)
-        dialog.protocol("WM_DELETE_WINDOW", dialog.withdraw)
-        self._manual_choice_window = dialog
-
-        body = tk.Frame(dialog, bg="#111827", padx=10, pady=10)
-        body.pack(fill="both", expand=True)
-        tk.Label(
-            body,
-            text=f"请选择正确布局：{' / '.join(self._active_ambiguous_map_ids)}",
-            bg="#111827",
-            fg="#f9fafb",
-            font=("Microsoft YaHei UI", 12, "bold"),
-            anchor="w",
-        ).pack(fill="x", pady=(0, 8))
-
-        if template_image is not None:
-            if template_image.ndim == 2:
-                template_image = cv2.cvtColor(template_image, cv2.COLOR_GRAY2BGR)
-            template_pil = Image.fromarray(cv2.cvtColor(template_image, cv2.COLOR_BGR2RGB))
-            template_pil.thumbnail((520, 190), Image.Resampling.LANCZOS)
-            template_photo = ImageTk.PhotoImage(template_pil)
-            self._manual_choice_window_photos.append(template_photo)
-            tk.Label(
-                body,
-                image=template_photo,
-                text=template_title,
-                compound="top",
-                bg="#0a0e14",
-                fg="#f9fafb",
-                font=("Microsoft YaHei UI", 9),
-                padx=6,
-                pady=6,
-            ).pack(fill="x", pady=(0, 10))
-
-        grid = tk.Frame(body, bg="#111827")
-        grid.pack(fill="both", expand=True)
-        is_two_choice_group = len(self._active_ambiguous_map_ids) == 2
-        image_w = 300 if is_two_choice_group else 230
-        image_h = 210 if is_two_choice_group else 145
-        for idx, map_id in enumerate(self._active_ambiguous_map_ids):
-            photo = self._make_ambiguous_entry_photo(map_id, max_width=image_w, max_height=image_h)
-            if photo is not None:
-                self._manual_choice_window_photos.append(photo)
-            button = tk.Button(
-                grid,
-                text=map_id if photo is None else map_id,
-                image=photo,
-                compound="top",
-                command=lambda value=map_id: self.confirm_manual_map_choice(value),
-                bg="#1f2937",
-                fg="#f9fafb",
-                activebackground="#374151",
-                activeforeground="#ffffff",
-                relief="raised",
-                bd=2,
-                font=("Microsoft YaHei UI", 11, "bold"),
-                padx=4,
-                pady=4,
-            )
-            button.grid(row=idx // 2, column=idx % 2, padx=5, pady=5, sticky="nsew")
-        grid.columnconfigure(0, weight=1)
-        grid.columnconfigure(1, weight=1)
-        for row in range((len(self._active_ambiguous_map_ids) + 1) // 2):
-            grid.rowconfigure(row, weight=1)
-        dialog.update_idletasks()
-        dialog.lift()
-        dialog.focus_force()
 
     def _set_ambiguous_choice_visible(self, visible: bool, summary: Optional[MatchSummary] = None) -> None:
         self._manual_map_select_active = visible
-        self._ambiguous_choice_visible = False
-        if not visible:
-            self._hide_manual_layout_chooser()
 
-    def _update_ambiguous_choice_button_scores(self, summary: Optional[MatchSummary]) -> None:
-        scores = self.last_cnn_scores if self.last_cnn_scores else {}
-        for map_id, button in self._ambiguous_choice_buttons.items():
-            score = float(scores.get(map_id, 0.0))
-            button.configure(text=f"锁定 {map_id}    CNN {score:.3f}")
 
     def _is_ambiguous_family_present(self, summary: Optional[MatchSummary]) -> bool:
         if summary is None or summary.best is None:
@@ -4957,7 +5176,7 @@ class GameMapIdentifierGUI(tk.Tk):
         try:
             save_app_config(path, self.project_config.app)
         except OSError as exc:
-            messagebox.showerror("保存失败", str(exc))
+            self._notify_user('error', "保存失败", str(exc))
             return
         width = int(self.project_config.app.get("cheatsheet_width", 0))
         height = int(self.project_config.app.get("cheatsheet_height", 0))
@@ -5015,7 +5234,7 @@ class GameMapIdentifierGUI(tk.Tk):
         width: int,
         height: int,
     ) -> tk.Canvas:
-        dialog.configure(bg="#07111c")
+        dialog.configure(bg="#111317")
         dialog.resizable(False, False)
         self.update_idletasks()
         x = max(0, self.winfo_rootx() + (self.winfo_width() - width) // 2)
@@ -5025,7 +5244,7 @@ class GameMapIdentifierGUI(tk.Tk):
             dialog,
             width=width,
             height=height,
-            bg="#07111c",
+            bg="#111317",
             bd=0,
             highlightthickness=0,
         )
@@ -5056,6 +5275,7 @@ class GameMapIdentifierGUI(tk.Tk):
             setattr(canvas, "_premium_background_photo", background_photo)
         except (OSError, ValueError):
             LOGGER.warning("settings window background unavailable: %s", background_path)
+
         setattr(canvas, "_premium_control_photos", [])
         return canvas
 
@@ -5163,13 +5383,13 @@ class GameMapIdentifierGUI(tk.Tk):
 
     @staticmethod
     def _draw_premium_dialog_header(canvas: tk.Canvas, title: str, subtitle: str = "") -> None:
-        canvas.create_line(40, 35, 40, 63, fill="#71c9ee", width=3, tags="dialog-control")
+        canvas.create_line(40, 35, 40, 63, fill="#7aa2f7", width=2, tags="dialog-control")
         canvas.create_text(
             54,
             42,
             anchor="w",
             text=title,
-            fill="#f3f6f8",
+            fill="#eceef2",
             font=("Microsoft YaHei UI", 17, "bold"),
             tags="dialog-control",
         )
@@ -5179,13 +5399,23 @@ class GameMapIdentifierGUI(tk.Tk):
                 66,
                 anchor="w",
                 text=subtitle,
-                fill="#9fb2c0",
+                fill="#969ca7",
                 font=("Microsoft YaHei UI", 9),
                 tags="dialog-control",
             )
 
+    def _notify_user(self, level, title, message, **kwargs):
+        hook=getattr(self, '_qt_message_hook', None)
+        if callable(hook):
+            hook(dict(level=level, title=str(title), message=str(message)))
+            return
+        return getattr(messagebox, 'show'+level)(title, message, **kwargs)
+
     def open_settings_window(self, initial_section: str = "hotkeys") -> None:
         """Open the unified settings workspace used by the main window."""
+        if self._presentation_mode == "qt" and callable(getattr(self, "_qt_open_settings_hook", None)):
+            self._qt_open_settings_hook(initial_section)
+            return
         if self._settings_window is not None and self._settings_window.winfo_exists():
             self._settings_window.lift()
             self._settings_window.focus_force()
@@ -5193,28 +5423,29 @@ class GameMapIdentifierGUI(tk.Tk):
 
         dialog = tk.Toplevel(self)
         dialog.title("设置")
-        dialog.transient(self)
+        if self._presentation_mode != "qt":
+            dialog.transient(self)
         # Keep the unified settings workspace non-modal. The cheatsheet uses
         # sibling Toplevel windows for its controls, and a Tk grab here blocks
         # every one of those buttons while settings remains open.
         self._settings_window = dialog
         canvas = self._create_premium_settings_canvas(dialog, width=1180, height=760)
         photos: list[ImageTk.PhotoImage] = getattr(canvas, "_premium_control_photos")
-        self._draw_premium_dialog_surface(canvas, photos, (24, 24, 250, 736), fill=(3, 10, 18, 24))
-        self._draw_premium_dialog_surface(canvas, photos, (266, 24, 1156, 736), fill=(3, 11, 20, 16))
-        canvas.create_text(50, 54, anchor="w", text="设置", fill="#f5eee3", font=("Microsoft YaHei UI", 21, "bold"))
-        canvas.create_text(50, 85, anchor="w", text="摸金工具", fill="#aa987c", font=("Microsoft YaHei UI", 9))
-        canvas.create_line(48, 106, 226, 106, fill="#665944", width=1)
+        self._draw_premium_dialog_surface(canvas, photos, (24, 24, 250, 736), fill=(23, 25, 29, 255), outline=(43, 47, 54, 255))
+        self._draw_premium_dialog_surface(canvas, photos, (266, 24, 1156, 736), fill=(23, 25, 29, 255), outline=(43, 47, 54, 255))
+        canvas.create_text(50, 54, anchor="w", text="设置", fill="#eceef2", font=("Microsoft YaHei UI", 21, "bold"))
+        canvas.create_text(50, 85, anchor="w", text="摸金工具", fill="#969ca7", font=("Microsoft YaHei UI", 9))
+        canvas.create_line(48, 106, 226, 106, fill="#30343b", width=1)
 
-        sidebar = tk.Canvas(canvas, bg="#07111b", bd=0, highlightthickness=0)
+        sidebar = tk.Canvas(canvas, bg="#17191d", bd=0, highlightthickness=0)
         content_viewport = tk.Canvas(
             canvas,
-            bg="#07131f",
+            bg="#17191d",
             bd=0,
             highlightthickness=0,
             yscrollincrement=24,
         )
-        content = tk.Frame(content_viewport, bg="#07131f", bd=0, highlightthickness=0)
+        content = tk.Frame(content_viewport, bg="#17191d", bd=0, highlightthickness=0)
         content_window_id = content_viewport.create_window(
             0,
             0,
@@ -5225,7 +5456,7 @@ class GameMapIdentifierGUI(tk.Tk):
         content_scrollbar = tk.Canvas(
             canvas,
             width=14,
-            bg="#081522",
+            bg="#17191d",
             bd=0,
             highlightthickness=0,
         )
@@ -5233,10 +5464,10 @@ class GameMapIdentifierGUI(tk.Tk):
         canvas.create_window(290, 48, anchor="nw", window=content_viewport, width=816, height=664)
         canvas.create_window(1112, 48, anchor="nw", window=content_scrollbar, width=14, height=664)
         scrollbar_track = content_scrollbar.create_rectangle(
-            4, 2, 10, 662, fill="#132938", outline="", tags="settings-scrollbar"
+            4, 2, 10, 662, fill="#282c33", outline="", tags="settings-scrollbar"
         )
         scrollbar_thumb = content_scrollbar.create_rectangle(
-            3, 2, 11, 80, fill="#5e879b", outline="#8eb5c4", width=1, tags="settings-scrollbar"
+            3, 2, 11, 80, fill="#596273", outline="#596273", width=1, tags="settings-scrollbar"
         )
 
         def sync_content_scrollbar(first: str, last: str) -> None:
@@ -5279,8 +5510,8 @@ class GameMapIdentifierGUI(tk.Tk):
 
         content_scrollbar.bind("<Button-1>", start_scrollbar_drag)
         content_scrollbar.bind("<B1-Motion>", drag_scrollbar)
-        content_scrollbar.bind("<Enter>", lambda _event: content_scrollbar.itemconfigure(scrollbar_thumb, fill="#79aabd"))
-        content_scrollbar.bind("<Leave>", lambda _event: content_scrollbar.itemconfigure(scrollbar_thumb, fill="#5e879b"))
+        content_scrollbar.bind("<Enter>", lambda _event: content_scrollbar.itemconfigure(scrollbar_thumb, fill="#7aa2f7"))
+        content_scrollbar.bind("<Leave>", lambda _event: content_scrollbar.itemconfigure(scrollbar_thumb, fill="#596273"))
 
         def update_content_scroll_region(_event: tk.Event | None = None) -> None:
             content_viewport.configure(scrollregion=content_viewport.bbox("all"))
@@ -5334,10 +5565,11 @@ class GameMapIdentifierGUI(tk.Tk):
         except (OSError, ValueError):
             LOGGER.warning("settings artwork unavailable")
 
+        content_background_label: Optional[tk.Label] = None
+
         sections = (
             ("hotkeys", "自定义热键", "hotkeys.png"),
             ("map_key", "游戏地图键", "map_key.png"),
-            ("scale", "Scale 管理", "scale.png"),
             ("cache", "清理识别缓存", "clear_cache.png"),
             ("route", "路线图版本选择", "route.png"),
         )
@@ -5355,7 +5587,6 @@ class GameMapIdentifierGUI(tk.Tk):
         map_capture = {"active": False}
         nav_buttons: dict[str, tuple[int, int, int, int]] = {}
         nav_photos: list[ImageTk.PhotoImage] = []
-
         icon_dir = self.project_config.root_dir / "assets" / "ui" / "button_icons"
         icons: dict[str, ImageTk.PhotoImage] = {}
         for key, _label, icon_name in sections:
@@ -5368,7 +5599,6 @@ class GameMapIdentifierGUI(tk.Tk):
             except (OSError, ValueError):
                 LOGGER.debug("settings sidebar icon unavailable: %s", icon_name)
         setattr(dialog, "_settings_nav_photos", nav_photos)
-        content_background_label: Optional[tk.Label] = None
 
         def clear_content() -> None:
             hotkey_capture["action"] = None
@@ -5384,9 +5614,6 @@ class GameMapIdentifierGUI(tk.Tk):
             if settings_artwork is None:
                 return None
             try:
-                # The artwork is aligned to the client canvas, not the decorated
-                # toplevel.  Using the toplevel origin shifts every crop by the
-                # native Windows title-bar height.
                 x = int(widget.winfo_rootx() - canvas.winfo_rootx())
                 y = int(widget.winfo_rooty() - canvas.winfo_rooty())
                 width = max(1, int(widget.winfo_width()))
@@ -5467,13 +5694,13 @@ class GameMapIdentifierGUI(tk.Tk):
             def __init__(self, parent: tk.Misc, **kwargs: Any) -> None:
                 text = str(kwargs.pop("text", ""))
                 self._textvariable = kwargs.pop("textvariable", None)
-                self._text_color = kwargs.pop("fg", "#f2f5f6")
+                self._text_color = kwargs.pop("fg", "#eceef2")
                 self._text_font = kwargs.pop("font", ("Microsoft YaHei UI", 9))
                 self._text_anchor = kwargs.pop("anchor", "center")
                 self._wraplength = int(kwargs.pop("wraplength", 0) or 0)
                 self._justify = kwargs.pop("justify", "center")
                 kwargs.pop("bg", None)
-                super().__init__(parent, width=1, height=20, bd=0, highlightthickness=0, bg="#07131f")
+                super().__init__(parent, width=1, height=20, bd=0, highlightthickness=0, bg="#111317")
                 if self._textvariable is not None:
                     text = str(self._textvariable.get())
                 self._text_item = self.create_text(
@@ -5538,11 +5765,11 @@ class GameMapIdentifierGUI(tk.Tk):
         decorate_canvas(content_viewport, veil=0.015)
 
         def heading(title: str, subtitle: str) -> None:
-            transparent_label(content, text=title, bg="#07131f", fg="#f2f5f6", anchor="w", font=("Microsoft YaHei UI", 19, "bold")).pack(fill="x")
-            transparent_label(content, text=subtitle, bg="#07131f", fg="#94a9b6", anchor="w", font=("Microsoft YaHei UI", 9)).pack(fill="x", pady=(5, 21))
+            transparent_label(content, text=title, bg="#17191d", fg="#eceef2", anchor="w", font=("Microsoft YaHei UI", 19, "bold")).pack(fill="x")
+            transparent_label(content, text=subtitle, bg="#17191d", fg="#969ca7", anchor="w", font=("Microsoft YaHei UI", 9)).pack(fill="x", pady=(5, 21))
 
         def panel(parent: tk.Misc, *, pady: tuple[int, int] = (0, 14)) -> tk.Misc:
-            surface = tk.Canvas(parent, bg="#07131f", highlightbackground="#496a7d", highlightthickness=1, bd=0)
+            surface = tk.Canvas(parent, bg="#1b1e23", highlightbackground="#30343b", highlightthickness=1, bd=0)
             surface.pack(fill="x", pady=pady)
             setattr(surface, "_settings_panel", True)
             decorate_canvas(surface, veil=0.07)
@@ -5551,29 +5778,29 @@ class GameMapIdentifierGUI(tk.Tk):
         def framed_panel(parent: tk.Misc, *, pady: tuple[int, int] = (0, 14)) -> tk.Misc:
             border = tk.Frame(parent, bg="#6f93a8", bd=0, highlightthickness=0)
             border.pack(fill="x", pady=pady)
-            surface = tk.Canvas(border, bg="#07131f", highlightthickness=0, bd=0)
+            surface = tk.Canvas(border, bg="#17191d", highlightthickness=0, bd=0)
             surface.pack(fill="x", padx=1, pady=1)
             setattr(surface, "_settings_panel", True)
             decorate_canvas(surface, veil=0.07)
             return surface
 
         def action_button(parent: tk.Misc, text: str, command: Callable[[], None], *, primary: bool = False, danger: bool = False, width: int = 12) -> tk.Button:
-            bg = "#155577" if primary else "#401f25" if danger else "#102534"
-            active_bg = "#20749a" if primary else "#63313a" if danger else "#1a3a4d"
+            bg = "#334a73" if primary else "#4b3034" if danger else "#292d34"
+            active_bg = "#405d91" if primary else "#604047" if danger else "#373c46"
             return tk.Button(
                 parent, text=text, command=command, width=width, relief="flat", bd=0,
-                bg=bg, activebackground=active_bg, fg="#f2f5f6", activeforeground="#ffffff",
+                bg=bg, activebackground=active_bg, fg="#eceef2", activeforeground="#ffffff",
                 cursor="hand2", font=("Microsoft YaHei UI", 9, "bold" if primary else "normal"),
                 padx=12, pady=7,
             )
 
         def set_status(label: tk.Misc, message: str, *, warning: bool = False) -> None:
-            label.configure(text=message, fg="#e1aa95" if warning else "#8fd0e8")
+            label.configure(text=message, fg="#e0a3a3" if warning else "#aab4c5")
 
         def render_hotkeys() -> None:
             heading("自定义热键", "为识别、布局切换和楼层定位设置键盘或鼠标按键")
             rows = framed_panel(content, pady=(0, 14))
-            status = transparent_label(content, text="点击右侧按键开始录入。", bg="#07131f", fg="#8fd0e8", anchor="w", font=("Microsoft YaHei UI", 9))
+            status = transparent_label(content, text="点击右侧按键开始录入。", bg="#17191d", fg="#aab4c5", anchor="w", font=("Microsoft YaHei UI", 9))
             value_buttons: dict[str, tk.Button] = {}
 
             def refresh_values() -> None:
@@ -5581,7 +5808,7 @@ class GameMapIdentifierGUI(tk.Tk):
                     capturing = hotkey_capture["action"] == action
                     button.configure(
                         text="等待输入..." if capturing else hotkey_binding_display_name(hotkey_working[action]),
-                        bg="#1b6689" if capturing else "#102b3c",
+                        bg="#405d91" if capturing else "#292d34",
                     )
 
             def begin_capture(action: str) -> None:
@@ -5619,7 +5846,7 @@ class GameMapIdentifierGUI(tk.Tk):
                 if conflict is not None:
                     message = f"{hotkey_binding_display_name(binding)} 已用于“{conflict}”，请重新设置。"
                     set_status(status, message, warning=True)
-                    messagebox.showwarning("热键冲突", message, parent=dialog)
+                    self._notify_user('warning', "热键冲突", message, parent=dialog)
                     return
                 hotkey_working[action] = binding
                 hotkey_capture["action"] = None
@@ -5630,26 +5857,26 @@ class GameMapIdentifierGUI(tk.Tk):
 
             setattr(dialog, "_settings_hotkey_assign", assign)
             for row, action in enumerate(HOTKEY_DEFAULTS):
-                line = tk.Canvas(rows, bg="#0a1a27", height=52)
+                line = tk.Canvas(rows, bg="#1f2228", height=52)
                 line.pack(fill="x", padx=18, pady=(8 if row == 0 else 0, 0))
                 line.pack_propagate(False)
-                transparent_label(line, text=HOTKEY_LABELS[action], bg="#0a1a27", fg="#dce6eb", anchor="w", font=("Microsoft YaHei UI", 10)).pack(side="left")
+                transparent_label(line, text=HOTKEY_LABELS[action], bg="#1f2228", fg="#d5d9e0", anchor="w", font=("Microsoft YaHei UI", 10)).pack(side="left")
                 button = action_button(line, hotkey_binding_display_name(hotkey_working[action]), lambda item=action: begin_capture(item), width=20)
                 button.pack(side="right", pady=7)
                 value_buttons[action] = button
-            bottom_guard = tk.Canvas(rows, bg="#0a1a27", height=12, bd=0, highlightthickness=0)
+            bottom_guard = tk.Canvas(rows, bg="#1f2228", height=12, bd=0, highlightthickness=0)
             bottom_guard.pack(fill="x")
             decorate_canvas(bottom_guard, veil=0.045)
 
             mouse_panel = panel(content)
-            transparent_label(mouse_panel, text="鼠标按键", bg="#0a1a27", fg="#dce6eb", anchor="w", font=("Microsoft YaHei UI", 10, "bold")).pack(fill="x", padx=18, pady=(13, 8))
-            mouse_row = tk.Canvas(mouse_panel, bg="#0a1a27")
+            transparent_label(mouse_panel, text="鼠标按键", bg="#1f2228", fg="#d5d9e0", anchor="w", font=("Microsoft YaHei UI", 10, "bold")).pack(fill="x", padx=18, pady=(13, 8))
+            mouse_row = tk.Canvas(mouse_panel, bg="#1f2228")
             mouse_row.pack(fill="x", padx=14, pady=(0, 14))
             for mouse_name in GAME_MAP_MOUSE_BINDINGS:
                 button = action_button(mouse_row, GAME_MAP_MOUSE_BINDINGS[mouse_name][0], lambda value=mouse_name: assign(f"mouse:{value}"), width=12)
                 button.pack(side="left", expand=True, fill="x", padx=4)
             status.pack(fill="x", pady=(0, 12))
-            footer = tk.Canvas(content, bg="#07131f")
+            footer = tk.Canvas(content, bg="#17191d")
             footer.pack(fill="x", side="bottom")
 
             def reset() -> None:
@@ -5660,14 +5887,12 @@ class GameMapIdentifierGUI(tk.Tk):
                 set_status(status, "已恢复默认值，点击保存后生效。")
 
             def save() -> None:
-                self._hotkeys = dict(hotkey_working)
-                self.project_config.app["hotkeys"] = dict(hotkey_working)
+                from .ui_adapter.settings_adapter import SettingsAdapter
                 try:
-                    save_app_config(self.project_config.app_config_path, self.project_config.app)
-                except OSError as exc:
-                    messagebox.showerror("保存失败", str(exc), parent=dialog)
+                    SettingsAdapter(self).save_hotkeys(hotkey_working)
+                except (OSError, ValueError) as exc:
+                    self._notify_user('error', "保存失败", str(exc), parent=dialog)
                     return
-                self._refresh_hotkey_dependent_ui()
                 self.status_var.set("自定义热键已保存并立即生效")
                 set_status(status, "已保存，新的热键现已生效。")
 
@@ -5679,21 +5904,21 @@ class GameMapIdentifierGUI(tk.Tk):
                 "游戏地图键",
                 f"设置游戏内打开地图的按键；{configured_hotkey_display_name(self, 'locate_current_floor')} 定位时会自动调用",
             )
-            status = transparent_label(content, text="选择鼠标按键，或录入一个键盘单键。", bg="#07131f", fg="#8fd0e8", anchor="w", font=("Microsoft YaHei UI", 9))
-            selected = transparent_label(content, bg="#07131f", fg="#f0d4a4", anchor="w", font=("Microsoft YaHei UI", 11, "bold"))
+            status = transparent_label(content, text="选择鼠标按键，或录入一个键盘单键。", bg="#17191d", fg="#aab4c5", anchor="w", font=("Microsoft YaHei UI", 9))
+            selected = transparent_label(content, bg="#17191d", fg="#b9c9ed", anchor="w", font=("Microsoft YaHei UI", 11, "bold"))
             mouse_panel = panel(content)
-            transparent_label(mouse_panel, text="鼠标按键", bg="#0a1a27", fg="#dce6eb", anchor="w", font=("Microsoft YaHei UI", 10, "bold")).pack(fill="x", padx=18, pady=(16, 10))
-            mouse_row = tk.Canvas(mouse_panel, bg="#0a1a27")
+            transparent_label(mouse_panel, text="鼠标按键", bg="#1f2228", fg="#d5d9e0", anchor="w", font=("Microsoft YaHei UI", 10, "bold")).pack(fill="x", padx=18, pady=(16, 10))
+            mouse_row = tk.Canvas(mouse_panel, bg="#1f2228")
             mouse_row.pack(fill="x", padx=14, pady=(0, 16))
             buttons: dict[str, tk.Button] = {}
 
             def refresh() -> None:
                 selected.configure(text=f"当前选择：{game_map_toggle_display_name(map_working['binding'])}")
                 for binding, button in buttons.items():
-                    button.configure(bg="#1b6689" if map_working["binding"].lower() == binding else "#102534")
+                    button.configure(bg="#405d91" if map_working["binding"].lower() == binding else "#292d34")
                 keyboard.configure(
                     text="等待键盘输入..." if map_capture["active"] else "录入键盘按键",
-                    bg="#1b6689" if map_capture["active"] or map_working["binding"].startswith("key:") else "#102534",
+                    bg="#405d91" if map_capture["active"] or map_working["binding"].startswith("key:") else "#292d34",
                 )
 
             def choose(binding: str) -> None:
@@ -5702,7 +5927,7 @@ class GameMapIdentifierGUI(tk.Tk):
                 if owner is not None:
                     message = f"{game_map_toggle_display_name(binding)} 已用于“{HOTKEY_LABELS.get(owner, owner)}”，请重新设置。"
                     set_status(status, message, warning=True)
-                    messagebox.showwarning("按键冲突", message, parent=dialog)
+                    self._notify_user('warning', "按键冲突", message, parent=dialog)
                     return
                 map_working["binding"] = binding
                 map_capture["active"] = False
@@ -5717,7 +5942,7 @@ class GameMapIdentifierGUI(tk.Tk):
                 button.pack(side="left", expand=True, fill="x", padx=4)
                 buttons[binding] = button
             keyboard_panel = panel(content)
-            transparent_label(keyboard_panel, text="键盘按键", bg="#0a1a27", fg="#dce6eb", anchor="w", font=("Microsoft YaHei UI", 10, "bold")).pack(fill="x", padx=18, pady=(16, 10))
+            transparent_label(keyboard_panel, text="键盘按键", bg="#1f2228", fg="#d5d9e0", anchor="w", font=("Microsoft YaHei UI", 10, "bold")).pack(fill="x", padx=18, pady=(16, 10))
 
             def begin_keyboard() -> None:
                 map_capture["active"] = True
@@ -5734,11 +5959,11 @@ class GameMapIdentifierGUI(tk.Tk):
 
             def save() -> None:
                 binding = map_working["binding"]
-                self.project_config.app["game_map_toggle_button"] = binding
+                from .ui_adapter.settings_adapter import SettingsAdapter
                 try:
-                    save_app_config(self.project_config.app_config_path, self.project_config.app)
-                except OSError as exc:
-                    messagebox.showerror("保存失败", str(exc), parent=dialog)
+                    SettingsAdapter(self).save_map_key(binding)
+                except (OSError, ValueError) as exc:
+                    self._notify_user('error', "保存失败", str(exc), parent=dialog)
                     return
                 display = game_map_toggle_display_name(binding)
                 self.game_map_toggle_var.set(f"游戏地图键：{display}")
@@ -5751,7 +5976,7 @@ class GameMapIdentifierGUI(tk.Tk):
         def render_scale() -> None:
             heading("Scale 管理", "管理基准 Scale 与已确认分辨率的复用记录")
             profile_var = tk.StringVar(value=self.recognition_profile.key)
-            profile_selector = tk.Canvas(content, bg="#07131f", height=44, highlightthickness=0, bd=0, cursor="hand2")
+            profile_selector = tk.Canvas(content, bg="#17191d", height=44, highlightthickness=0, bd=0, cursor="hand2")
             profile_selector.pack(fill="x", pady=(0, 10))
 
             def profile_app_config() -> dict[str, Any]:
@@ -5771,8 +5996,8 @@ class GameMapIdentifierGUI(tk.Tk):
                         4,
                         x2,
                         40,
-                        fill="#80391a" if selected else "#261714",
-                        outline="#ffc570" if selected else "#705746",
+                        fill="#334a73" if selected else "#292d34",
+                        outline="#7aa2f7" if selected else "#3b414c",
                         width=1,
                         tags="scale-profile",
                     )
@@ -5780,7 +6005,7 @@ class GameMapIdentifierGUI(tk.Tk):
                         (x1 + x2) // 2,
                         22,
                         text=label,
-                        fill="#fff3df" if selected else "#cbb8a3",
+                        fill="#eceef2" if selected else "#a8adb7",
                         font=("Microsoft YaHei UI", 10, "bold" if selected else "normal"),
                         tags="scale-profile",
                     )
@@ -5805,7 +6030,7 @@ class GameMapIdentifierGUI(tk.Tk):
             profile_selector.bind("<Button-1>", choose_profile)
             profile_selector.bind("<Configure>", lambda _event: draw_profile_selector())
             table_panel = panel(content, pady=(0, 12))
-            table = tk.Canvas(table_panel, bg="#091522", height=286, highlightthickness=0, bd=0)
+            table = tk.Canvas(table_panel, bg="#1b1e23", height=286, highlightthickness=0, bd=0)
             table.pack(fill="x", padx=12, pady=12)
             decorate_canvas(table, veil=0.015)
             records: list[SavedScale] = []
@@ -5825,32 +6050,32 @@ class GameMapIdentifierGUI(tk.Tk):
                 ("来源 / 确认时间", 316, "w"),
             )
             edit = panel(content)
-            fields = tk.Canvas(edit, bg="#07131f", height=78, highlightthickness=0, bd=0)
+            fields = tk.Canvas(edit, bg="#17191d", height=78, highlightthickness=0, bd=0)
             fields.pack(fill="x", padx=14, pady=(13, 5))
             map_var, resolution_var, scale_var = tk.StringVar(), tk.StringVar(), tk.StringVar()
             entries: list[tk.Entry] = []
             for column, (label, variable, width) in enumerate((("布局 ID", map_var, 22), ("ROI 尺寸", resolution_var, 18), ("Scale", scale_var, 18))):
                 x = 0 if column == 0 else (218 if column == 1 else 398)
-                fields.create_text(x, 4, anchor="nw", text=label, fill="#b8cbd4", font=("Microsoft YaHei UI", 8), tags="scale-field-label")
+                fields.create_text(x, 4, anchor="nw", text=label, fill="#a8adb7", font=("Microsoft YaHei UI", 8), tags="scale-field-label")
                 entry = tk.Entry(
                     fields,
                     textvariable=variable,
                     width=width,
-                    bg="#15344b",
-                    fg="#edf6fa",
-                    insertbackground="#edf6fa",
-                    readonlybackground="#15344b",
+                    bg="#292d34",
+                    fg="#eceef2",
+                    insertbackground="#eceef2",
+                    readonlybackground="#292d34",
                     relief="flat",
                     highlightthickness=1,
-                    highlightbackground="#54788b",
-                    highlightcolor="#73c8ed",
+                    highlightbackground="#3b414c",
+                    highlightcolor="#7aa2f7",
                     font=("Microsoft YaHei UI", 9),
                 )
                 fields.create_window(x, 24, anchor="nw", window=entry, width=(204 if column == 0 else 170), height=38)
                 entries.append(entry)
-            status = transparent_label(edit, text="选择记录可修改 Scale，或新增分辨率复用记录。", bg="#0a1a27", fg="#8fa6b4", anchor="w", font=("Microsoft YaHei UI", 8))
+            status = transparent_label(edit, text="选择记录可修改 Scale，或新增分辨率复用记录。", bg="#1f2228", fg="#969ca7", anchor="w", font=("Microsoft YaHei UI", 8))
             status.pack(fill="x", padx=14, pady=(3, 9))
-            button_row = tk.Canvas(edit, bg="#0a1a27")
+            button_row = tk.Canvas(edit, bg="#1f2228")
             button_row.pack(fill="x", padx=14, pady=(0, 13))
             kind_labels = {"baseline": "基准 Scale", "confirmed": "分辨率复用", "legacy": "旧版对齐"}
 
@@ -5890,7 +6115,7 @@ class GameMapIdentifierGUI(tk.Tk):
                 total_column_width = sum(column[1] for column in columns)
                 scale = usable_width / max(1, total_column_width)
                 x = 8
-                table.create_line(8, header_height, width - 10, header_height, fill="#4a6a7d", width=1, tags="scale-table")
+                table.create_line(8, header_height, width - 10, header_height, fill="#30343b", width=1, tags="scale-table")
                 for title, base_width, anchor in columns:
                     column_width = int(round(base_width * scale))
                     text_x = x + (column_width // 2 if anchor == "center" else 8)
@@ -5910,17 +6135,17 @@ class GameMapIdentifierGUI(tk.Tk):
                     y1 = header_height + row * row_height
                     y2 = y1 + row_height
                     if row_kind == "group":
-                        table.create_rectangle(8, y1 + 1, width - 18, y2 - 1, fill="#12364a", outline="", tags="scale-table")
-                        table.create_text(18, y1 + row_height // 2, anchor="w", text=f"client {client_resolution}", fill="#a9d9eb", font=("Microsoft YaHei UI", 9, "bold"), tags="scale-table")
+                        table.create_rectangle(8, y1 + 1, width - 18, y2 - 1, fill="#24272e", outline="", tags="scale-table")
+                        table.create_text(18, y1 + row_height // 2, anchor="w", text=f"client {client_resolution}", fill="#b9c9ed", font=("Microsoft YaHei UI", 9, "bold"), tags="scale-table")
                         continue
                     if record_index is None:
                         continue
                     index = record_index
                     record = records[index]
                     if selected_index[0] == index:
-                        table.create_rectangle(8, y1 + 1, width - 18, y2 - 1, fill="#184c65", outline="", tags="scale-table")
+                        table.create_rectangle(8, y1 + 1, width - 18, y2 - 1, fill="#334a73", outline="", tags="scale-table")
                     else:
-                        table.create_line(8, y2, width - 18, y2, fill="#203948", width=1, tags="scale-table")
+                        table.create_line(8, y2, width - 18, y2, fill="#30343b", width=1, tags="scale-table")
                     values = (
                         kind_labels.get(record.kind, record.kind),
                         record.map_id,
@@ -5946,9 +6171,9 @@ class GameMapIdentifierGUI(tk.Tk):
                 geometry = scrollbar_geometry()
                 if geometry is not None:
                     _width, track_top, track_bottom, thumb_top = geometry
-                    table.create_line(width - 8, track_top, width - 8, track_bottom, fill="#496172", width=2, tags="scale-table")
+                    table.create_line(width - 8, track_top, width - 8, track_bottom, fill="#30343b", width=2, tags="scale-table")
                     thumb_height = max(26, int((visible_rows / len(display_rows)) * (track_bottom - track_top)))
-                    table.create_rectangle(width - 12, thumb_top, width - 4, thumb_top + thumb_height, fill="#7fb9d0", outline="", tags="scale-table")
+                    table.create_rectangle(width - 12, thumb_top, width - 4, thumb_top + thumb_height, fill="#7aa2f7", outline="", tags="scale-table")
 
             def select_current(index: int) -> None:
                 if index < 0 or index >= len(records):
@@ -6058,7 +6283,7 @@ class GameMapIdentifierGUI(tk.Tk):
                         update_saved_scale(self.project_config.root_dir, profile_app_config(), old, value)
                         saved = SavedScale(old.kind, old.map_id, old.resolution, value, old.detail)
                 except (OSError, TypeError, ValueError) as exc:
-                    messagebox.showerror("Scale 无法保存", str(exc), parent=dialog)
+                    self._notify_user('error', "Scale 无法保存", str(exc), parent=dialog)
                     return
                 self._semantic_cv_scale_cache.clear()
                 self._semantic_cv_device_multiplier_cache.clear()
@@ -6075,7 +6300,7 @@ class GameMapIdentifierGUI(tk.Tk):
                 try:
                     delete_saved_scale(self.project_config.root_dir, profile_app_config(), record)
                 except (OSError, ValueError) as exc:
-                    messagebox.showerror("Scale 无法删除", str(exc), parent=dialog)
+                    self._notify_user('error', "Scale 无法删除", str(exc), parent=dialog)
                     return
                 self._semantic_cv_scale_cache.clear()
                 self._semantic_cv_device_multiplier_cache.clear()
@@ -6112,8 +6337,8 @@ class GameMapIdentifierGUI(tk.Tk):
                 if stats_exists:
                     draw_cache_stats()
 
-            transparent_label(cache_panel, text="当前缓存", bg="#0a1a27", fg="#dce6eb", anchor="w", font=("Microsoft YaHei UI", 11, "bold")).pack(fill="x", padx=20, pady=(18, 14))
-            stats = tk.Canvas(cache_panel, bg="#0a1a27", height=86, highlightthickness=0, bd=0)
+            transparent_label(cache_panel, text="当前缓存", bg="#1f2228", fg="#d5d9e0", anchor="w", font=("Microsoft YaHei UI", 11, "bold")).pack(fill="x", padx=20, pady=(18, 14))
+            stats = tk.Canvas(cache_panel, bg="#1f2228", height=86, highlightthickness=0, bd=0)
             stats.pack(fill="x", padx=20, pady=(0, 22))
             decorate_canvas(stats, veil=0.035)
 
@@ -6121,14 +6346,14 @@ class GameMapIdentifierGUI(tk.Tk):
                 stats.delete("cache-stat")
                 width = max(stats.winfo_width(), 560)
                 split_x = width // 2
-                stats.create_line(split_x, 14, split_x, 72, fill="#5d7c8e", width=1, tags="cache-stat")
+                stats.create_line(split_x, 14, split_x, 72, fill="#30343b", width=1, tags="cache-stat")
                 stats.create_text(16, 24, text="文件数量", anchor="w", fill="#9fb4c1", font=("Microsoft YaHei UI", 9), tags="cache-stat")
-                stats.create_text(16, 55, text=count_var.get(), anchor="w", fill="#f1d49c", font=("Microsoft YaHei UI", 16, "bold"), tags="cache-stat")
+                stats.create_text(16, 55, text=count_var.get(), anchor="w", fill="#b9c9ed", font=("Microsoft YaHei UI", 16, "bold"), tags="cache-stat")
                 stats.create_text(split_x + 24, 24, text="占用空间", anchor="w", fill="#9fb4c1", font=("Microsoft YaHei UI", 9), tags="cache-stat")
-                stats.create_text(split_x + 24, 55, text=size_var.get(), anchor="w", fill="#f1d49c", font=("Microsoft YaHei UI", 16, "bold"), tags="cache-stat")
+                stats.create_text(split_x + 24, 55, text=size_var.get(), anchor="w", fill="#b9c9ed", font=("Microsoft YaHei UI", 16, "bold"), tags="cache-stat")
 
             stats.bind("<Configure>", draw_cache_stats, add="+")
-            transparent_label(content, text="清理后无法恢复，但不会删除干净模板、路线图、识别样本和配置文件。", bg="#07131f", fg="#a9bac4", anchor="w", font=("Microsoft YaHei UI", 9)).pack(fill="x", pady=(2, 18))
+            transparent_label(content, text="清理后无法恢复，但不会删除干净模板、路线图、识别样本和配置文件。", bg="#17191d", fg="#969ca7", anchor="w", font=("Microsoft YaHei UI", 9)).pack(fill="x", pady=(2, 18))
 
             def clean() -> None:
                 if not messagebox.askyesno("清理识别缓存", "确定删除全部识别与定位调试缓存？", parent=dialog):
@@ -6156,8 +6381,8 @@ class GameMapIdentifierGUI(tk.Tk):
             status = transparent_label(
                 content,
                 text="",
-                bg="#07131f",
-                fg="#8fd0e8",
+                bg="#17191d",
+                fg="#aab4c5",
                 anchor="w",
                 font=("Microsoft YaHei UI", 9),
             )
@@ -6180,44 +6405,22 @@ class GameMapIdentifierGUI(tk.Tk):
             set_status(status, status_text())
 
             def save_choice() -> None:
-                value = choice.get()
-                previous = str(self.project_config.app.get("route_map_version", "lianghapi")).strip().lower()
-                previous_mode = self.project_config.app.get("lianghapi_cheatsheet_mode", "single")
-                previous_nightmare_mode = self.project_config.app.get("nightmare_cheatsheet_mode", "single")
-                previous_nightmare_lianghapi_mode = self.project_config.app.get("nightmare_lianghapi_cheatsheet_mode", "triple")
-                previous_nightmare_version = nightmare_route_map_version(self.project_config.app)
-                previous_nightmare_zhanshi_variant = nightmare_zhanshi_route_variant(self.project_config.app)
-                previous_difficulty_zhanshi_variant = difficulty_zhanshi_route_variant(self.project_config.app)
-                self.project_config.app["route_map_version"] = value
-                self.project_config.app["lianghapi_cheatsheet_mode"] = display_mode.get()
-                self.project_config.app["nightmare_cheatsheet_mode"] = nightmare_mode.get()
-                self.project_config.app["nightmare_lianghapi_cheatsheet_mode"] = nightmare_lianghapi_mode.get()
-                self.project_config.app["nightmare_route_map_version"] = nightmare_version.get()
-                self.project_config.app["nightmare_zhanshi_route_variant"] = nightmare_zhanshi_variant.get()
-                self.project_config.app["difficulty_zhanshi_route_variant"] = difficulty_zhanshi_variant.get()
+                from .ui_adapter.settings_adapter import SettingsAdapter
+                changes = {
+                    "route_map_version": choice.get(),
+                    "lianghapi_cheatsheet_mode": display_mode.get(),
+                    "nightmare_cheatsheet_mode": nightmare_mode.get(),
+                    "nightmare_lianghapi_cheatsheet_mode": nightmare_lianghapi_mode.get(),
+                    "nightmare_route_map_version": nightmare_version.get(),
+                    "nightmare_zhanshi_route_variant": nightmare_zhanshi_variant.get(),
+                    "difficulty_zhanshi_route_variant": difficulty_zhanshi_variant.get(),
+                }
                 try:
-                    save_app_config(self.project_config.app_config_path, self.project_config.app)
-                except OSError as exc:
-                    self.project_config.app["route_map_version"] = previous
-                    self.project_config.app["lianghapi_cheatsheet_mode"] = previous_mode
-                    self.project_config.app["nightmare_cheatsheet_mode"] = previous_nightmare_mode
-                    self.project_config.app["nightmare_lianghapi_cheatsheet_mode"] = previous_nightmare_lianghapi_mode
-                    self.project_config.app["nightmare_route_map_version"] = previous_nightmare_version
-                    self.project_config.app["nightmare_zhanshi_route_variant"] = previous_nightmare_zhanshi_variant
-                    self.project_config.app["difficulty_zhanshi_route_variant"] = previous_difficulty_zhanshi_variant
-                    choice.set(previous)
-                    messagebox.showerror("保存失败", str(exc), parent=dialog)
+                    SettingsAdapter(self).save_route(changes)
+                except (OSError, ValueError) as exc:
+                    self._notify_user('error', "保存失败", str(exc), parent=dialog)
                     return
-                self._semantic_cv_image_cache.clear()
-                self._semantic_cv_route_crop_cache.clear()
-                self._semantic_cv_affine_cache.clear()
-                self._semantic_cv_piecewise_route_cache.clear()
-                self._reset_route_overlay_for_route_version_change()
-                self._render_main_window_controls()
-                if self._side_door_structure_confirmed and self._active_route_layout_id() is not None:
-                    self._show_active_route_layout()
                 set_status(status, status_text(saved=True))
-                self.status_var.set("困难/噩梦小抄显示设置已保存。")
 
             difficult_panel = panel(content)
             difficult_panel.configure(height=270, cursor="hand2")
@@ -6231,15 +6434,15 @@ class GameMapIdentifierGUI(tk.Tk):
             def draw_option(canvas: tk.Canvas, value: str, selected: bool, label: str, y: int, *, indent: int = 18) -> None:
                 canvas.create_oval(
                     indent, y - 7, indent + 14, y + 7,
-                    outline="#9ed7ee" if selected else "#668594",
+                    outline="#7aa2f7" if selected else "#596273",
                     width=1,
                     tags="route-option",
                 )
                 if selected:
-                    canvas.create_oval(indent + 4, y - 3, indent + 10, y + 3, fill="#8fd5f2", outline="", tags="route-option")
+                    canvas.create_oval(indent + 4, y - 3, indent + 10, y + 3, fill="#7aa2f7", outline="", tags="route-option")
                 canvas.create_text(
                     indent + 26, y, anchor="w", text=label,
-                    fill="#f0f6f8" if selected else "#aabdc7",
+                    fill="#eceef2" if selected else "#a8adb7",
                     font=("Microsoft YaHei UI", 10 if indent == 18 else 9),
                     tags="route-option",
                 )
@@ -6247,13 +6450,13 @@ class GameMapIdentifierGUI(tk.Tk):
             def draw_route_options() -> None:
                 difficult_panel.delete("route-option")
                 nightmare_panel.delete("route-option")
-                difficult_panel.create_text(18, 24, anchor="w", text="困难模式", fill="#f1d49c", font=("Microsoft YaHei UI", 11, "bold"), tags="route-option")
-                difficult_panel.create_text(104, 24, anchor="w", text="路线图版本与画面组合", fill="#7896a6", font=("Microsoft YaHei UI", 9), tags="route-option")
+                difficult_panel.create_text(18, 24, anchor="w", text="困难模式", fill="#b9c9ed", font=("Microsoft YaHei UI", 11, "bold"), tags="route-option")
+                difficult_panel.create_text(104, 24, anchor="w", text="路线图版本与画面组合", fill="#969ca7", font=("Microsoft YaHei UI", 9), tags="route-option")
                 legacy_selected = choice.get() == "lianghapi"
                 draw_option(difficult_panel, "lianghapi", legacy_selected, "凉哈皮老师版本（旧版路线图）", 62)
                 difficult_panel.create_text(
                     44, 92, anchor="w", text="凉哈皮版本的小抄显示模式",
-                    fill="#dcebf0" if legacy_selected else "#668594",
+                    fill="#d5d9e0" if legacy_selected else "#596273",
                     font=("Microsoft YaHei UI", 9), tags="route-option",
                 )
                 for value, label, y in (("single", "单图：仅显示当前所在楼层", 120), ("dual", "双图：同时显示一楼、二楼", 150)):
@@ -6270,8 +6473,8 @@ class GameMapIdentifierGUI(tk.Tk):
                 draw_option(difficult_panel, "full_coffin", zhanshi_selected and difficulty_zhanshi_variant.get() == "full_coffin", "全棺版", 220, indent=48)
                 draw_option(difficult_panel, "fast", zhanshi_selected and difficulty_zhanshi_variant.get() == "fast", "速刷版", 250, indent=48)
 
-                nightmare_panel.create_text(18, 24, anchor="w", text="噩梦模式", fill="#f1d49c", font=("Microsoft YaHei UI", 11, "bold"), tags="route-option")
-                nightmare_panel.create_text(104, 24, anchor="w", text="小抄与虚像共用同一版本", fill="#7896a6", font=("Microsoft YaHei UI", 9), tags="route-option")
+                nightmare_panel.create_text(18, 24, anchor="w", text="噩梦模式", fill="#b9c9ed", font=("Microsoft YaHei UI", 11, "bold"), tags="route-option")
+                nightmare_panel.create_text(104, 24, anchor="w", text="小抄与虚像共用同一版本", fill="#969ca7", font=("Microsoft YaHei UI", 9), tags="route-option")
                 clean_selected = nightmare_version.get() == "clean_template"
                 draw_option(nightmare_panel, "clean_template", clean_selected, "干净模板底图", 62)
                 draw_option(nightmare_panel, "single", clean_selected and nightmare_mode.get() == "single", "单图：仅显示当前所在楼层", 94, indent=48)
@@ -6338,7 +6541,6 @@ class GameMapIdentifierGUI(tk.Tk):
         renderers = {
             "hotkeys": render_hotkeys,
             "map_key": render_map_key,
-            "scale": render_scale,
             "cache": render_cache,
             "route": render_route,
         }
@@ -6354,8 +6556,8 @@ class GameMapIdentifierGUI(tk.Tk):
                     photo = self._make_main_glass_photo(
                         188,
                         48,
-                        fill=(18, 72, 99, 118),
-                        outline=(96, 184, 222, 98),
+                        fill=(36, 42, 53, 255),
+                        outline=(122, 162, 247, 255),
                         radius=3,
                         master=sidebar,
                     )
@@ -6365,8 +6567,8 @@ class GameMapIdentifierGUI(tk.Tk):
                     photo = self._make_main_glass_photo(
                         188,
                         48,
-                        fill=(4, 13, 23, 26),
-                        outline=(0, 0, 0, 0),
+                        fill=(23, 25, 29, 255),
+                        outline=(23, 25, 29, 255),
                         radius=3,
                         master=sidebar,
                     )
@@ -6380,7 +6582,7 @@ class GameMapIdentifierGUI(tk.Tk):
                     y1 + 24,
                     anchor="w",
                     text=label,
-                    fill="#ffffff" if selected else "#c7d3d9",
+                    fill="#eceef2" if selected else "#a8adb7",
                     font=("Microsoft YaHei UI", 9, "bold" if selected else "normal"),
                     tags=("settings-nav", f"settings-nav-{key}"),
                 )
@@ -6395,23 +6597,18 @@ class GameMapIdentifierGUI(tk.Tk):
                     if not getattr(child, "_settings_no_artwork", False) and not getattr(child, "_settings_panel", False):
                         child.configure(highlightthickness=0, bd=0)
                     if not getattr(child, "_settings_no_artwork", False):
-                        if not hasattr(child, "_settings_background_photo"):
-                            decorate_canvas(child, veil=0.045)
+                        decorate_canvas(child, veil=0.045)
                 decorate_descendant_canvases(child)
 
         def select_section(key: str) -> None:
+            if key not in section_keys:
+                key = "hotkeys"
             active["key"] = key
             redraw_sidebar_navigation()
             clear_content()
             content_viewport.yview_moveto(0.0)
             renderers[key]()
-            dialog.after_idle(
-                lambda: (
-                    update_content_scroll_region(),
-                    paint_content_background(),
-                    decorate_descendant_canvases(content),
-                )
-            )
+            dialog.after_idle(lambda: (update_content_scroll_region(), decorate_descendant_canvases(content)))
 
         def handle_key(event: tk.Event) -> str:
             if active["key"] == "hotkeys" and hotkey_capture["action"] is not None:
@@ -6433,7 +6630,7 @@ class GameMapIdentifierGUI(tk.Tk):
                 if 1 <= virtual_key <= 255:
                     conflict = self._game_map_keyboard_conflict(str(event.keysym), virtual_key)
                     if conflict is not None:
-                        messagebox.showwarning("按键冲突", f"该键已用于“{conflict}”，请重新设置。", parent=dialog)
+                        self._notify_user('warning', "按键冲突", f"该键已用于“{conflict}”，请重新设置。", parent=dialog)
                     else:
                         label = self._keyboard_key_display_label(str(event.keysym)).replace(":", " ")
                         choose = getattr(dialog, "_settings_map_choose", None)
@@ -6462,274 +6659,6 @@ class GameMapIdentifierGUI(tk.Tk):
         dialog.lift()
         dialog.focus_force()
 
-    def open_scale_manager(self) -> None:
-        """Open the development-only editor for every persisted scale source."""
-        if self._scale_manager_window is not None and self._scale_manager_window.winfo_exists():
-            self._scale_manager_window.lift()
-            self._scale_manager_window.focus_force()
-            return
-
-        dialog = tk.Toplevel(self)
-        dialog.title("Scale 管理")
-        dialog.transient(self)
-        dialog.grab_set()
-        self._scale_manager_window = dialog
-        canvas = self._create_premium_settings_canvas(dialog, width=1040, height=720)
-        photos = getattr(canvas, "_premium_control_photos", [])
-        self._draw_premium_dialog_header(
-            canvas,
-            "Scale 管理",
-            "基准 scale 与已确认分辨率复用记录",
-        )
-        self._draw_premium_dialog_surface(canvas, photos, (34, 92, 1006, 428), fill=(3, 12, 23, 155))
-        self._draw_premium_dialog_surface(canvas, photos, (34, 448, 1006, 652), fill=(3, 12, 23, 155))
-        canvas.create_text(
-            54, 112, anchor="w", text="已保存记录", fill="#d9e7ef", font=("Microsoft YaHei UI", 10, "bold")
-        )
-        record_count_item = canvas.create_text(
-            986,
-            112,
-            anchor="e",
-            text="加载中",
-            fill="#9fb2c0",
-            font=("Microsoft YaHei UI", 9),
-        )
-        canvas.create_text(
-            54,
-            467,
-            anchor="w",
-            text="编辑选中记录，或新增一个按 ROI 尺寸保存的复用 scale",
-            fill="#d9e7ef",
-            font=("Microsoft YaHei UI", 10, "bold"),
-        )
-        canvas.create_text(
-            54,
-            675,
-            anchor="w",
-            text="按客户区分辨率分类：基准 scale 适用于参考分辨率，复用 scale 适用于已保存的 ROI 尺寸。",
-            fill="#9fb2c0",
-            font=("Microsoft YaHei UI", 9),
-        )
-
-        style = ttk.Style(dialog)
-        style.configure(
-            "ScaleManager.Treeview",
-            background="#091522",
-            fieldbackground="#091522",
-            foreground="#e6f0f4",
-            rowheight=27,
-            borderwidth=0,
-            font=("Microsoft YaHei UI", 9),
-        )
-        style.configure(
-            "ScaleManager.Treeview.Heading",
-            background="#14283a",
-            foreground="#d9e7ef",
-            relief="flat",
-            font=("Microsoft YaHei UI", 9, "bold"),
-        )
-        style.map("ScaleManager.Treeview", background=[("selected", "#1e5874")])
-        table_frame = tk.Frame(canvas, bg="#091522", highlightbackground="#40637a", highlightthickness=1)
-        tree = ttk.Treeview(
-            table_frame,
-            columns=("kind", "layout", "resolution", "scale", "detail"),
-            show="tree headings",
-            style="ScaleManager.Treeview",
-            selectmode="browse",
-        )
-        tree.heading("#0", text="客户区分辨率")
-        tree.column("#0", width=155, anchor="w", stretch=False)
-        columns = {
-            "kind": ("类型", 125),
-            "layout": ("布局", 150),
-            "resolution": ("ROI / 分辨率", 150),
-            "scale": ("Scale", 130),
-            "detail": ("来源 / 确认时间", 375),
-        }
-        for key, (label, width) in columns.items():
-            tree.heading(key, text=label)
-            tree.column(key, width=width, anchor="center" if key != "detail" else "w", stretch=key == "detail")
-        scrollbar = ttk.Scrollbar(table_frame, orient="vertical", command=tree.yview)
-        tree.configure(yscrollcommand=scrollbar.set)
-        tree.pack(side="left", fill="both", expand=True)
-        scrollbar.pack(side="right", fill="y")
-        canvas.create_window(54, 130, anchor="nw", window=table_frame, width=932, height=276)
-
-        kind_labels = {"baseline": "基准 scale", "confirmed": "分辨率复用", "legacy": "旧版对齐"}
-        records_by_item: dict[str, SavedScale] = {}
-        selected_record: list[Optional[SavedScale]] = [None]
-        map_var = tk.StringVar()
-        resolution_var = tk.StringVar()
-        scale_var = tk.StringVar()
-        mode_item = canvas.create_text(
-            54,
-            586,
-            anchor="w",
-            text="选择一条记录后可修改其 Scale",
-            fill="#9fb2c0",
-            font=("Microsoft YaHei UI", 9),
-        )
-
-        def field(label: str, variable: tk.StringVar, x: int, width: int) -> tk.Entry:
-            canvas.create_text(x, 511, anchor="w", text=label, fill="#afc4d1", font=("Microsoft YaHei UI", 9))
-            entry = tk.Entry(
-                dialog,
-                textvariable=variable,
-                bg="#0b1b29",
-                readonlybackground="#0b1b29",
-                fg="#edf6fa",
-                insertbackground="#edf6fa",
-                relief="flat",
-                highlightthickness=1,
-                highlightbackground="#4f7184",
-                highlightcolor="#73c8ed",
-                font=("Microsoft YaHei UI", 10),
-            )
-            canvas.create_window(x, 529, anchor="nw", window=entry, width=width, height=31)
-            return entry
-
-        map_entry = field("布局 ID", map_var, 54, 230)
-        resolution_entry = field("ROI 尺寸", resolution_var, 306, 190)
-        scale_entry = field("Scale", scale_var, 518, 180)
-        def set_mode(message: str) -> None:
-            canvas.itemconfigure(mode_item, text=message)
-
-        def set_identity_editable(enabled: bool) -> None:
-            state = "normal" if enabled else "readonly"
-            map_entry.configure(state=state)
-            resolution_entry.configure(state=state)
-
-        def refresh(select_record: Optional[SavedScale] = None) -> None:
-            records_by_item.clear()
-            for item_id in tree.get_children():
-                tree.delete(item_id)
-            records = saved_scale_records(self.project_config.root_dir, self.project_config.app)
-            canvas.itemconfigure(record_count_item, text=f"{len(records)} 条记录")
-            groups: dict[str, list[SavedScale]] = {}
-            for record in records:
-                groups.setdefault(scale_client_resolution(self.project_config.app, record), []).append(record)
-            row_index = 0
-            for client_resolution, group_records in groups.items():
-                group_id = f"resolution-{client_resolution}"
-                tree.insert("", "end", iid=group_id, text=f"client {client_resolution}", open=True)
-                for record in group_records:
-                    item_id = f"scale-{row_index}"
-                    row_index += 1
-                    records_by_item[item_id] = record
-                    tree.insert(
-                        group_id,
-                        "end",
-                        iid=item_id,
-                        values=(
-                            kind_labels.get(record.kind, record.kind),
-                            record.map_id,
-                            scale_resolution_display(self.project_config.app, record),
-                            f"{record.scale:.12g}",
-                            record.detail,
-                        ),
-                    )
-                    if select_record is not None and record == select_record:
-                        tree.selection_set(item_id)
-                        tree.focus(item_id)
-
-        def new_resolution_record() -> None:
-            selected_record[0] = None
-            map_var.set("")
-            resolution_var.set("")
-            scale_var.set("")
-            set_identity_editable(True)
-            set_mode("新增：将创建按精确 ROI 尺寸保存的分辨率复用 scale")
-            map_entry.focus_set()
-
-        def select_current(_event: Optional[tk.Event] = None) -> None:
-            selection = tree.selection()
-            if not selection:
-                return
-            record = records_by_item.get(selection[0])
-            if record is None:
-                return
-            selected_record[0] = record
-            map_var.set(record.map_id)
-            resolution_var.set(record.resolution)
-            scale_var.set(f"{record.scale:.12g}")
-            set_identity_editable(False)
-            set_mode(f"正在编辑：{kind_labels.get(record.kind, record.kind)}；仅修改 Scale 值")
-            scale_entry.focus_set()
-            scale_entry.selection_range(0, "end")
-
-        def save_current() -> None:
-            try:
-                scale_value = float(scale_var.get().strip())
-                if selected_record[0] is None:
-                    saved = add_confirmed_scale(
-                        self.project_config.root_dir,
-                        self.project_config.app,
-                        map_var.get(),
-                        resolution_var.get(),
-                        scale_value,
-                    )
-                else:
-                    saved = selected_record[0]
-                    update_saved_scale(self.project_config.root_dir, self.project_config.app, saved, scale_value)
-                    saved = SavedScale(
-                        saved.kind,
-                        saved.map_id,
-                        saved.resolution,
-                        scale_value,
-                        saved.detail,
-                    )
-            except (TypeError, ValueError) as exc:
-                messagebox.showerror("Scale 无法保存", str(exc), parent=dialog)
-                return
-            self._semantic_cv_scale_cache.clear()
-            self._semantic_cv_device_multiplier_cache.clear()
-            self.status_var.set(f"已保存 {saved.map_id} / {saved.resolution} 的 Scale：{scale_value:.12g}")
-            refresh(saved)
-            selected_record[0] = saved
-            select_current()
-
-        def delete_current() -> None:
-            record = selected_record[0]
-            if record is None:
-                return
-            if not messagebox.askyesno(
-                "删除 Scale", f"删除 {record.map_id} / {record.resolution} 的 {kind_labels.get(record.kind, record.kind)}？", parent=dialog
-            ):
-                return
-            try:
-                delete_saved_scale(self.project_config.root_dir, self.project_config.app, record)
-            except (OSError, ValueError) as exc:
-                messagebox.showerror("Scale 无法删除", str(exc), parent=dialog)
-                return
-            self._semantic_cv_scale_cache.clear()
-            self._semantic_cv_device_multiplier_cache.clear()
-            self.status_var.set(f"已删除 {record.map_id} / {record.resolution} 的 Scale")
-            new_resolution_record()
-            refresh()
-
-        tree.bind("<<TreeviewSelect>>", select_current)
-        self._draw_premium_dialog_button(canvas, photos, "scale-new", (716, 526, 842, 560), "新增分辨率", new_resolution_record)
-        self._draw_premium_dialog_button(canvas, photos, "scale-save", (856, 526, 986, 560), "保存", save_current, primary=True)
-        self._draw_premium_dialog_button(
-            canvas,
-            photos,
-            "scale-delete",
-            (716, 574, 842, 608),
-            "删除选中",
-            delete_current,
-            normal_fill=(71, 24, 29, 138),
-            normal_outline=(211, 111, 116, 178),
-        )
-
-        def close() -> None:
-            if dialog.winfo_exists():
-                dialog.grab_release()
-                dialog.destroy()
-            self._scale_manager_window = None
-
-        self._draw_premium_dialog_button(canvas, photos, "scale-close", (856, 574, 986, 608), "关闭", close)
-        dialog.protocol("WM_DELETE_WINDOW", close)
-        refresh()
 
     def open_copyright_statement(self) -> None:
         if (
@@ -6742,7 +6671,8 @@ class GameMapIdentifierGUI(tk.Tk):
 
         dialog = tk.Toplevel(self)
         dialog.title("版权与开放声明")
-        dialog.transient(self)
+        if self._presentation_mode != "qt":
+            dialog.transient(self)
         dialog.grab_set()
         self._copyright_statement_window = dialog
         width, height = 980, 680
@@ -6943,593 +6873,23 @@ class GameMapIdentifierGUI(tk.Tk):
         version = str(self.project_config.app.get("route_map_version", "lianghapi")).strip().lower()
         return "展十老师版本" if version == "zhanshi" else "凉哈皮老师版本"
 
-    def open_route_map_version_settings(self) -> None:
-        if self._route_map_version_window is not None and self._route_map_version_window.winfo_exists():
-            self._route_map_version_window.lift()
-            self._route_map_version_window.focus_force()
-            return
-        dialog = tk.Toplevel(self)
-        dialog.title("路线图版本选择")
-        dialog.transient(self)
-        dialog.grab_set()
-        self._route_map_version_window = dialog
-        canvas = self._create_premium_settings_canvas(dialog, width=760, height=820)
-        photos = getattr(canvas, "_premium_control_photos", [])
-        self._draw_premium_dialog_header(canvas, "路线图版本选择", "困难与噩梦模式使用独立的小抄显示设置")
-        self._draw_premium_dialog_surface(canvas, photos, (34, 104, 726, 720), fill=(3, 12, 23, 155))
-        current = str(self.project_config.app.get("route_map_version", "lianghapi")).strip().lower()
-        choice = tk.StringVar(value="zhanshi" if current == "zhanshi" else "lianghapi")
-        display_mode = tk.StringVar(
-            value="dual"
-            if str(self.project_config.app.get("lianghapi_cheatsheet_mode", "single")).strip().lower() == "dual"
-            else "single"
-        )
-        nightmare_mode = tk.StringVar(
-            value="triple"
-            if str(self.project_config.app.get("nightmare_cheatsheet_mode", "single")).strip().lower() == "triple"
-            else "single"
-        )
-        nightmare_lianghapi_mode = tk.StringVar(value=nightmare_lianghapi_cheatsheet_mode(self.project_config.app))
-        nightmare_version = tk.StringVar(value=nightmare_route_map_version(self.project_config.app))
-        nightmare_zhanshi_variant = tk.StringVar(value=nightmare_zhanshi_route_variant(self.project_config.app))
-        difficulty_zhanshi_variant = tk.StringVar(value=difficulty_zhanshi_route_variant(self.project_config.app))
-        ttk.Label(dialog, text="困难模式", style="Main.Panel.TLabel").place(x=58, y=135)
-        ttk.Label(
-            dialog,
-            text="噩梦可选择干净模板、展十两版或凉哈皮老师路线图；凉哈皮可单图或三图显示。",
-            style="Main.Panel.TLabel",
-        ).place(x=72, y=682)
-        status = tk.StringVar(value="")
-        ttk.Label(dialog, textvariable=status, style="Main.Status.TLabel").place(x=58, y=712, width=640)
 
-        def update_status(saved: bool = False) -> None:
-            status.set(
-                f"困难：{self._route_map_version_name()} / {'速刷版' if difficulty_zhanshi_variant.get() == 'fast' else '全棺版'} / {'单图' if display_mode.get() == 'single' else '双图'}    "
-                f"噩梦：{('展十老师版本 / ' + ('全棺版' if nightmare_zhanshi_variant.get() == 'full_coffin' else '速刷版')) if nightmare_version.get() == 'zhanshi' else '凉哈皮老师版本 / ' + ('单图' if nightmare_lianghapi_mode.get() == 'single' else '三图') if nightmare_version.get() == 'lianghapi' else '干净模板 / ' + ('单图' if nightmare_mode.get() == 'single' else '三图')}"
-                f"{'（已保存）' if saved else ''}"
-            )
 
-        def apply_choice(*, close_after: bool) -> bool:
-            value = choice.get()
-            previous_value = str(self.project_config.app.get("route_map_version", "lianghapi")).strip().lower()
-            previous_mode = self.project_config.app.get("lianghapi_cheatsheet_mode", "single")
-            previous_nightmare_mode = self.project_config.app.get("nightmare_cheatsheet_mode", "single")
-            previous_nightmare_lianghapi_mode = self.project_config.app.get("nightmare_lianghapi_cheatsheet_mode", "triple")
-            previous_nightmare_version = nightmare_route_map_version(self.project_config.app)
-            previous_nightmare_zhanshi_variant = nightmare_zhanshi_route_variant(self.project_config.app)
-            previous_difficulty_zhanshi_variant = difficulty_zhanshi_route_variant(self.project_config.app)
-            if value not in {"lianghapi", "zhanshi"}:
-                value = "lianghapi"
-                choice.set(value)
-            self.project_config.app["route_map_version"] = value
-            self.project_config.app["lianghapi_cheatsheet_mode"] = display_mode.get()
-            self.project_config.app["nightmare_cheatsheet_mode"] = nightmare_mode.get()
-            self.project_config.app["nightmare_lianghapi_cheatsheet_mode"] = nightmare_lianghapi_mode.get()
-            self.project_config.app["nightmare_route_map_version"] = nightmare_version.get()
-            self.project_config.app["nightmare_zhanshi_route_variant"] = nightmare_zhanshi_variant.get()
-            self.project_config.app["difficulty_zhanshi_route_variant"] = difficulty_zhanshi_variant.get()
-            try:
-                save_app_config(self.project_config.app_config_path, self.project_config.app)
-            except OSError as exc:
-                self.project_config.app["route_map_version"] = previous_value
-                self.project_config.app["lianghapi_cheatsheet_mode"] = previous_mode
-                self.project_config.app["nightmare_cheatsheet_mode"] = previous_nightmare_mode
-                self.project_config.app["nightmare_lianghapi_cheatsheet_mode"] = previous_nightmare_lianghapi_mode
-                self.project_config.app["nightmare_route_map_version"] = previous_nightmare_version
-                self.project_config.app["nightmare_zhanshi_route_variant"] = previous_nightmare_zhanshi_variant
-                self.project_config.app["difficulty_zhanshi_route_variant"] = previous_difficulty_zhanshi_variant
-                choice.set(previous_value)
-                messagebox.showerror("保存失败", str(exc), parent=dialog)
-                return False
-            self._semantic_cv_image_cache.clear()
-            self._semantic_cv_route_crop_cache.clear()
-            self._semantic_cv_affine_cache.clear()
-            self._semantic_cv_piecewise_route_cache.clear()
-            self._reset_route_overlay_for_route_version_change()
-            self._render_main_window_controls()
-            if self._side_door_structure_confirmed and self._active_route_layout_id() is not None:
-                self._show_active_route_layout()
-            update_status(saved=True)
-            self.status_var.set("困难/噩梦小抄显示设置已保存。")
-            if close_after:
-                close()
-            return True
-
-        def save() -> None:
-            apply_choice(close_after=True)
-
-        def save_on_selection() -> None:
-            apply_choice(close_after=False)
-
-        def select_nightmare_zhanshi_variant() -> None:
-            nightmare_version.set("zhanshi")
-            save_on_selection()
-
-        def select_nightmare_lianghapi_mode() -> None:
-            nightmare_version.set("lianghapi")
-            save_on_selection()
-
-        def select_difficulty_zhanshi_variant() -> None:
-            choice.set("zhanshi")
-            save_on_selection()
-
-        def close() -> None:
-            self._route_map_version_window = None
-            try:
-                dialog.grab_release()
-            except tk.TclError:
-                pass
-            dialog.destroy()
-
-        ttk.Radiobutton(dialog, text="凉哈皮老师版本（旧版路线图）", variable=choice, value="lianghapi", command=save_on_selection).place(x=72, y=175)
-        ttk.Label(dialog, text="凉哈皮版本的小抄显示模式", style="Main.Panel.TLabel").place(x=98, y=207)
-        ttk.Radiobutton(dialog, text="单图：仅显示当前楼层", variable=display_mode, value="single", command=save_on_selection).place(x=112, y=233)
-        ttk.Radiobutton(dialog, text="双图：同时显示一楼、二楼", variable=display_mode, value="dual", command=save_on_selection).place(x=112, y=264)
-        ttk.Radiobutton(dialog, text="展十老师版本（一二楼合并路线图）", variable=choice, value="zhanshi", command=save_on_selection).place(x=72, y=296)
-        ttk.Radiobutton(dialog, text="全棺版", variable=difficulty_zhanshi_variant, value="full_coffin", command=select_difficulty_zhanshi_variant).place(x=98, y=326)
-        ttk.Radiobutton(dialog, text="速刷版", variable=difficulty_zhanshi_variant, value="fast", command=select_difficulty_zhanshi_variant).place(x=98, y=356)
-        ttk.Label(dialog, text="噩梦模式", style="Main.Panel.TLabel").place(x=58, y=365)
-        ttk.Radiobutton(dialog, text="干净模板底图", variable=nightmare_version, value="clean_template", command=save_on_selection).place(x=72, y=400)
-        ttk.Radiobutton(dialog, text="单图：仅显示当前楼层", variable=nightmare_mode, value="single", command=save_on_selection).place(x=98, y=428)
-        ttk.Radiobutton(dialog, text="三图：竖向显示地下室、一楼、二楼", variable=nightmare_mode, value="triple", command=save_on_selection).place(x=98, y=458)
-        ttk.Radiobutton(dialog, text="展十老师版本（三层合并路线图）", variable=nightmare_version, value="zhanshi", command=save_on_selection).place(x=72, y=490)
-        ttk.Radiobutton(dialog, text="速刷版", variable=nightmare_zhanshi_variant, value="fast", command=select_nightmare_zhanshi_variant).place(x=98, y=520)
-        ttk.Radiobutton(dialog, text="全棺版", variable=nightmare_zhanshi_variant, value="full_coffin", command=select_nightmare_zhanshi_variant).place(x=98, y=550)
-        ttk.Radiobutton(dialog, text="凉哈皮老师版本（三层合并路线图）", variable=nightmare_version, value="lianghapi", command=save_on_selection).place(x=72, y=580)
-        ttk.Radiobutton(dialog, text="单图：仅显示当前所在楼层", variable=nightmare_lianghapi_mode, value="single", command=select_nightmare_lianghapi_mode).place(x=98, y=610)
-        ttk.Radiobutton(dialog, text="三图：显示现有三层合并路线图", variable=nightmare_lianghapi_mode, value="triple", command=select_nightmare_lianghapi_mode).place(x=98, y=640)
-        ttk.Button(dialog, text="保存并关闭", command=save, style="Main.TButton").place(x=440, y=752, width=130, height=34)
-        ttk.Button(dialog, text="关闭", command=close, style="Main.TButton").place(x=585, y=752, width=80, height=34)
-        update_status()
-        dialog.protocol("WM_DELETE_WINDOW", close)
-
-    def open_game_map_toggle_settings(self) -> None:
-        if (
-            self._game_map_toggle_settings_window is not None
-            and self._game_map_toggle_settings_window.winfo_exists()
-        ):
-            self._game_map_toggle_settings_window.focus_force()
-            return
-
-        dialog = tk.Toplevel(self)
-        dialog.title("游戏地图唤出按键")
-        dialog.transient(self)
-        dialog.grab_set()
-        self._game_map_toggle_settings_window = dialog
-        canvas = self._create_premium_settings_canvas(dialog, width=780, height=540)
-        photos: list[ImageTk.PhotoImage] = getattr(canvas, "_premium_control_photos")
-
-        current = str(self.project_config.app.get("game_map_toggle_button", "right")).strip()
-        if current.lower() not in GAME_MAP_MOUSE_BINDINGS and re.fullmatch(r"key:\d{1,3}:.*", current) is None:
-            current = "right"
-        working = {"binding": current}
-        status_var = tk.StringVar(value="请选择鼠标按键，或点击录入键盘按键。")
-
-        def stop_keyboard_capture() -> None:
-            self._game_map_binding_capturing = False
-            self._hotkey_configuring = False
-
-        def choose(binding: str) -> None:
-            identity = game_map_toggle_binding_identity(binding)
-            owner = next(
-                (
-                    action
-                    for action, assigned in self._hotkeys.items()
-                    if identity is not None and hotkey_binding_identity(assigned) == identity
-                ),
-                None,
-            )
-            if owner is not None:
-                display = game_map_toggle_display_name(binding)
-                conflict = HOTKEY_LABELS.get(owner, owner)
-                message = f"{display} 已用于“{conflict}”，请重新设置。"
-                status_var.set(message)
-                render()
-                messagebox.showwarning("按键冲突", message, parent=dialog)
-                dialog.focus_force()
-                return
-            stop_keyboard_capture()
-            working["binding"] = binding
-            status_var.set("选择完成，点击保存后立即生效。")
-            render()
-
-        def begin_keyboard_capture() -> None:
-            self._game_map_binding_capturing = True
-            self._hotkey_configuring = True
-            status_var.set("请按下要用于游戏内打开地图的任意单个键盘按键……")
-            render()
-            dialog.focus_force()
-
-        def handle_key(event: tk.Event) -> str:
-            if not self._game_map_binding_capturing:
-                return "break"
-            keysym = str(event.keysym)
-            try:
-                virtual_key = int(event.keycode)
-            except (TypeError, ValueError):
-                virtual_key = 0
-            if not 1 <= virtual_key <= 255:
-                status_var.set("无法识别该键的 Windows 键码，请重新按键。")
-                render()
-                return "break"
-            conflict = self._game_map_keyboard_conflict(keysym, virtual_key)
-            if conflict is not None:
-                message = f"{self._keyboard_key_display_label(keysym)} 已用于“{conflict}”，请重新设置。"
-                status_var.set(message)
-                render()
-                messagebox.showwarning("按键冲突", message, parent=dialog)
-                dialog.focus_force()
-                return "break"
-            label = self._keyboard_key_display_label(keysym).replace(":", " ")
-            choose(f"key:{virtual_key}:{label}")
-            return "break"
-
-        def close() -> None:
-            stop_keyboard_capture()
-            self._game_map_toggle_settings_window = None
-            dialog.grab_release()
-            dialog.destroy()
-
-        def save() -> None:
-            binding = working["binding"]
-            self.project_config.app["game_map_toggle_button"] = binding
-            try:
-                save_app_config(self.project_config.app_config_path, self.project_config.app)
-            except OSError as exc:
-                messagebox.showerror("保存失败", str(exc), parent=dialog)
-                return
-            display = game_map_toggle_display_name(binding)
-            self.game_map_toggle_var.set(f"游戏地图键：{display}")
-            self.status_var.set(f"游戏内打开地图按键已设置为：{display}；G 将自动调用该按键。")
-            close()
-
-        def render() -> None:
-            canvas.delete("dialog-control")
-            photos.clear()
-            selected_name = game_map_toggle_display_name(working["binding"])
-            self._draw_premium_dialog_header(canvas, "游戏地图唤出按键", f"当前选择  ·  {selected_name}")
-
-            self._draw_premium_dialog_surface(canvas, photos, (40, 100, 740, 232))
-            canvas.create_text(
-                58,
-                124,
-                anchor="w",
-                text="鼠标按键",
-                fill="#e9f0f4",
-                font=("Microsoft YaHei UI", 11, "bold"),
-                tags="dialog-control",
-            )
-            mouse_bindings = tuple(GAME_MAP_MOUSE_BINDINGS)
-            mouse_gap = 8
-            mouse_left = 58
-            mouse_right = 722
-            mouse_width = (mouse_right - mouse_left - mouse_gap * (len(mouse_bindings) - 1)) // len(mouse_bindings)
-            for column, binding in enumerate(mouse_bindings):
-                x1 = mouse_left + column * (mouse_width + mouse_gap)
-                x2 = mouse_right if column == len(mouse_bindings) - 1 else x1 + mouse_width
-                self._draw_premium_dialog_button(
-                    canvas,
-                    photos,
-                    f"map-mouse-{binding}",
-                    (x1, 154, x2, 204),
-                    GAME_MAP_MOUSE_BINDINGS[binding][0],
-                    lambda value=binding: choose(value),
-                    selected=working["binding"].lower() == binding,
-                    font_size=9,
-                )
-
-            self._draw_premium_dialog_surface(canvas, photos, (40, 248, 740, 360))
-            canvas.create_text(
-                58,
-                272,
-                anchor="w",
-                text="键盘按键",
-                fill="#e9f0f4",
-                font=("Microsoft YaHei UI", 11, "bold"),
-                tags="dialog-control",
-            )
-            keyboard_text = "等待键盘输入…" if self._game_map_binding_capturing else "录入任意键盘单键"
-            if working["binding"].startswith("key:") and not self._game_map_binding_capturing:
-                keyboard_text = f"当前键盘按键  ·  {selected_name}"
-            self._draw_premium_dialog_button(
-                canvas,
-                photos,
-                "map-keyboard-capture",
-                (58, 294, 722, 340),
-                keyboard_text,
-                begin_keyboard_capture,
-                selected=self._game_map_binding_capturing or working["binding"].startswith("key:"),
-            )
-
-            self._draw_premium_dialog_surface(
-                canvas,
-                photos,
-                (40, 378, 740, 444),
-                fill=(4, 12, 22, 132),
-            )
-            canvas.create_oval(58, 407, 64, 413, fill="#72c8eb", outline="", tags="dialog-control")
-            canvas.create_text(
-                76,
-                410,
-                anchor="w",
-                text=status_var.get(),
-                width=640,
-                fill="#d4e0e7",
-                font=("Microsoft YaHei UI", 9),
-                tags="dialog-control",
-            )
-            self._draw_premium_dialog_button(
-                canvas,
-                photos,
-                "map-cancel",
-                (526, 470, 628, 516),
-                "取消",
-                close,
-            )
-            self._draw_premium_dialog_button(
-                canvas,
-                photos,
-                "map-save",
-                (640, 470, 740, 516),
-                "保存",
-                save,
-                primary=True,
-            )
-
-        dialog.bind("<KeyPress>", handle_key)
-        dialog.protocol("WM_DELETE_WINDOW", close)
-        render()
-        dialog.lift()
-        dialog.focus_force()
-
-    def open_hotkey_settings(self) -> None:
-        if self._hotkey_settings_window is not None and self._hotkey_settings_window.winfo_exists():
-            self._hotkey_settings_window.focus_force()
-            return
-        dialog = tk.Toplevel(self)
-        dialog.title("自定义程序热键")
-        dialog.transient(self)
-        dialog.grab_set()
-        self._hotkey_settings_window = dialog
-        canvas = self._create_premium_settings_canvas(dialog, width=820, height=650)
-        photos: list[ImageTk.PhotoImage] = getattr(canvas, "_premium_control_photos")
-        working = dict(self._hotkeys)
-        capture_status = tk.StringVar(value="点击一个功能的当前按键，然后按键盘键或选择鼠标按键。")
-
-        def refresh() -> None:
-            render()
-
-        def begin_capture(action: str) -> None:
-            self._hotkey_configuring = True
-            self._hotkey_capture_action = action
-            capture_status.set(f"正在设置“{HOTKEY_LABELS[action]}”：请按任意键盘单键，或点击鼠标按键。")
-            refresh()
-            dialog.focus_force()
-
-        def cancel_capture() -> None:
-            self._hotkey_configuring = False
-            self._hotkey_capture_action = None
-            refresh()
-
-        def conflict_for(action: str, binding: str) -> Optional[str]:
-            identity = hotkey_binding_identity(binding)
-            if identity is None:
-                return "无法识别该按键"
-            fixed = {
-                hotkey_binding_identity("F2"): "停止 SCALE 搜索（F2）",
-                hotkey_binding_identity(VARIANT_RETURN_HOTKEY): "返回上一步（F3）",
-                ("key", 0x1B): "关闭或取消路线图虚像（Esc）",
-            }
-            if identity in fixed:
-                return fixed[identity]
-            game_binding = self.project_config.app.get("game_map_toggle_button", "right")
-            if identity == game_map_toggle_binding_identity(game_binding):
-                return f"游戏内打开/关闭地图（{game_map_toggle_display_name(game_binding)}）"
-            for owner, assigned in working.items():
-                if owner != action and hotkey_binding_identity(assigned) == identity:
-                    return HOTKEY_LABELS.get(owner, owner)
-            return None
-
-        def assign_binding(binding: str) -> None:
-            action = self._hotkey_capture_action
-            if action is None:
-                capture_status.set("请先点击需要修改的功能按键。")
-                return
-            conflict = conflict_for(action, binding)
-            if conflict is not None:
-                display = hotkey_binding_display_name(binding)
-                message = f"{display} 已用于“{conflict}”，请重新设置。"
-                capture_status.set(message)
-                messagebox.showwarning("热键冲突", message, parent=dialog)
-                dialog.focus_force()
-                return
-            working[action] = binding
-            selected = HOTKEY_LABELS[action]
-            cancel_capture()
-            capture_status.set(f"“{selected}”已设为 {hotkey_binding_display_name(binding)}，保存后立即生效。")
-
-        def handle_key(event: tk.Event) -> str:
-            if self._hotkey_capture_action is None:
-                return "break"
-            try:
-                virtual_key = int(event.keycode)
-            except (TypeError, ValueError):
-                virtual_key = 0
-            if not 1 <= virtual_key <= 255:
-                capture_status.set("无法识别该键的 Windows 键码，请重新按键。")
-                return "break"
-            label = self._keyboard_key_display_label(str(event.keysym)).replace(":", " ")
-            assign_binding(f"key:{virtual_key}:{label}")
-            return "break"
-
-        def save() -> None:
-            self._hotkeys = dict(working)
-            self.project_config.app["hotkeys"] = dict(working)
-            try:
-                save_app_config(self.project_config.app_config_path, self.project_config.app)
-            except OSError as exc:
-                messagebox.showerror("保存失败", str(exc), parent=dialog)
-                return
-            self._refresh_hotkey_dependent_ui()
-            summary = "；".join(
-                f"{HOTKEY_LABELS[action]}={hotkey_binding_display_name(binding)}"
-                for action, binding in working.items()
-            )
-            self.status_var.set(f"自定义热键已保存并立即生效：{summary}")
-            close()
-
-        def reset() -> None:
-            working.clear()
-            working.update(HOTKEY_DEFAULTS)
-            refresh()
-            cancel_capture()
-
-        def close() -> None:
-            cancel_capture()
-            self._hotkey_settings_window = None
-            dialog.grab_release()
-            dialog.destroy()
-
-        def render() -> None:
-            canvas.delete("dialog-control")
-            photos.clear()
-            self._draw_premium_dialog_header(canvas, "自定义程序热键", "键盘与鼠标按键均可录入")
-
-            self._draw_premium_dialog_surface(canvas, photos, (40, 96, 780, 356))
-            canvas.create_text(
-                60,
-                120,
-                anchor="w",
-                text="功能按键",
-                fill="#eaf1f5",
-                font=("Microsoft YaHei UI", 11, "bold"),
-                tags="dialog-control",
-            )
-            row_top = 146
-            row_height = 42
-            for row, action in enumerate(HOTKEY_DEFAULTS):
-                y1 = row_top + row * row_height
-                y2 = y1 + 35
-                if row:
-                    canvas.create_line(
-                        60,
-                        y1 - 5,
-                        760,
-                        y1 - 5,
-                        fill="#3d5363",
-                        width=1,
-                        tags="dialog-control",
-                    )
-                canvas.create_text(
-                    60,
-                    (y1 + y2) // 2,
-                    anchor="w",
-                    text=HOTKEY_LABELS[action],
-                    fill="#dbe5eb",
-                    font=("Microsoft YaHei UI", 10),
-                    tags="dialog-control",
-                )
-                capturing = self._hotkey_capture_action == action
-                binding_text = "等待输入…" if capturing else hotkey_binding_display_name(working[action])
-                self._draw_premium_dialog_button(
-                    canvas,
-                    photos,
-                    f"hotkey-{action}",
-                    (526, y1, 760, y2),
-                    binding_text,
-                    lambda value=action: begin_capture(value),
-                    selected=capturing,
-                )
-
-            self._draw_premium_dialog_surface(canvas, photos, (40, 374, 780, 484))
-            canvas.create_text(
-                60,
-                398,
-                anchor="w",
-                text="鼠标按键",
-                fill="#eaf1f5",
-                font=("Microsoft YaHei UI", 11, "bold"),
-                tags="dialog-control",
-            )
-            mouse_bindings = tuple(GAME_MAP_MOUSE_BINDINGS)
-            mouse_gap = 8
-            mouse_left = 60
-            mouse_right = 760
-            mouse_width = (mouse_right - mouse_left - mouse_gap * (len(mouse_bindings) - 1)) // len(mouse_bindings)
-            for column, mouse_name in enumerate(mouse_bindings):
-                x1 = mouse_left + column * (mouse_width + mouse_gap)
-                x2 = mouse_right if column == len(mouse_bindings) - 1 else x1 + mouse_width
-                self._draw_premium_dialog_button(
-                    canvas,
-                    photos,
-                    f"hotkey-mouse-{mouse_name}",
-                    (x1, 420, x2, 464),
-                    GAME_MAP_MOUSE_BINDINGS[mouse_name][0],
-                    lambda value=mouse_name: assign_binding(f"mouse:{value}"),
-                    font_size=9,
-                )
-
-            self._draw_premium_dialog_surface(
-                canvas,
-                photos,
-                (40, 500, 780, 558),
-                fill=(4, 12, 22, 136),
-            )
-            canvas.create_oval(58, 526, 64, 532, fill="#72c8eb", outline="", tags="dialog-control")
-            canvas.create_text(
-                76,
-                529,
-                anchor="w",
-                text=capture_status.get(),
-                width=680,
-                fill="#d4e0e7",
-                font=("Microsoft YaHei UI", 9),
-                tags="dialog-control",
-            )
-
-            self._draw_premium_dialog_button(
-                canvas,
-                photos,
-                "hotkey-stop",
-                (40, 582, 168, 628),
-                "停止录入",
-                cancel_capture,
-                selected=self._hotkey_capture_action is not None,
-            )
-            self._draw_premium_dialog_button(
-                canvas,
-                photos,
-                "hotkey-reset",
-                (180, 582, 308, 628),
-                "恢复默认",
-                reset,
-            )
-            self._draw_premium_dialog_button(
-                canvas,
-                photos,
-                "hotkey-cancel",
-                (568, 582, 668, 628),
-                "取消",
-                close,
-            )
-            self._draw_premium_dialog_button(
-                canvas,
-                photos,
-                "hotkey-save",
-                (680, 582, 780, 628),
-                "保存",
-                save,
-                primary=True,
-            )
-
-        dialog.bind("<KeyPress>", handle_key)
-        dialog.protocol("WM_DELETE_WINDOW", close)
-        refresh()
-        dialog.lift()
-        dialog.focus_force()
 
     def _poll_global_hotkey(self) -> None:
         try:
+            if getattr(self,'_qt_preview_game_mode','misfortune')=='phosphorosis':
+                from .phosphorosis_runtime import controller
+                controller(self).poll_hotkeys(self._global_hotkey_events_enabled())
+                return
+            if not self._global_hotkey_events_enabled():
+                self._hotkey_down = False
+                self._location_key_down = False
+                self._layout_switch_key_down = False
+                self._sheet_floor_key_down = False
+                self._variant_return_key_down = False
+                self._structure_confirm_key_down = False
+                return
             pressed = self._is_hotkey_action_down("recognize")
             now = time.monotonic()
             if pressed and not self._hotkey_down and now - self._last_hotkey_time > 0.45:
@@ -7537,6 +6897,10 @@ class GameMapIdentifierGUI(tk.Tk):
                 self._trigger_hotkey_action("recognize")
             self._hotkey_down = pressed
             self._poll_layout_switch_key()
+            pressed_floor=self._is_hotkey_action_down('cycle_sheet_floor')
+            if pressed_floor and not getattr(self,'_sheet_floor_key_down',False):
+                self._trigger_hotkey_action('cycle_sheet_floor')
+            self._sheet_floor_key_down=pressed_floor
             self._poll_variant_return_key()
             self._poll_location_key()
             self._poll_route_overlay_dismiss_key()
@@ -7547,6 +6911,19 @@ class GameMapIdentifierGUI(tk.Tk):
 
     def _global_hotkey_poll_interval_ms(self) -> int:
         return max(10, int(self.project_config.app.get("global_hotkey_poll_interval_ms", 10)))
+
+    def _global_hotkey_events_enabled(self) -> bool:
+        """Allow a replay host to scope otherwise global map hotkeys to itself."""
+        if bool(getattr(self, "_qt_settings_focused", False)):
+            return False
+        gate = getattr(self, "_global_hotkey_event_gate", None)
+        if not callable(gate):
+            return True
+        try:
+            return bool(gate())
+        except Exception:
+            LOGGER.debug("global hotkey gate failed", exc_info=True)
+            return False
 
     def _is_global_key_down(self, virtual_key: int) -> bool:
         if not sys.platform.startswith("win"):
@@ -7672,7 +7049,7 @@ class GameMapIdentifierGUI(tk.Tk):
             if self._should_show_lianghapi_dual_cheatsheet():
                 other_floor = "2nd" if floor_suffix == "1st" else "1st"
                 paths.append(self._resolve_route_template_path(self._floor_map_id(map_id, other_floor)))
-            if self._is_nightmare_mode() and nightmare_three_cheatsheet_enabled(self.project_config.app):
+            if self._is_nightmare_mode() and nightmare_three_cheatsheet_for_map(self.project_config.app, map_id):
                 for other_floor in ("b1", "1st", "2nd"):
                     if other_floor != floor_suffix:
                         paths.append(
@@ -7735,6 +7112,7 @@ class GameMapIdentifierGUI(tk.Tk):
         self._route_overlay_request_id += 1
         request_id = self._route_overlay_request_id
         self._active_route_overlay_request_id = request_id
+        self._alignment_preview_stale = getattr(self, "_alignment_preview_roi", None) is not None
         diagnostic_event(
             "location_request_started",
             request_id=request_id,
@@ -7761,8 +7139,11 @@ class GameMapIdentifierGUI(tk.Tk):
             preload_overlay = getattr(self, "_preload_route_overlay_assets", None)
             if callable(preload_overlay) and floor_suffix in {"1st", "2nd"}:
                 preload_overlay(floor_suffix)
-            self._send_game_map_toggle()
-            diagnostic_event("game_map_toggle_sent", request_id=request_id, requested_floor=floor_suffix)
+            if callable(getattr(self, "_replay_alignment_roi_provider", None)):
+                diagnostic_event("game_map_toggle_skipped", request_id=request_id, reason="replay_sample")
+            else:
+                self._send_game_map_toggle()
+                diagnostic_event("game_map_toggle_sent", request_id=request_id, requested_floor=floor_suffix)
         except Exception as exc:
             diagnostic_event("game_map_toggle_failed", request_id=request_id, exception=repr(exc))
             self._active_route_overlay_request_id = None
@@ -7898,6 +7279,85 @@ class GameMapIdentifierGUI(tk.Tk):
         )
         self._route_overlay_close_monitor.start()
 
+    def _stop_route_overlay_drag_tracking(self) -> None:
+        self._route_drag_tracking_request_id = None
+        self._route_drag_tracking_cursor_anchor = None
+        self._route_drag_tracking_overlay_anchor = None
+        self._route_drag_tracking_overlay_offset = (0.0, 0.0)
+
+    def _start_route_overlay_drag_tracking(self, request_id: Optional[int]) -> None:
+        if (
+            request_id is None
+            or not bool(self.project_config.app.get("route_overlay_drag_tracking_enabled", True))
+            or self._last_alignment_map_screen_roi is None
+        ):
+            return
+        self._route_drag_tracking_request_id = int(request_id)
+        self._route_drag_tracking_cursor_anchor = None
+        self._route_drag_tracking_overlay_anchor = None
+        self._route_drag_tracking_overlay_offset = (0.0, 0.0)
+        diagnostic_event("overlay_drag_tracking_started", request_id=request_id, method="cursor_delta")
+
+    def _poll_route_overlay_drag_tracking(self) -> None:
+        request_id = self._route_drag_tracking_request_id
+        visible_request_id = getattr(self, "_route_overlay_visible_request_id", None)
+        if (
+            request_id is None
+            or request_id != visible_request_id
+            or not bool(getattr(self.route_overlay, "_visible", False))
+            or self._last_alignment_map_screen_roi is None
+        ):
+            self._stop_route_overlay_drag_tracking()
+            return
+        cursor = self._global_cursor_position()
+        left_button_down = self._is_global_key_down(0x01)
+        if cursor is None or not left_button_down:
+            if self._route_drag_tracking_cursor_anchor is not None:
+                diagnostic_event(
+                    "overlay_drag_tracking_finished",
+                    request_id=request_id,
+                    accumulated=[
+                        round(self._route_drag_tracking_overlay_offset[0], 3),
+                        round(self._route_drag_tracking_overlay_offset[1], 3),
+                    ],
+                )
+            self._route_drag_tracking_cursor_anchor = None
+            self._route_drag_tracking_overlay_anchor = None
+            return
+
+        map_x, map_y, map_width, map_height = self._last_alignment_map_screen_roi
+        cursor_x, cursor_y = cursor
+        inside_map = map_x <= cursor_x < map_x + map_width and map_y <= cursor_y < map_y + map_height
+        overlay_roi = getattr(self.route_overlay, "_last_screen_roi", None)
+        if self._route_drag_tracking_cursor_anchor is None:
+            if inside_map and isinstance(overlay_roi, tuple) and len(overlay_roi) == 4:
+                self._route_drag_tracking_cursor_anchor = cursor
+                self._route_drag_tracking_overlay_anchor = tuple(int(value) for value in overlay_roi)
+                self._route_drag_tracking_overlay_offset = (0.0, 0.0)
+                diagnostic_event(
+                    "overlay_drag_tracking_armed",
+                    request_id=request_id,
+                    cursor_anchor=list(cursor),
+                    overlay_anchor=list(self._route_drag_tracking_overlay_anchor),
+                )
+            return
+
+        anchor = self._route_drag_tracking_overlay_anchor
+        cursor_anchor = self._route_drag_tracking_cursor_anchor
+        if anchor is None or cursor_anchor is None:
+            return
+        gain = (
+            float(self.project_config.app.get("route_overlay_drag_cursor_gain_x", 1.0)),
+            float(self.project_config.app.get("route_overlay_drag_cursor_gain_y", 1.0)),
+        )
+        target = route_drag_cursor_target(anchor, cursor_anchor, cursor, gain)
+        current = getattr(self.route_overlay, "_last_screen_roi", None)
+        if not isinstance(current, tuple) or len(current) != 4:
+            return
+        move_x, move_y = target[0] - int(current[0]), target[1] - int(current[1])
+        if (move_x or move_y) and self.route_overlay.move_by(move_x, move_y):
+            self._route_drag_tracking_overlay_offset = (target[0] - anchor[0], target[1] - anchor[1])
+
     def _cancel_route_overlay_generation(self) -> None:
         request_id = self._active_route_overlay_request_id
         reason = str(getattr(self, "_route_overlay_cancel_reason", "unspecified"))
@@ -7920,6 +7380,9 @@ class GameMapIdentifierGUI(tk.Tk):
         self._route_overlay_visible_request_id = None
         self._route_overlay_close_detected_request_id = None
         self._overlay_scale_research_context = None
+        stop_drag_tracking = getattr(self, "_stop_route_overlay_drag_tracking", None)
+        if callable(stop_drag_tracking):
+            stop_drag_tracking()
         cheatsheet = getattr(self, "cheatsheet", None)
         clear_bottom_action = getattr(cheatsheet, "clear_bottom_action", None)
         if callable(clear_bottom_action):
@@ -8078,7 +7541,7 @@ class GameMapIdentifierGUI(tk.Tk):
             except Exception as exc:
                 self.status_var.set(f"CV定位失败：{exc}")
                 self.result_var.set("CV定位失败")
-                messagebox.showerror("CV定位失败", str(exc))
+                self._notify_user('error', "CV定位失败", str(exc))
             finally:
                 self._awaiting_unknown_anchor = False
             return
@@ -8088,7 +7551,7 @@ class GameMapIdentifierGUI(tk.Tk):
             except Exception as exc:
                 self.status_var.set(f"全局仿射定位失败：{exc}")
                 self.result_var.set("全局仿射定位失败")
-                messagebox.showerror("全局仿射定位失败", str(exc))
+                self._notify_user('error', "全局仿射定位失败", str(exc))
             finally:
                 self._awaiting_unknown_anchor = False
             return
@@ -8098,7 +7561,7 @@ class GameMapIdentifierGUI(tk.Tk):
             except Exception as exc:
                 self.status_var.set(f"结构配准定位失败：{exc}")
                 self.result_var.set("结构配准定位失败")
-                messagebox.showerror("结构配准定位失败", str(exc))
+                self._notify_user('error', "结构配准定位失败", str(exc))
             finally:
                 self._awaiting_unknown_anchor = False
             return
@@ -8129,7 +7592,7 @@ class GameMapIdentifierGUI(tk.Tk):
         except Exception as exc:
             self.status_var.set(f"后台对齐失败：{exc}")
             self.result_var.set("后台对齐失败")
-            messagebox.showerror("后台对齐失败", str(exc))
+            self._notify_user('error', "后台对齐失败", str(exc))
         finally:
             self._awaiting_unknown_anchor = False
 
@@ -8209,6 +7672,7 @@ class GameMapIdentifierGUI(tk.Tk):
         return variants
 
     def _set_active_route_layouts(self, map_id: str) -> None:
+        map_id = self._recognition_runtime_map_id(map_id)
         base = base_map_id_from_alignment(map_id)
         layouts = self._side_door_layout_variants.get(base, (base,))
         self._active_route_layouts = layouts
@@ -8268,6 +7732,20 @@ class GameMapIdentifierGUI(tk.Tk):
         floor_map_id: str,
     ) -> Optional[np.ndarray]:
         """Extract the current floor from Lianghapi's reviewed three-floor canvas."""
+        record_loader = getattr(self, "_nightmare_route_affine_record", None)
+        record = record_loader(floor_map_id) if callable(record_loader) else None
+        crop_rect = record.get("single_floor_crop_rect") if isinstance(record, Mapping) else None
+        if isinstance(crop_rect, list) and len(crop_rect) == 4:
+            try:
+                x, y, width, height = (int(value) for value in crop_rect)
+                route_h, route_w = route_image.shape[:2]
+                if x >= 0 and y >= 0 and width > 0 and height > 0 and x + width <= route_w and y + height <= route_h:
+                    # Markers are drawn in combined-sheet coordinates first.
+                    # Cropping pixels and markers together applies the same
+                    # origin translation as the stored single-floor matrix.
+                    return route_image[y:y + height, x:x + width].copy()
+            except (TypeError, ValueError, OverflowError):
+                LOGGER.warning("invalid reviewed single-floor crop for %s", floor_map_id)
         template_path = resolve_floor_template_path(
             self.project_config.app,
             floor_map_id,
@@ -8297,6 +7775,8 @@ class GameMapIdentifierGUI(tk.Tk):
     def _uses_versioned_route_for_map(self, map_id: str) -> bool:
         base = base_map_id_from_alignment(map_id)
         if base.startswith("nightmare_"):
+            if nightmare_clean_template_only(self.project_config.app, map_id):
+                return False
             return nightmare_route_map_enabled(self.project_config.app)
         return str(self.project_config.app.get("route_map_version", "lianghapi")).strip().lower() == "zhanshi"
 
@@ -8305,7 +7785,15 @@ class GameMapIdentifierGUI(tk.Tk):
         if layout_id is None:
             return False
         floor_map_id = self._floor_map_id(layout_id, self._active_floor_suffix)
-        if self._is_nightmare_mode() and not self._uses_nightmare_route_maps():
+        from .custom_routes import legacy as custom_legacy
+        custom=custom_legacy(self.project_config.root_dir,floor_map_id,'sheet')
+        if custom:
+            from .custom_routes import nightmare_sheet
+            self.cheatsheet.show_image(nightmare_sheet(self,floor_map_id,self._active_floor_suffix),title=custom['name']+' · '+floor_map_id,
+                footer=self._route_layout_switch_hint(),compact_footer=True)
+            self._enable_active_sheet_floor_browsing(layout_id)
+            return True
+        if self._is_nightmare_mode() and (not self._uses_nightmare_route_maps() or nightmare_clean_template_only(self.project_config.app, layout_id)):
             image = self._nightmare_cheatsheet_image(layout_id, self._active_floor_suffix)
             if image is None:
                 self.cheatsheet.show_message(
@@ -8315,7 +7803,7 @@ class GameMapIdentifierGUI(tk.Tk):
                 return False
             floor_map_id = (
                 f"{base_map_id_from_alignment(layout_id)}_三层"
-                if nightmare_three_cheatsheet_enabled(self.project_config.app)
+                if nightmare_three_cheatsheet_for_map(self.project_config.app, layout_id)
                 else floor_map_id
             )
         elif self._uses_nightmare_lianghapi_routes() and nightmare_lianghapi_single_cheatsheet_enabled(self.project_config.app):
@@ -8366,7 +7854,14 @@ class GameMapIdentifierGUI(tk.Tk):
         footer = self._route_layout_switch_hint()
         title_prefix = "干净模板" if self._is_nightmare_mode() and not self._uses_nightmare_route_maps() else "路线图"
         self.cheatsheet.show_image(image, title=f"{title_prefix}：{floor_map_id}", footer=footer, compact_footer=True)
+        self._enable_active_sheet_floor_browsing(layout_id)
         return True
+
+    def _enable_active_sheet_floor_browsing(self,layout_id):
+        browse=getattr(self.cheatsheet,'enable_floor_browsing',None)
+        if callable(browse):
+            browse('misfortune','nightmare' if self._is_nightmare_mode() else 'difficulty',layout_id,self._active_floor_suffix,
+                   getattr(self,'_last_recognition_start_time',0),getattr(self,'_route_overlay_request_id',0))
 
     def cycle_side_door_layout(self) -> None:
         if not self._side_door_structure_confirmed or not self._has_multiple_route_layouts():
@@ -8383,15 +7878,97 @@ class GameMapIdentifierGUI(tk.Tk):
                 f"按{locate_hotkey}将定位当前显示布局"
             )
 
+    def _custom_sample_group_names(self) -> dict[str, str]:
+        path = self.project_config.root_dir / "config" / f"{self.recognition_profile.key}_sample_label_groups.json"
+        try:
+            with path.open("r", encoding="utf-8-sig") as handle:
+                data = json.load(handle)
+        except (OSError, ValueError, json.JSONDecodeError):
+            return {}
+        groups = data.get("groups", []) if isinstance(data, dict) else []
+        out: dict[str, str] = {}
+        for group in groups:
+            if not isinstance(group, Mapping):
+                continue
+            group_id = str(group.get("id", "")).strip()
+            name = str(group.get("name", "")).strip()
+            if group_id and name:
+                out[group_id] = name
+        return out
+
+    def _custom_sample_group_layout_ids(self) -> dict[str, str]:
+        if getattr(self.recognition_profile, "key", "") != "nightmare":
+            return {}
+        out: dict[str, str] = {}
+        for group_id, name in self._custom_sample_group_names().items():
+            if not re.fullmatch(r"\d+", name):
+                continue
+            number = int(name)
+            if number > 0:
+                out[group_id] = f"nightmare_{number:02d}"
+        return out
+
+    def _recognition_runtime_map_id(self, map_id: str) -> str:
+        if self.recognition_profile.key == "nightmare":
+            translated = nightmare_runtime_label(map_id)
+            if translated != map_id:
+                return translated
+        return self._custom_sample_group_layout_ids().get(map_id, map_id)
+
+    def _normalize_cnn_scores(self, cnn_scores: Mapping[str, float]) -> dict[str, float]:
+        normalized: dict[str, float] = {}
+        for raw_map_id, raw_score in cnn_scores.items():
+            canonical_map_id = canonical_profile_label(self.recognition_profile, str(raw_map_id))
+            map_id = self._recognition_runtime_map_id(canonical_map_id)
+            score = float(raw_score)
+            normalized[map_id] = max(score, normalized.get(map_id, 0.0))
+        return normalized
+
+    def _recognition_label_name(self, map_id: str) -> str | None:
+        map_id = self._recognition_runtime_map_id(map_id)
+        cfg = self.project_config.maps.get(map_id)
+        if cfg is not None:
+            return cfg.name
+        if map_id in self.recognition_profile.labels:
+            return self.recognition_profile.label_name(map_id)
+        # A user package intentionally excludes collection/sample manifests.
+        # Resolve model-backed runtime structures before consulting those
+        # optional developer names, or normalized custom classes are dropped
+        # from the recognition summary despite high CNN probabilities.
+        classifier_info = getattr(getattr(self, "cnn_classifier", None), "info", None)
+        labels = getattr(classifier_info, "labels", ())
+        if self.recognition_profile.key == "nightmare":
+            runtime_labels = {
+                nightmare_runtime_label(canonical_profile_label(self.recognition_profile, str(label)))
+                for label in labels
+            }
+            number = re.fullmatch(r"nightmare_(\d+)", map_id)
+            if number is not None and nightmare_structure_label(map_id) in runtime_labels:
+                return f"{self.recognition_profile.display_name}布局 {int(number.group(1)):02d}"
+        custom_layout_names = {
+            layout_id: name
+            for custom_id, layout_id in self._custom_sample_group_layout_ids().items()
+            for name in [self._custom_sample_group_names().get(custom_id, "")]
+            if name
+        }
+        custom_name = custom_layout_names.get(map_id)
+        if custom_name:
+            return f"{self.recognition_profile.display_name}布局 {int(custom_name):02d}" if custom_name.isdigit() else custom_name
+        custom_name = self._custom_sample_group_names().get(map_id)
+        if custom_name:
+            return custom_name
+        if map_id in labels:
+            return map_id
+        return None
+
     def _summary_from_cnn(self, current_roi: np.ndarray, cnn_scores: dict[str, float]) -> MatchSummary:
         current_pre = cv2.cvtColor(current_roi, cv2.COLOR_BGR2GRAY)
         ranked = sorted(cnn_scores.items(), key=lambda item: item[1], reverse=True)
         results: list[MatchResult] = []
         for rank, (map_id, score) in enumerate(ranked, 1):
-            cfg = self.project_config.maps.get(map_id)
-            if cfg is None and map_id not in self.recognition_profile.labels:
+            map_name = self._recognition_label_name(map_id)
+            if map_name is None:
                 continue
-            map_name = cfg.name if cfg is not None else self.recognition_profile.label_name(map_id)
             results.append(
                 MatchResult(
                     map_id=map_id,
@@ -8456,31 +8033,31 @@ class GameMapIdentifierGUI(tk.Tk):
 
     def save_current_roi_as_sample(self) -> None:
         if self.last_current_roi is None:
-            messagebox.showinfo("没有截图", f"请先按 {configured_hotkey_display_name(self, 'recognize')} 截取当前游戏地图 ROI。")
+            self._notify_user('info', "没有截图", f"请先按 {configured_hotkey_display_name(self, 'recognize')} 截取当前游戏地图 ROI。")
             return
         map_id = self._selected_sample_map_id()
         if map_id not in self.project_config.maps:
-            messagebox.showerror("地图无效", f"请选择有效地图：{map_id}")
+            self._notify_user('error', "地图无效", f"请选择有效地图：{map_id}")
             return
         try:
             sample = self.sample_db.save_sample(map_id, self.last_current_roi, app_config=self.project_config.app)
         except Exception as exc:
-            messagebox.showerror("保存样本失败", str(exc))
+            self._notify_user('error', "保存样本失败", str(exc))
             return
         self.status_var.set(f"已保存截图样本：{sample.sample_id} -> {sample.map_id}，版本 {sample.roi_version}，样本总数 {len(self.sample_db.samples)}")
-        messagebox.showinfo("保存成功", f"已把当前 ROI 保存为样本：\n{sample.sample_id}\n绑定地图：{sample.map_id} / {sample.map_name}\nROI版本：{sample.roi_version}")
+        self._notify_user('info', "保存成功", f"已把当前 ROI 保存为样本：\n{sample.sample_id}\n绑定地图：{sample.map_id} / {sample.map_name}\nROI版本：{sample.roi_version}")
 
     def save_current_roi_as_pending(self) -> None:
         if self.last_current_roi is None:
-            messagebox.showinfo("没有截图", f"请先按 {configured_hotkey_display_name(self, 'recognize')} 截取当前游戏地图 ROI。")
+            self._notify_user('info', "没有截图", f"请先按 {configured_hotkey_display_name(self, 'recognize')} 截取当前游戏地图 ROI。")
             return
         try:
             item = self.sample_db.save_pending_sample(self.last_current_roi, app_config=self.project_config.app)
         except Exception as exc:
-            messagebox.showerror("保存待标注失败", str(exc))
+            self._notify_user('error', "保存待标注失败", str(exc))
             return
         self.status_var.set(f"已保存待标注样本：{item['sample_id']}，版本 {item.get('roi_version', '')}，待标注总数 {self.sample_db.pending_count()}")
-        messagebox.showinfo("保存成功", f"已保存为待标注样本：\n{item['sample_id']}\nROI版本：{item.get('roi_version', '')}\n之后可以再绑定到新地图。")
+        self._notify_user('info', "保存成功", f"已保存为待标注样本：\n{item['sample_id']}\nROI版本：{item.get('roi_version', '')}\n之后可以再绑定到新地图。")
 
     def _update_cheatsheet(self, summary: MatchSummary) -> None:
         if summary.best is None:
@@ -8677,6 +8254,7 @@ class GameMapIdentifierGUI(tk.Tk):
         if self.last_summary is None or self.last_summary.best is None:
             return
         self._recognition_confirm_pending = False
+        self._semantic_cv_temporal_session_generation = self.__dict__.get("_semantic_cv_temporal_session_generation", 0) + 1
         self._recognition_loop_active = False
         lock_preview = getattr(self, "_lock_main_recognition_preview", None)
         if callable(lock_preview):
@@ -8820,6 +8398,14 @@ class GameMapIdentifierGUI(tk.Tk):
         if self._recognition_running:
             return
         self._recognition_running = True
+        # MIGRATION TEMPORARY: publish the real running flag before the
+        # synchronous capture/CNN call so the separate Qt process can show it.
+        state_hook = getattr(self, "_presentation_state_hook", None)
+        if callable(state_hook):
+            try:
+                state_hook()
+            except Exception:
+                LOGGER.exception("unable to publish recognition state to presentation")
         try:
             capture, current_roi = capture_scaled_cnn_recognition_roi(self.project_config.app)
             cnn_scores: dict[str, float] = {}
@@ -8830,9 +8416,10 @@ class GameMapIdentifierGUI(tk.Tk):
                     f"\n原因：{detail}"
                     "\n请确认 models/map_cnn.onnx 和 models/map_cnn_info.json 与 exe 在同一个解压目录内。"
                 )
-            cnn_scores = dict(self.cnn_classifier.predict_proba(current_roi))
-            if not cnn_scores:
+            raw_cnn_scores = dict(self.cnn_classifier.predict_proba(current_roi))
+            if not raw_cnn_scores:
                 raise RuntimeError("CNN 没有返回任何分数，已取消识别。")
+            cnn_scores = self._normalize_cnn_scores(raw_cnn_scores)
             self.last_cnn_scores = cnn_scores
             summary = self._summary_from_cnn(current_roi, cnn_scores)
         except (CaptureError, ValueError, RuntimeError) as exc:
@@ -8841,7 +8428,7 @@ class GameMapIdentifierGUI(tk.Tk):
             if from_hotkey:
                 self.cheatsheet.show_message(f"识别失败：{exc}", title="识别失败")
             else:
-                messagebox.showerror("识别失败", str(exc))
+                self._notify_user('error', "识别失败", str(exc))
             self._recognition_running = False
             return
 
@@ -8878,6 +8465,7 @@ class GameMapIdentifierGUI(tk.Tk):
             self._recognition_running = False
 
     def _alignment_map_id(self, base_map_id: str) -> str:
+        base_map_id = self._recognition_runtime_map_id(base_map_id)
         entry_floor = getattr(getattr(self, "recognition_profile", None), "entry_floor", "1st")
         floor_suffix = str(
             self.project_config.app.get("alignment_known_map_suffix", entry_floor)
@@ -8955,7 +8543,7 @@ class GameMapIdentifierGUI(tk.Tk):
         locate_hotkey = configured_hotkey_display_name(self, "locate_current_floor")
         if self.last_current_roi is None or self.last_summary is None or self.last_summary.best is None:
             if not silent:
-                messagebox.showinfo("无法对齐", f"请先按 {recognize_hotkey} 识别当前地图。")
+                self._notify_user('info', "无法对齐", f"请先按 {recognize_hotkey} 识别当前地图。")
             return
         self._recognition_loop_active = False
         self._recognition_confirm_pending = False
@@ -8971,7 +8559,7 @@ class GameMapIdentifierGUI(tk.Tk):
             self.result_var.set(f"等待 {locate_hotkey} CV定位")
             self._show_active_route_layout()
             if not silent:
-                messagebox.showinfo("确认定位", prompt)
+                self._notify_user('info', "确认定位", prompt)
             self._run_initial_side_door_cv_location()
             return
         self._awaiting_unknown_anchor = True
@@ -9002,7 +8590,7 @@ class GameMapIdentifierGUI(tk.Tk):
         title = "等待定位"
         self.cheatsheet.show_message(prompt, title=title)
         if not silent:
-            messagebox.showinfo("确认定位", prompt)
+            self._notify_user('info', "确认定位", prompt)
 
     def _run_initial_side_door_cv_location(self) -> None:
         self._first_floor_side_door_constraint_active = True
@@ -9041,14 +8629,17 @@ class GameMapIdentifierGUI(tk.Tk):
             overlay_alpha=float(app.get("alignment_overlay_alpha", 0.45)),
         )
         self.last_alignment_result = result
-        debug_dir = ensure_dir(self.project_config.root_dir / "assets" / "debug" / "alignment_preview")
+        debug_dir = debug_output_dir(self.project_config.app, self.project_config.root_dir / "assets" / "debug" / "alignment_preview")
         ts = timestamp()
         overlay_path = debug_dir / f"{ts}_{self._pending_alignment_map_id}_overlay.png"
         diff_path = debug_dir / f"{ts}_{self._pending_alignment_map_id}_diff.png"
         heatmap_path = debug_dir / f"{ts}_{self._pending_alignment_map_id}_heatmap.png"
-        imwrite_unicode(overlay_path, result.overlay)
-        imwrite_unicode(diff_path, result.diff)
-        imwrite_unicode(heatmap_path, result.heatmap)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(overlay_path, result.overlay)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(diff_path, result.diff)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(heatmap_path, result.heatmap)
         self._confirmed_alignment_map_id = self._pending_alignment_map_id
         self._active_floor_suffix = "1st"
         transform = result.transform
@@ -9153,7 +8744,7 @@ class GameMapIdentifierGUI(tk.Tk):
         self.raw_panel.set_image(capture.image)
         self.roi_panel.set_image(alignment_roi)
         self._set_main_alignment_preview(alignment_roi)
-        debug_dir = ensure_dir(self.project_config.root_dir / "assets" / "debug" / "alignment_preview")
+        debug_dir = debug_output_dir(self.project_config.app, self.project_config.root_dir / "assets" / "debug" / "alignment_preview")
         self._render_player_location(self.last_alignment_result, alignment_roi, debug_dir, fallback_image=self.last_alignment_result.diff)
 
     def relocate_player_marker_auto_floor(self) -> None:
@@ -9169,6 +8760,7 @@ class GameMapIdentifierGUI(tk.Tk):
             raise RuntimeError("自动楼层定位当前仅支持 CV 结构匹配模式")
 
         first_floor_constraint_was_active = self._first_floor_side_door_constraint_active
+        self._last_auto_floor_detection = None
         try:
             self._capture_and_run_semantic_cv_location(None)
             detected_floor = self._active_floor_suffix
@@ -9193,8 +8785,23 @@ class GameMapIdentifierGUI(tk.Tk):
                 active_layout=self._active_route_layout_id(),
             )
             LOGGER.exception("automatic-floor CV location failed")
-            self.status_var.set(f"自动楼层 CV 定位失败：{exc}")
-            self.cheatsheet.show_message(f"自动楼层 CV 定位失败\n{exc}", title="定位失败")
+            detected_floor = getattr(self, "_active_floor_suffix", None)
+            floor_was_identified = (
+                isinstance(getattr(self, "_last_auto_floor_detection", None), str)
+                and self._last_auto_floor_detection in set(self.recognition_profile.floors)
+            )
+            if floor_was_identified:
+                detected_floor = self._last_auto_floor_detection
+                floor_label = {"b1": "地下室", "1st": "一楼", "2nd": "二楼"}.get(
+                    str(detected_floor),
+                    str(detected_floor),
+                )
+                message = f"已识别当前楼层为{floor_label}，但该楼层 CV 定位失败\n{exc}"
+                self.status_var.set(f"{floor_label}已识别，但 CV 定位失败：{exc}")
+                self.cheatsheet.show_message(message, title="楼层已识别，定位失败")
+            else:
+                self.status_var.set(f"自动楼层识别失败：{exc}")
+                self.cheatsheet.show_message(f"自动楼层识别失败\n{exc}", title="楼层识别失败")
         finally:
             if first_floor_constraint_was_active and self._active_floor_suffix == "1st":
                 self._first_floor_side_door_constraint_active = False
@@ -9207,6 +8814,37 @@ class GameMapIdentifierGUI(tk.Tk):
 
     def _capture_alignment_roi(self, message: str) -> tuple[CaptureInfo, np.ndarray]:
         app = self.project_config.app
+        replay_provider = getattr(self, "_replay_alignment_roi_provider", None)
+        if callable(replay_provider):
+            replay_image = replay_provider()
+            if not isinstance(replay_image, np.ndarray) or replay_image.ndim != 3 or replay_image.size == 0:
+                raise CaptureError("模拟回放 ROI 无法读取")
+            height, width = replay_image.shape[:2]
+            origin_provider = getattr(self, "_replay_alignment_screen_origin_provider", None)
+            origin = origin_provider() if callable(origin_provider) else None
+            if isinstance(origin, (list, tuple)) and len(origin) >= 2:
+                screen_x, screen_y = int(origin[0]), int(origin[1])
+            else:
+                configured_roi = app.get("alignment_screen_capture_roi")
+                if isinstance(configured_roi, (list, tuple)) and len(configured_roi) == 4:
+                    screen_x, screen_y = int(configured_roi[0]), int(configured_roi[1])
+                else:
+                    screen_x, screen_y = 830, 41
+            capture = CaptureInfo(
+                image=replay_image,
+                roi=(screen_x, screen_y, int(width), int(height)),
+                mode="replay_sample",
+                message=message,
+                target_size=(int(width), int(height)),
+                reference_size=(int(width), int(height)),
+            )
+            self.last_alignment_capture = capture
+            self.last_alignment_roi = replay_image
+            self._last_alignment_map_screen_roi = (screen_x, screen_y, int(width), int(height))
+            self.raw_panel.set_image(replay_image)
+            self.roi_panel.set_image(replay_image)
+            self._set_main_alignment_preview(replay_image)
+            return capture, replay_image
         capture_key = str(app.get("alignment_screen_capture_roi_key", "alignment_screen_capture_roi"))
         map_roi_key = str(app.get("alignment_map_roi_key", "alignment_map_roi"))
         capture, alignment_roi, scaled_map_roi = capture_location_roi(
@@ -9290,6 +8928,10 @@ class GameMapIdentifierGUI(tk.Tk):
 
     def _stop_semantic_cv_worker(self) -> None:
         worker = self._semantic_cv_worker
+        pool = getattr(self, "_semantic_cv_shared_images", None)
+        self._semantic_cv_shared_images = None
+        if pool is not None:
+            pool.close()
         self._semantic_cv_worker = None
         self._semantic_cv_worker_warmup_pending = False
         if worker is None:
@@ -9343,8 +8985,13 @@ class GameMapIdentifierGUI(tk.Tk):
         worker_env = os.environ.copy()
         worker_env["PYTHONUTF8"] = "1"
         worker_env["PYTHONIOENCODING"] = "utf-8"
+        worker_env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
         try:
-            worker_stderr = diagnostic_path("cv_worker_stderr.log").open("a", encoding="utf-8", buffering=1)
+            worker_stderr = (
+                diagnostic_path("cv_worker_stderr.log").open("a", encoding="utf-8", buffering=1)
+                if debug_artifacts_enabled(self.project_config.app)
+                else open(os.devnull, "w", encoding="utf-8")
+            )
             self._semantic_cv_worker_stderr_file = worker_stderr
             worker = subprocess.Popen(
                 self._semantic_cv_worker_command(localizer_root),
@@ -9432,7 +9079,15 @@ class GameMapIdentifierGUI(tk.Tk):
         if not isinstance(response, dict):
             raise RuntimeError("CV定位工作进程返回格式无效")
         if not bool(response.get("ok", False)):
-            raise RuntimeError(str(response.get("error", "CV定位工作进程失败")))
+            error_text = str(response.get("error", "CV定位工作进程失败"))
+            traceback_text = str(response.get("traceback", "")).strip()
+            diagnostic_event(
+                "cv_worker_response_error",
+                worker_pid=getattr(worker, "pid", None),
+                error=error_text,
+                traceback=traceback_text[-4000:] if traceback_text else None,
+            )
+            raise RuntimeError(error_text)
         return response
 
     def _run_semantic_cv_worker(
@@ -9447,92 +9102,84 @@ class GameMapIdentifierGUI(tk.Tk):
         worker = self._start_semantic_cv_worker(localizer_root)
         if worker is None:
             return None
-        image = np.ascontiguousarray(image_data)
-        image_memory = shared_memory.SharedMemory(create=True, size=image.nbytes)
-        np.ndarray(image.shape, dtype=image.dtype, buffer=image_memory.buf)[:] = image
-        try:
-            if self._semantic_cv_worker_warmup_pending:
-                self._semantic_cv_worker_response(worker)
-                self._semantic_cv_worker_warmup_pending = False
-            if worker.stdin is None:
-                raise RuntimeError("CV定位工作进程没有标准输入通道")
-            worker.stdin.write(
-                json.dumps(
-                    {
-                        "operation": "localize",
-                        "config_data": config_data,
-                        "image_shared_memory": {
-                            "name": image_memory.name,
-                            "shape": list(image.shape),
-                            "dtype": image.dtype.str,
-                            "nbytes": image.nbytes,
-                        },
-                        "map_id": map_id,
-                        "write_result": bool(
-                            config_data.get("save_debug_images", False)
-                            or config_data.get("save_full_debug_images", False)
-                        ),
-                        "wait_for_alignment_visible_ack": True,
-                    },
-                    ensure_ascii=True,
-                )
-                + "\n"
-            )
-            worker.stdin.flush()
-            response = self._semantic_cv_worker_response(worker)
-            while str(response.get("phase", "")) != "complete":
-                diagnostic_event(
-                    "cv_worker_phase_received",
-                    map_id=map_id,
-                    phase=response.get("phase"),
-                    worker_pid=getattr(worker, "pid", None),
-                )
-                if structure_callback is not None:
-                    structure_callback(response)
-                if str(response.get("phase", "")) == "aligned":
-                    if worker.stdin is None:
-                        raise RuntimeError("CV localizer worker stdin closed before alignment acknowledgement")
-                    worker.stdin.write(
-                        json.dumps({"operation": "alignment_visible"}, ensure_ascii=True) + "\n"
-                    )
-                    worker.stdin.flush()
-                response = self._semantic_cv_worker_response(worker)
-            diagnostic_event("cv_worker_complete", map_id=map_id, worker_pid=getattr(worker, "pid", None))
-            return response
-        except Exception as exc:
-            diagnostic_event(
-                "cv_worker_failed",
-                map_id=map_id,
-                worker_pid=getattr(worker, "pid", None),
-                exception_type=type(exc).__name__,
-                exception=repr(exc),
-            )
-            LOGGER.warning("persistent CV localizer failed", exc_info=True)
-            self._stop_semantic_cv_worker()
-            if isinstance(exc, SemanticCVSearchCancelled) or bool(
-                getattr(self, "_scale_search_cancel_requested", False)
-            ):
-                raise SemanticCVSearchCancelled(str(exc)) from exc
-            self._scale_search_active = False
-            self._active_scale_search_return_content = None
-            self._active_scale_search_map_id = None
-            self._active_scale_search_floor = None
-            if bool(
-                self.project_config.app.get(
-                    "semantic_cv_require_alignment_visible_before_player_detection",
-                    True,
-                )
-            ):
-                raise RuntimeError(
-                    "CV localizer worker failed before the aligned-overlay/player-detection handshake completed"
-                )
-            return None
-        finally:
-            image_memory.close()
+        pool = getattr(self, "_semantic_cv_shared_images", None)
+        if pool is None:
+            pool = SharedImageBuffer()
+            self._semantic_cv_shared_images = pool
+        with pool.image(image_data) as (_image_memory, image_spec):
             try:
-                image_memory.unlink()
-            except FileNotFoundError:
-                pass
+                if self._semantic_cv_worker_warmup_pending:
+                    self._semantic_cv_worker_response(worker)
+                    self._semantic_cv_worker_warmup_pending = False
+                if worker.stdin is None:
+                    raise RuntimeError("CV定位工作进程没有标准输入通道")
+                worker.stdin.write(
+                    json.dumps(
+                        {
+                            "operation": "localize",
+                            "config_data": config_data,
+                            "image_shared_memory": image_spec,
+                            "map_id": map_id,
+                            "write_result": bool(
+                                config_data.get("save_debug_images", False)
+                                or config_data.get("save_full_debug_images", False)
+                            ),
+                            "wait_for_alignment_visible_ack": True,
+                        },
+                        ensure_ascii=True,
+                    )
+                    + "\n"
+                )
+                worker.stdin.flush()
+                response = self._semantic_cv_worker_response(worker)
+                while str(response.get("phase", "")) != "complete":
+                    diagnostic_event(
+                        "cv_worker_phase_received",
+                        map_id=map_id,
+                        phase=response.get("phase"),
+                        worker_pid=getattr(worker, "pid", None),
+                    )
+                    if structure_callback is not None:
+                        structure_callback(response)
+                    if str(response.get("phase", "")) == "aligned":
+                        if worker.stdin is None:
+                            raise RuntimeError("CV localizer worker stdin closed before alignment acknowledgement")
+                        worker.stdin.write(
+                            json.dumps({"operation": "alignment_visible"}, ensure_ascii=True) + "\n"
+                        )
+                        worker.stdin.flush()
+                    response = self._semantic_cv_worker_response(worker)
+                diagnostic_event("cv_worker_complete", map_id=map_id, worker_pid=getattr(worker, "pid", None))
+                return response
+            except Exception as exc:
+                diagnostic_event(
+                    "cv_worker_failed",
+                    map_id=map_id,
+                    worker_pid=getattr(worker, "pid", None),
+                    exception_type=type(exc).__name__,
+                    exception=repr(exc),
+                )
+                LOGGER.warning("persistent CV localizer failed", exc_info=True)
+                self._stop_semantic_cv_worker()
+                if isinstance(exc, SemanticCVSearchCancelled) or bool(
+                    getattr(self, "_scale_search_cancel_requested", False)
+                ):
+                    raise SemanticCVSearchCancelled(str(exc)) from exc
+                self._scale_search_active = False
+                self._active_scale_search_return_content = None
+                self._active_scale_search_map_id = None
+                self._active_scale_search_floor = None
+                if bool(
+                    self.project_config.app.get(
+                        "semantic_cv_require_alignment_visible_before_player_detection",
+                        True,
+                    )
+                ):
+                    raise RuntimeError(
+                        "CV localizer worker failed before the aligned-overlay/player-detection "
+                        f"handshake completed: {exc}"
+                    ) from exc
+                return None
 
     def _prewarm_semantic_cv_worker(self) -> None:
         try:
@@ -9544,6 +9191,7 @@ class GameMapIdentifierGUI(tk.Tk):
 
     def _shutdown_application(self) -> None:
         diagnostic_event("application_shutdown_requested")
+        if hasattr(self,'_phosphorosis'):self._phosphorosis.close()
         self._stop_semantic_cv_worker()
         self.route_overlay.destroy()
         self.destroy()
@@ -9603,6 +9251,8 @@ class GameMapIdentifierGUI(tk.Tk):
         map_id: str,
         route_size: Optional[tuple[int, int]] = None,
     ) -> Optional[np.ndarray]:
+        if nightmare_clean_template_only(self.project_config.app, map_id):
+            return np.float32([[1, 0, 0], [0, 1, 0]])
         base = base_map_id_from_alignment(map_id)
         if self._uses_versioned_route_for_map(map_id):
             nightmare_version = nightmare_route_map_version(self.project_config.app)
@@ -9759,11 +9409,24 @@ class GameMapIdentifierGUI(tk.Tk):
         )
         return resolve_config_path(self.project_config.root_dir, str(configured))
 
-    def _nightmare_route_affine_record(self, map_id: str) -> Optional[dict[str, Any]]:
+    def _nightmare_route_affine_record(
+        self,
+        map_id: str,
+        *,
+        version_override: Optional[str] = None,
+    ) -> Optional[dict[str, Any]]:
         base = base_map_id_from_alignment(map_id)
-        if not base.startswith("nightmare_") or not nightmare_route_map_enabled(self.project_config.app):
+        if nightmare_clean_template_only(self.project_config.app, map_id):
             return None
-        version = nightmare_route_map_version(self.project_config.app)
+        if not base.startswith("nightmare_"):
+            return None
+        if version_override is None and not nightmare_route_map_enabled(self.project_config.app):
+            return None
+        version = (
+            str(version_override).strip().lower()
+            if version_override is not None
+            else nightmare_route_map_version(self.project_config.app)
+        )
         if version == "lianghapi":
             key, default = "nightmare_lianghapi_route_affine_path", "config/nightmare_lianghapi_route_map_affines.json"
         elif nightmare_zhanshi_route_variant(self.project_config.app) == "full_coffin":
@@ -9778,6 +9441,44 @@ class GameMapIdentifierGUI(tk.Tk):
             return item if isinstance(item, dict) else None
         except (OSError, TypeError, ValueError, json.JSONDecodeError):
             return None
+
+    def _route_overlay_affine_record(self, map_id: str) -> Optional[dict[str, Any]]:
+        """Return the transform used by the on-screen route overlay.
+
+        The Nightmare clean-template setting controls the cheatsheet source,
+        but it must not disable the separately calibrated route canvas used by
+        the overlay.  Keep the fallback local to the overlay path so the
+        cheatsheet and matching configuration retain their existing meaning.
+        """
+        from .custom_routes import legacy as custom_legacy
+        custom=custom_legacy(self.project_config.root_dir,map_id,'overlay')
+        if custom:
+            return {'matrix':custom['matrix'],'route_image':str(custom['path']),'overlay_image':str(custom['path'])}
+        base = base_map_id_from_alignment(map_id)
+        if base.startswith("nightmare_"):
+            record = self._nightmare_route_affine_record(map_id)
+            if record is not None:
+                return record
+            if nightmare_route_map_version(self.project_config.app) == "clean_template":
+                return self._nightmare_route_affine_record(
+                    map_id,
+                    version_override="lianghapi",
+                )
+            return None
+        return self._route_affine_record(map_id)
+
+    def _resolve_route_overlay_template_path(self, map_id: str) -> Optional[Path]:
+        """Resolve the image paired with the overlay transform record."""
+        record = self._route_overlay_affine_record(map_id)
+        if isinstance(record, Mapping):
+            # A background-keyed display copy shares the calibrated canvas.
+            # Cheatsheets continue to use the visually approved route_image.
+            configured = record.get("overlay_image") or record.get("route_image")
+            if configured:
+                path = resolve_config_path(self.project_config.root_dir, str(configured))
+                if path.exists():
+                    return path
+        return self._resolve_route_template_path(map_id)
 
     def _route_affine_record(self, map_id: str) -> Optional[dict[str, Any]]:
         """Load the active versioned route-transform record for either difficulty profile."""
@@ -9815,14 +9516,19 @@ class GameMapIdentifierGUI(tk.Tk):
         if match is None or floor_suffix not in {"b1", "1st", "2nd"}:
             return None
         number = int(match.group(1))
-        source_number = 14 if number == 13 else number
         root = self._nightmare_clean_template_root()
-        directories = [root / f"{source_number}_TBD", root / str(source_number)]
+        directories = [root / str(number), root / f"{number}_TBD"]
         patterns = {
             "b1": (r"^负一楼$", r"^f-?1$", r"^b1$"),
             "1st": (r"^1楼$", r"^f1$", r".*1楼$"),
             "2nd": (r"^2楼$", r"^f2$", r".*2楼$"),
         }
+        # The canonical clean-template store uses flat nightmare_<n>_<floor>.png names.
+        for stem in (f"nightmare_{number:02d}_{floor_suffix}", f"nightmare_{number}_{floor_suffix}"):
+            for extension in (".png", ".jpg", ".jpeg"):
+                path = root / f"{stem}{extension}"
+                if path.exists():
+                    return path
         for directory in directories:
             if not directory.exists():
                 continue
@@ -9846,7 +9552,7 @@ class GameMapIdentifierGUI(tk.Tk):
         *,
         current_image: Optional[np.ndarray] = None,
     ) -> Optional[np.ndarray]:
-        if nightmare_three_cheatsheet_enabled(self.project_config.app):
+        if nightmare_three_cheatsheet_for_map(self.project_config.app, map_id):
             images: list[tuple[str, np.ndarray]] = []
             for suffix, label in (("b1", "B1"), ("1st", "1F"), ("2nd", "2F")):
                 image = current_image if suffix == floor_suffix and current_image is not None else None
@@ -9866,6 +9572,9 @@ class GameMapIdentifierGUI(tk.Tk):
     def _resolve_route_template_path(self, map_id: str) -> Optional[Path]:
         base = base_map_id_from_alignment(map_id)
         if base.startswith("nightmare_"):
+            if nightmare_clean_template_only(self.project_config.app, map_id):
+                floor_suffix = "b1" if map_id.endswith("_b1") else "2nd" if map_id.endswith("_2nd") else "1st"
+                return self._resolve_nightmare_clean_template_path(map_id, floor_suffix)
             version = nightmare_route_map_version(self.project_config.app)
             if version in {"zhanshi", "lianghapi"}:
                 match = re.fullmatch(r"nightmare_(\d+)", base)
@@ -9906,6 +9615,65 @@ class GameMapIdentifierGUI(tk.Tk):
         except Exception:
             return 0.0, 0.0
 
+    def _semantic_cv_overlay_reference_normalization(
+        self,
+        *,
+        result_data: dict,
+        processed_dir: Path,
+        raw_roi_size: tuple[int, int],
+        best_scale: float,
+    ) -> tuple[Optional[dict[str, Any]], str]:
+        def valid_normalization(value: object) -> Optional[dict[str, Any]]:
+            if not isinstance(value, Mapping):
+                return None
+            raw_to_reference = value.get("raw_to_reference_scale")
+            if not isinstance(raw_to_reference, (list, tuple)) or len(raw_to_reference) < 2:
+                return None
+            try:
+                scale_x = float(raw_to_reference[0])
+                scale_y = float(raw_to_reference[1])
+            except (TypeError, ValueError):
+                return None
+            if not np.isfinite([scale_x, scale_y]).all() or min(scale_x, scale_y) <= 0:
+                return None
+            normalized = dict(value)
+            normalized["raw_to_reference_scale"] = [scale_x, scale_y]
+            return normalized
+
+        direct = valid_normalization(result_data.get("reference_roi_normalization"))
+        if direct is not None:
+            return direct, "result"
+
+        config_path = processed_dir / "config_runtime.json"
+        try:
+            runtime = json.loads(config_path.read_text(encoding="utf-8-sig"))
+        except (OSError, TypeError, ValueError, json.JSONDecodeError):
+            runtime = None
+        if isinstance(runtime, dict):
+            scale_runtime = runtime.get("scale_runtime")
+            if isinstance(scale_runtime, Mapping):
+                configured = valid_normalization(scale_runtime.get("reference_roi_normalization"))
+                if configured is not None:
+                    return configured, "config_runtime"
+            map_roi = runtime.get("map_roi")
+            reference_size = semantic_cv_reference_map_roi_size(self._scale_storage_app_config())
+            if (
+                reference_size is not None
+                and isinstance(map_roi, list)
+                and len(map_roi) >= 4
+                and int(map_roi[2]) == int(reference_size[0])
+                and int(map_roi[3]) == int(reference_size[1])
+                and tuple(int(value) for value in raw_roi_size) != tuple(int(value) for value in reference_size)
+            ):
+                inferred = semantic_cv_reference_roi_normalization(
+                    self._scale_storage_app_config(),
+                    raw_roi_size,
+                    best_scale,
+                )
+                if inferred is not None:
+                    return inferred, "config_runtime_map_roi"
+        return None, "none"
+
     def _route_map_coordinate_override(self, map_id: str) -> Optional[dict]:
         configured = self.project_config.app.get("route_map_coordinate_overrides")
         if not configured:
@@ -9931,7 +9699,8 @@ class GameMapIdentifierGUI(tk.Tk):
         locate_w, locate_h = locate_size
         route_w, route_h = route_size
         override = self._route_map_coordinate_override(map_id)
-        route_record = self._route_affine_record(map_id)
+        route_record_loader = getattr(self, "_route_overlay_affine_record", None)
+        route_record = route_record_loader(map_id) if callable(route_record_loader) else None
         piecewise = route_record.get("piecewise") if isinstance(route_record, dict) else None
         if isinstance(piecewise, Mapping):
             try:
@@ -9989,6 +9758,20 @@ class GameMapIdentifierGUI(tk.Tk):
         cached = affine_cache.get(cache_key)
         if cached is not None:
             return cached.copy()
+        route_record_loader = getattr(self, "_route_overlay_affine_record", None)
+        route_record = route_record_loader(map_id) if callable(route_record_loader) else None
+        if isinstance(route_record, Mapping):
+            try:
+                configured_matrix = np.asarray(route_record.get("matrix"), dtype=np.float32)
+            except (TypeError, ValueError):
+                configured_matrix = None
+            if (
+                configured_matrix is not None
+                and configured_matrix.shape == (2, 3)
+                and np.isfinite(configured_matrix).all()
+            ):
+                affine_cache[cache_key] = configured_matrix
+                return configured_matrix.copy()
         affine_matrix = self._new_layout_route_affine_matrix(map_id, route_size)
         if affine_matrix is not None:
             result = np.asarray(affine_matrix, dtype=np.float32)
@@ -10081,7 +9864,19 @@ class GameMapIdentifierGUI(tk.Tk):
         filtered_players: dict[str, tuple[tuple[float, float], str, tuple[int, int, int]]],
         output_path: Optional[Path],
     ) -> Optional[tuple[np.ndarray, str]]:
-        route_path = self._resolve_route_template_path(map_id)
+        from .custom_routes import legacy as custom_legacy
+        custom=custom_legacy(self.project_config.root_dir,map_id,'sheet')
+        if custom:
+            out=imread_unicode(custom['path'])
+            if out is not None:
+                out=out.copy()
+                players=[(pid,point,color) for pid,(point,floor,color) in filtered_players.items() if floor==floor_suffix]
+                if not filtered_players:players=self._semantic_cv_players(result_data)
+                for pid,point,color in players:
+                    self._draw_semantic_cv_player(out,point,pid,color,marker_scale=semantic_cv_player_marker_scale(self.project_config.app,(out.shape[1],out.shape[0])))
+                return out,custom['name']+' · '+map_id
+        custom_ghost=custom_legacy(self.project_config.root_dir,map_id,'overlay')
+        route_path = self._resolve_route_template_path(map_id) if custom_ghost else self._resolve_route_overlay_template_path(map_id)
         processed_template_path = processed_dir / map_id / "image.png"
         if route_path is None or not processed_template_path.exists():
             return None
@@ -10095,6 +9890,11 @@ class GameMapIdentifierGUI(tk.Tk):
             return None
 
         def map_point(point: tuple[float, float]) -> tuple[float, float]:
+            if custom_ghost:
+                record=self._nightmare_route_affine_record(map_id)
+                if record is not None:
+                    matrix=np.asarray(record['matrix'],float)
+                    return tuple(matrix @ np.array([*point,1.]))
             return self._map_clean_template_point_to_route(
                 point,
                 map_id=map_id,
@@ -10124,7 +9924,8 @@ class GameMapIdentifierGUI(tk.Tk):
             if cropped is not None:
                 return cropped, f"{map_id}  单图"
         if output_path is not None:
-            imwrite_unicode(output_path, out)
+            if debug_artifacts_enabled(self.project_config.app):
+                imwrite_unicode(output_path, out)
         return out, "  ".join(label_parts)
 
     def _make_lianghapi_dual_route_sheet(
@@ -10158,8 +9959,10 @@ class GameMapIdentifierGUI(tk.Tk):
         result_data: dict,
         processed_dir: Path,
         output_path: Path,
+        phase: str = "final",
     ) -> bool:
         """Warp the route map into the captured game-map ROI."""
+        render_phase = str(phase).strip() or "final"
         request_id = self._active_route_overlay_request_id
         if request_id is not None and request_id <= self._cancelled_route_overlay_request_id:
             self.route_overlay.hide()
@@ -10168,14 +9971,25 @@ class GameMapIdentifierGUI(tk.Tk):
             self.route_overlay.hide()
             return False
         screen_roi = self._last_alignment_map_screen_roi
+        mapping_mode = str(result_data.get("mapping_mode", "scale")).strip().lower() if isinstance(result_data, dict) else "scale"
         best_position = result_data.get("best_position") if isinstance(result_data, dict) else None
         best_scale = result_data.get("best_scale") if isinstance(result_data, dict) else None
         observation_bbox = result_data.get("observation_bbox") if isinstance(result_data, dict) else None
-        if (
-            screen_roi is None
-            or not isinstance(best_position, list)
-            or len(best_position) < 2
-            or not isinstance(best_scale, (int, float))
+        affine_matrix = None
+        if mapping_mode == "affine":
+            try:
+                candidate_matrix = np.asarray(result_data.get("roi_to_template_affine"), dtype=np.float32)
+            except (TypeError, ValueError):
+                candidate_matrix = None
+            if candidate_matrix is not None and candidate_matrix.shape == (2, 3) and np.isfinite(candidate_matrix).all():
+                affine_matrix = candidate_matrix
+        if screen_roi is None or (
+            affine_matrix is None
+            and (
+                not isinstance(best_position, list)
+                or len(best_position) < 2
+                or not isinstance(best_scale, (int, float))
+            )
         ):
             return False
         observation_offset = (0.0, 0.0)
@@ -10184,9 +9998,14 @@ class GameMapIdentifierGUI(tk.Tk):
                 observation_offset = (float(observation_bbox[0]), float(observation_bbox[1]))
             except (TypeError, ValueError):
                 pass
+        if isinstance(observation_bbox, list) and len(observation_bbox) >= 2:
+            try:
+                observation_offset = (float(observation_bbox[0]), float(observation_bbox[1]))
+            except (TypeError, ValueError):
+                pass
         floor_suffix = "b1" if map_id.endswith("_b1") else "2nd" if map_id.endswith("_2nd") else "1st"
         full_template_path = resolve_floor_template_path(self.project_config.app, map_id, floor_suffix)
-        route_path = self._resolve_route_template_path(map_id)
+        route_path = self._resolve_route_overlay_template_path(map_id)
         if full_template_path is None or route_path is None:
             return False
         full_template_image = self._semantic_cv_cached_image(full_template_path)
@@ -10199,7 +10018,7 @@ class GameMapIdentifierGUI(tk.Tk):
         if min(template_w, template_h, route_w, route_h, screen_w, screen_h) <= 0:
             return False
 
-        route_record = self._route_affine_record(map_id)
+        route_record = self._route_overlay_affine_record(map_id)
         piecewise = route_record.get("piecewise") if isinstance(route_record, dict) else None
         regions = route_record.get("regions") if isinstance(route_record, dict) else None
         if isinstance(piecewise, Mapping):
@@ -10244,19 +10063,56 @@ class GameMapIdentifierGUI(tk.Tk):
                 locate_size=(template_w, template_h),
                 route_size=(route_w, route_h),
             )
+        # A combined sheet is useful in the cheatsheet, but adjacent floors
+        # must never leak into the game overlay. Native rebuilt assets declare
+        # an exact floor rectangle in the same canvas as their affine matrix.
+        overlay_floor_key = None
+        floor_rect = route_record.get("overlay_floor_crop_rect") if isinstance(route_record, Mapping) else None
+        if isinstance(floor_rect, list) and len(floor_rect) == 4:
+            fx, fy, fw, fh = (int(value) for value in floor_rect)
+            if fx < 0 or fy < 0 or fw <= 0 or fh <= 0 or fx + fw > route_w or fy + fh > route_h:
+                LOGGER.error("invalid overlay floor rectangle for %s", map_id)
+                return False
+            route_image = route_image[fy:fy + fh, fx:fx + fw]
+            route_w, route_h = fw, fh
+            template_to_route = np.asarray(template_to_route, dtype=np.float32).copy()
+            template_to_route[:, 2] -= np.float32([fx, fy])
+            overlay_floor_key = f"floor:{map_id}:{fx},{fy},{fw},{fh}:{route_path.resolve()}"
         crop_x, crop_y = self._semantic_cv_crop_offset(processed_dir, map_id)
-        normalization = result_data.get("reference_roi_normalization") if isinstance(result_data, dict) else None
-        raw_to_reference_scale = (
-            normalization.get("raw_to_reference_scale") if isinstance(normalization, dict) else None
-        )
-        if isinstance(raw_to_reference_scale, (list, tuple)) and len(raw_to_reference_scale) >= 2:
+        normalization = None
+        normalization_source = "none"
+        if affine_matrix is not None:
+            input_size = result_data.get("roi_to_template_affine_source_size")
+            try:
+                input_w, input_h = int(input_size[0]), int(input_size[1])
+            except (TypeError, ValueError, IndexError):
+                input_w, input_h = int(screen_w), int(screen_h)
+            raw_to_input = np.float32(
+                [
+                    [input_w / max(1.0, float(screen_w)), 0.0, 0.0],
+                    [0.0, input_h / max(1.0, float(screen_h)), 0.0],
+                    [0.0, 0.0, 1.0],
+                ]
+            )
+            affine_3x3 = np.vstack((affine_matrix, np.float32([0.0, 0.0, 1.0])))
+            dynamic_roi_to_template = (affine_3x3 @ raw_to_input)[:2].astype(np.float32)
+            normalization_source = "affine"
+        else:
+            normalization, normalization_source = self._semantic_cv_overlay_reference_normalization(
+                result_data=result_data,
+                processed_dir=processed_dir,
+                raw_roi_size=(int(screen_w), int(screen_h)),
+                best_scale=float(best_scale),
+            )
+        raw_to_reference_scale = normalization.get("raw_to_reference_scale") if normalization is not None else None
+        if affine_matrix is None and isinstance(raw_to_reference_scale, (list, tuple)) and len(raw_to_reference_scale) >= 2:
             dynamic_roi_to_template = reference_normalized_roi_to_template_affine(
                 best_position_full=(float(best_position[0]) + crop_x, float(best_position[1]) + crop_y),
                 best_scale=float(best_scale),
                 raw_to_reference_scale=(float(raw_to_reference_scale[0]), float(raw_to_reference_scale[1])),
                 observation_offset=observation_offset,
             )
-        else:
+        elif affine_matrix is None:
             template_to_roi = route_to_screen_roi_affine(
                 best_position=(float(best_position[0]) + crop_x, float(best_position[1]) + crop_y),
                 best_scale=float(best_scale),
@@ -10274,6 +10130,7 @@ class GameMapIdentifierGUI(tk.Tk):
             min(64, int(self.project_config.app.get("route_overlay_black_transparent_threshold", 16))),
         )
         crop_key = (
+            overlay_floor_key if overlay_floor_key is not None else
             f"piecewise:{route_path.resolve()}"
             if isinstance(piecewise, Mapping)
             else f"regions:{route_path.resolve()}" if isinstance(regions, list) and regions else str(route_path.resolve()),
@@ -10285,18 +10142,33 @@ class GameMapIdentifierGUI(tk.Tk):
                 route_image,
                 black_threshold=threshold,
             )
-            cropped_route = (cv2.cvtColor(cropped_image, cv2.COLOR_BGR2RGB), cropped_offset)
+            route_rgb = cv2.cvtColor(cropped_image, cv2.COLOR_BGR2RGB)
+            route_rgb.setflags(write=False)
+            cropped_route = (route_rgb, cropped_offset)
             self._semantic_cv_route_crop_cache[crop_key] = cropped_route
         route_content, (route_offset_x, route_offset_y) = cropped_route
         cropped_source_to_roi = np.float32(source_to_roi).copy()
         cropped_source_to_roi[:, 2] += cropped_source_to_roi[:, :2] @ np.float32(
             [route_offset_x, route_offset_y]
         )
-        overlay_image, visible_roi = warp_route_overlay_visible_region(
-            route_content,
-            cropped_source_to_roi,
-            (screen_w, screen_h),
-        )
+        warp_key = (cropped_source_to_roi.tobytes(), int(screen_w), int(screen_h))
+        cached_warp = getattr(self, "_semantic_cv_last_route_warp", None)
+        if (not route_content.flags.writeable and cached_warp is not None
+                and cached_warp[0] is route_content and cached_warp[1] == warp_key):
+            overlay_image, visible_roi = cached_warp[2], cached_warp[3]
+        else:
+            overlay_image, visible_roi = warp_route_overlay_visible_region(
+                route_content,
+                cropped_source_to_roi,
+                (screen_w, screen_h),
+            )
+            overlay_image.setflags(write=False)
+            # Keep only the last derived view. Final refresh still submits to
+            # the window, even when its transformation and pixels are identical.
+            self._semantic_cv_last_route_warp = (
+                (route_content, warp_key, overlay_image, visible_roi)
+                if not route_content.flags.writeable else None
+            )
         visible_x, visible_y, visible_w, visible_h = visible_roi
         if visible_w <= 0 or visible_h <= 0:
             self.route_overlay.hide()
@@ -10307,7 +10179,8 @@ class GameMapIdentifierGUI(tk.Tk):
                 overlay_image,
                 cv2.COLOR_RGB2BGR,
             )
-            imwrite_unicode(output_path, debug_image)
+            if debug_artifacts_enabled(self.project_config.app):
+                imwrite_unicode(output_path, debug_image)
         if request_id is not None and request_id <= self._cancelled_route_overlay_request_id:
             self.route_overlay.hide()
             return False
@@ -10324,6 +10197,45 @@ class GameMapIdentifierGUI(tk.Tk):
             "map_id": map_id,
             "floor_suffix": floor_suffix,
         }
+        diagnostic_event(
+            "route_overlay_rendered",
+            map_id=map_id,
+            phase=render_phase,
+            request_id=request_id,
+            best_position=[float(best_position[0]), float(best_position[1])],
+            best_scale=float(best_scale),
+            observation_bbox=(
+                [float(value) for value in observation_bbox[:4]]
+                if isinstance(observation_bbox, list) and len(observation_bbox) >= 4
+                else None
+            ),
+            screen_roi=[int(value) for value in screen_roi],
+            route_path=str(route_path),
+            route_record_type=(
+                "piecewise"
+                if isinstance(piecewise, Mapping)
+                else "regions"
+                if isinstance(regions, list) and regions
+                else "affine"
+                if isinstance(route_record, Mapping) and route_record.get("matrix") is not None
+                else "fallback"
+            ),
+            template_image_shape=[int(template_w), int(template_h)],
+            route_image_shape=[int(route_w), int(route_h)],
+            template_to_route=np.asarray(template_to_route, dtype=np.float32).tolist(),
+            reference_roi_normalization_source=normalization_source,
+            reference_roi_normalization=normalization,
+            route_crop_offset=[int(route_offset_x), int(route_offset_y)],
+            visible_roi=[int(visible_x), int(visible_y), int(visible_w), int(visible_h)],
+            submitted_screen_roi=[
+                int(screen_x + visible_x),
+                int(screen_y + visible_y),
+                int(visible_w),
+                int(visible_h),
+            ],
+            source_to_roi=np.asarray(source_to_roi, dtype=np.float32).tolist(),
+            cropped_source_to_roi=np.asarray(cropped_source_to_roi, dtype=np.float32).tolist(),
+        )
         return True
 
     def _render_semantic_cv_clean_template_map(
@@ -10363,7 +10275,8 @@ class GameMapIdentifierGUI(tk.Tk):
                 marker_scale=marker_scale,
             )
         if output_path is not None:
-            imwrite_unicode(output_path, out)
+            if debug_artifacts_enabled(self.project_config.app):
+                imwrite_unicode(output_path, out)
         return out
 
     def _semantic_cv_cached_image(self, path: Path) -> Optional[np.ndarray]:
@@ -10489,6 +10402,22 @@ class GameMapIdentifierGUI(tk.Tk):
         top_n: Optional[int] = None,
         score_power: Optional[float] = None,
     ) -> list[tuple[float, float, float, float]]:
+        if str(result_data.get("mapping_mode", "")).strip().lower() == "affine":
+            mapped = result_data.get("player_position_in_template")
+            if not isinstance(mapped, list) or len(mapped) < 2:
+                mapped = result_data.get("player_position_in_template_crop")
+            if isinstance(mapped, list) and len(mapped) >= 2:
+                try:
+                    score = float((result_data.get("top_k_candidates") or [{}])[0].get("score") or 0.0)
+                    power = float(
+                        score_power
+                        if score_power is not None
+                        else self.project_config.app.get("semantic_cv_pf_score_power", 10.0)
+                    )
+                    return [(float(mapped[0]), float(mapped[1]), 1.0, max(0.0, score) ** power)]
+                except (TypeError, ValueError, IndexError, AttributeError):
+                    return []
+            return []
         player_roi = result_data.get("player_roi")
         if not isinstance(player_roi, list) or len(player_roi) < 2:
             return []
@@ -10654,14 +10583,164 @@ class GameMapIdentifierGUI(tk.Tk):
             return []
         points: list[list[float]] = []
         for item in value:
-            if (
-                isinstance(item, list)
-                and len(item) >= 2
-                and isinstance(item[0], (int, float))
-                and isinstance(item[1], (int, float))
-            ):
-                points.append([float(item[0]), float(item[1])])
+            point, _radius = self._point_and_radius(item)
+            if point is not None:
+                points.append(point)
         return points
+
+    def _semantic_cv_side_door_entry_point_radii(self, map_id: str) -> list[float | None]:
+        base = base_map_id_from_alignment(map_id)
+        config_key = (
+            "nightmare_second_floor_side_door_entry_points_path"
+            if base.startswith("nightmare_")
+            else "side_door_entry_points_path"
+        )
+        default_path = (
+            "config/nightmare_second_floor_side_door_entry_points.json"
+            if base.startswith("nightmare_")
+            else "config/side_door_entry_points.json"
+        )
+        configured = self.project_config.app.get(config_key, default_path)
+        path = resolve_config_path(self.project_config.root_dir, str(configured))
+        if not path.exists():
+            return []
+        try:
+            with path.open("r", encoding="utf-8-sig") as f:
+                data = json.load(f)
+        except Exception:
+            LOGGER.debug("failed to load side-door entry points: %s", path, exc_info=True)
+            return []
+        if not isinstance(data, dict):
+            return []
+        maps = data.get("maps")
+        value = maps.get(base) if isinstance(maps, dict) else data.get(base)
+        if not isinstance(value, list):
+            return []
+        radii: list[float | None] = []
+        for item in value:
+            _point, radius = self._point_and_radius(item)
+            radii.append(radius)
+        return radii
+
+    def _semantic_cv_side_door_entry_regions(self, map_id: str) -> list[dict]:
+        base = base_map_id_from_alignment(map_id)
+        config_key = (
+            "nightmare_second_floor_side_door_entry_points_path"
+            if base.startswith("nightmare_")
+            else "side_door_entry_points_path"
+        )
+        default_path = (
+            "config/nightmare_second_floor_side_door_entry_points.json"
+            if base.startswith("nightmare_")
+            else "config/side_door_entry_points.json"
+        )
+        configured = self.project_config.app.get(config_key, default_path)
+        path = resolve_config_path(self.project_config.root_dir, str(configured))
+        if not path.exists():
+            return []
+        try:
+            with path.open("r", encoding="utf-8-sig") as f:
+                data = json.load(f)
+        except Exception:
+            LOGGER.debug("failed to load side-door entry regions: %s", path, exc_info=True)
+            return []
+        if not isinstance(data, dict):
+            return []
+        maps = data.get("maps")
+        value = maps.get(base) if isinstance(maps, dict) else data.get(base)
+        if not isinstance(value, list):
+            return []
+        regions: list[dict] = []
+        for item in value:
+            regions.extend(self._constraint_regions_from_entry(item))
+        return regions
+
+    def _semantic_cv_front_door_entry_points(self, map_id: str) -> list[list[float]]:
+        base = base_map_id_from_alignment(map_id)
+        if not base.startswith("nightmare_"):
+            return []
+        configured = self.project_config.app.get(
+            "nightmare_first_floor_front_door_entry_points_path",
+            "config/nightmare_first_floor_front_door_entry_points.json",
+        )
+        path = resolve_config_path(self.project_config.root_dir, str(configured))
+        if not path.exists():
+            return []
+        try:
+            with path.open("r", encoding="utf-8-sig") as f:
+                data = json.load(f)
+        except Exception:
+            LOGGER.debug("failed to load Nightmare first-floor front-door entry points: %s", path, exc_info=True)
+            return []
+        if not isinstance(data, dict):
+            return []
+        maps = data.get("maps")
+        value = maps.get(base) if isinstance(maps, dict) else data.get(base)
+        if not isinstance(value, list):
+            return []
+        points: list[list[float]] = []
+        for item in value:
+            point, _radius = self._point_and_radius(item)
+            if point is not None:
+                points.append(point)
+        return points
+
+    def _semantic_cv_front_door_entry_point_radii(self, map_id: str) -> list[float | None]:
+        base = base_map_id_from_alignment(map_id)
+        if not base.startswith("nightmare_"):
+            return []
+        configured = self.project_config.app.get(
+            "nightmare_first_floor_front_door_entry_points_path",
+            "config/nightmare_first_floor_front_door_entry_points.json",
+        )
+        path = resolve_config_path(self.project_config.root_dir, str(configured))
+        if not path.exists():
+            return []
+        try:
+            with path.open("r", encoding="utf-8-sig") as f:
+                data = json.load(f)
+        except Exception:
+            LOGGER.debug("failed to load Nightmare first-floor front-door radii: %s", path, exc_info=True)
+            return []
+        if not isinstance(data, dict):
+            return []
+        maps = data.get("maps")
+        value = maps.get(base) if isinstance(maps, dict) else data.get(base)
+        if not isinstance(value, list):
+            return []
+        radii: list[float | None] = []
+        for item in value:
+            _point, radius = self._point_and_radius(item)
+            radii.append(radius)
+        return radii
+
+    def _semantic_cv_front_door_entry_regions(self, map_id: str) -> list[dict]:
+        base = base_map_id_from_alignment(map_id)
+        if not base.startswith("nightmare_"):
+            return []
+        configured = self.project_config.app.get(
+            "nightmare_first_floor_front_door_entry_points_path",
+            "config/nightmare_first_floor_front_door_entry_points.json",
+        )
+        path = resolve_config_path(self.project_config.root_dir, str(configured))
+        if not path.exists():
+            return []
+        try:
+            with path.open("r", encoding="utf-8-sig") as f:
+                data = json.load(f)
+        except Exception:
+            LOGGER.debug("failed to load Nightmare first-floor front-door regions: %s", path, exc_info=True)
+            return []
+        if not isinstance(data, dict):
+            return []
+        maps = data.get("maps")
+        value = maps.get(base) if isinstance(maps, dict) else data.get(base)
+        if not isinstance(value, list):
+            return []
+        regions: list[dict] = []
+        for item in value:
+            regions.extend(self._constraint_regions_from_entry(item))
+        return regions
 
     def _semantic_cv_basement_tp_points(self, map_id: str) -> list[list[float]]:
         """Return the configured first-entry teleport point for a Nightmare B1 map."""
@@ -10685,16 +10764,61 @@ class GameMapIdentifierGUI(tk.Tk):
             return []
         maps = data.get("maps")
         value = maps.get(base) if isinstance(maps, dict) else data.get(base)
-        if (
-            isinstance(value, list)
-            and len(value) >= 2
-            and isinstance(value[0], (int, float))
-            and isinstance(value[1], (int, float))
-        ):
-            return [[float(value[0]), float(value[1])]]
+        point, _radius = self._point_and_radius(value)
+        if point is not None:
+            return [point]
         return []
 
-    def _semantic_cv_floor_transitions(self, map_id: str) -> list[dict]:
+    def _semantic_cv_basement_tp_point_radii(self, map_id: str) -> list[float | None]:
+        base = base_map_id_from_alignment(map_id)
+        if not base.startswith("nightmare_"):
+            return []
+        configured = self.project_config.app.get(
+            "nightmare_basement_tp_points_path",
+            "config/nightmare_basement_tp_points.json",
+        )
+        path = resolve_config_path(self.project_config.root_dir, str(configured))
+        if not path.exists():
+            return []
+        try:
+            with path.open("r", encoding="utf-8-sig") as f:
+                data = json.load(f)
+        except Exception:
+            LOGGER.debug("failed to load Nightmare basement TP points: %s", path, exc_info=True)
+            return []
+        if not isinstance(data, dict):
+            return []
+        maps = data.get("maps")
+        value = maps.get(base) if isinstance(maps, dict) else data.get(base)
+        if value is None:
+            return []
+        _point, radius = self._point_and_radius(value)
+        return [radius]
+
+    def _semantic_cv_basement_tp_point_regions(self, map_id: str) -> list[dict]:
+        base = base_map_id_from_alignment(map_id)
+        if not base.startswith("nightmare_"):
+            return []
+        configured = self.project_config.app.get(
+            "nightmare_basement_tp_points_path",
+            "config/nightmare_basement_tp_points.json",
+        )
+        path = resolve_config_path(self.project_config.root_dir, str(configured))
+        if not path.exists():
+            return []
+        try:
+            with path.open("r", encoding="utf-8-sig") as f:
+                data = json.load(f)
+        except Exception:
+            LOGGER.debug("failed to load Nightmare basement TP regions: %s", path, exc_info=True)
+            return []
+        if not isinstance(data, dict):
+            return []
+        maps = data.get("maps")
+        value = maps.get(base) if isinstance(maps, dict) else data.get(base)
+        return self._constraint_regions_from_entry(value)
+
+    def _semantic_cv_floor_transitions(self, map_id: str, transition_key: Optional[str] = None) -> list[dict]:
         base = base_map_id_from_alignment(map_id)
         config_key = "nightmare_floor_transition_links_path" if base.startswith("nightmare_") else "floor_transition_links_path"
         default_path = "config/nightmare_floor_transition_links.json" if base.startswith("nightmare_") else "config/floor_transition_links.json"
@@ -10716,8 +10840,15 @@ class GameMapIdentifierGUI(tk.Tk):
         else:
             value = data.get(base) or data.get(map_id)
         if isinstance(value, list):
+            if transition_key is not None and transition_key not in {"1st_2nd", "2nd_1st"}:
+                return []
             return value
         if isinstance(value, dict):
+            if transition_key is not None:
+                links = value.get(transition_key)
+                if isinstance(links, list):
+                    return [item for item in links if isinstance(item, dict)]
+                return []
             combined: list[dict] = []
             for key in ("b1_1st", "1st_2nd"):
                 links = value.get(key)
@@ -10725,6 +10856,23 @@ class GameMapIdentifierGUI(tk.Tk):
                     combined.extend(item for item in links if isinstance(item, dict))
             return combined
         return []
+
+    def _semantic_cv_floor_transition_points_and_radii(self, map_id: str, floor: str) -> tuple[list[list[float]], list[float | None]]:
+        points: list[list[float]] = []
+        radii: list[float | None] = []
+        for item in self._semantic_cv_floor_transitions(map_id):
+            point, radius = self._transition_endpoint_point_and_radius(item, floor)
+            if point is None:
+                continue
+            points.append(point)
+            radii.append(radius)
+        return points, radii
+
+    def _semantic_cv_floor_transition_regions(self, map_id: str, floor: str) -> list[dict]:
+        regions: list[dict] = []
+        for item in self._semantic_cv_floor_transitions(map_id):
+            regions.extend(self._constraint_regions_from_transition(item, floor))
+        return regions
 
     def _semantic_cv_apply_floor_transitions(self, map_id: str, *, probability: Optional[float] = None) -> None:
         if self._semantic_cv_pf is None or not bool(self.project_config.app.get("semantic_cv_pf_floor_transitions_enabled", True)):
@@ -10742,6 +10890,114 @@ class GameMapIdentifierGUI(tk.Tk):
         except AttributeError:
             return
 
+    @staticmethod
+    def _point_and_radius(value: object) -> tuple[list[float] | None, float | None]:
+        if (
+            isinstance(value, list)
+            and len(value) >= 2
+            and isinstance(value[0], (int, float))
+            and isinstance(value[1], (int, float))
+        ):
+            radius = float(value[2]) if len(value) >= 3 and isinstance(value[2], (int, float)) else None
+            return [float(value[0]), float(value[1])], radius
+        if isinstance(value, dict):
+            point_value = value.get("point") or value.get("center") or value.get("xy")
+            if (
+                isinstance(point_value, list)
+                and len(point_value) >= 2
+                and isinstance(point_value[0], (int, float))
+                and isinstance(point_value[1], (int, float))
+            ):
+                radius_value = value.get("radius")
+                radius = float(radius_value) if isinstance(radius_value, (int, float)) else None
+                return [float(point_value[0]), float(point_value[1])], radius
+        return None, None
+
+    @classmethod
+    def _transition_endpoint_point_and_radius(cls, item: object, floor: str) -> tuple[list[float] | None, float | None]:
+        if not isinstance(item, dict):
+            return None, None
+        point, radius = cls._point_and_radius(item.get(floor))
+        if point is None:
+            return None, None
+        if radius is None:
+            raw_radius = item.get("radius")
+            if isinstance(raw_radius, (int, float)):
+                radius = float(raw_radius)
+            elif isinstance(raw_radius, dict):
+                candidate = raw_radius.get(floor)
+                if isinstance(candidate, (int, float)):
+                    radius = float(candidate)
+        return point, radius
+
+    @staticmethod
+    def _normalize_constraint_region(value: object) -> dict | None:
+        center: object = None
+        width: object = None
+        height: object = None
+        if isinstance(value, dict):
+            center = value.get("center") or value.get("point") or value.get("xy")
+            width = value.get("width", value.get("w"))
+            height = value.get("height", value.get("h"))
+            if center is None and all(key in value for key in ("x", "y", "width", "height")):
+                try:
+                    width_f = float(value["width"])
+                    height_f = float(value["height"])
+                    center = [float(value["x"]) + width_f / 2.0, float(value["y"]) + height_f / 2.0]
+                    width = width_f
+                    height = height_f
+                except (TypeError, ValueError):
+                    center = None
+        elif isinstance(value, list) and len(value) >= 4:
+            center = [value[0], value[1]]
+            width = value[2]
+            height = value[3]
+        if (
+            not isinstance(center, list)
+            or len(center) < 2
+            or not isinstance(center[0], (int, float))
+            or not isinstance(center[1], (int, float))
+            or not isinstance(width, (int, float))
+            or not isinstance(height, (int, float))
+        ):
+            return None
+        return {
+            "center": [float(center[0]), float(center[1])],
+            "width": max(2.0, float(width)),
+            "height": max(2.0, float(height)),
+        }
+
+    @classmethod
+    def _constraint_regions_from_entry(cls, value: object) -> list[dict]:
+        if not isinstance(value, dict):
+            return []
+        raw_regions = value.get("regions")
+        if not isinstance(raw_regions, list):
+            return []
+        regions: list[dict] = []
+        for item in raw_regions:
+            region = cls._normalize_constraint_region(item)
+            if region is not None:
+                regions.append(region)
+        return regions
+
+    @classmethod
+    def _constraint_regions_from_transition(cls, item: object, floor: str) -> list[dict]:
+        if not isinstance(item, dict):
+            return []
+        raw_regions = item.get("regions")
+        if not isinstance(raw_regions, dict):
+            return []
+        floor_regions = raw_regions.get(floor)
+        if not isinstance(floor_regions, list):
+            return []
+        regions: list[dict] = []
+        for value in floor_regions:
+            region = cls._normalize_constraint_region(value)
+            if region is not None:
+                regions.append(region)
+        return regions
+
     def _save_semantic_cv_particle_debug(
         self,
         *,
@@ -10753,6 +11009,8 @@ class GameMapIdentifierGUI(tk.Tk):
         estimate_point: Optional[tuple[float, float]],
         phase: str = "after_observation",
     ) -> None:
+        if not debug_artifacts_enabled(self.project_config.app) or not self.project_config.app.get("semantic_cv_save_particle_debug", True):
+            return
         try:
             self._save_semantic_cv_particle_debug_impl(
                 call_dir=call_dir,
@@ -10822,9 +11080,11 @@ class GameMapIdentifierGUI(tk.Tk):
             (debug_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
         cloud = self._render_semantic_cv_particle_cloud(map_id, processed_dir, particles_array, result_data, estimate_point)
         if cloud is not None:
-            imwrite_unicode(debug_dir / f"particle_cloud_{safe_phase}.png", cloud)
+            if debug_artifacts_enabled(self.project_config.app):
+                imwrite_unicode(debug_dir / f"particle_cloud_{safe_phase}.png", cloud)
             if safe_phase == "after_observation":
-                imwrite_unicode(debug_dir / "particle_cloud.png", cloud)
+                if debug_artifacts_enabled(self.project_config.app):
+                    imwrite_unicode(debug_dir / "particle_cloud.png", cloud)
 
     def _render_semantic_cv_particle_cloud(
         self,
@@ -11180,7 +11440,7 @@ class GameMapIdentifierGUI(tk.Tk):
         )
         self.status_var.set(f"等待确认 {map_id} 的路线图虚像是否对齐（scale={scale:.4f}）。")
         self.cheatsheet.show_confirmation(
-            "请观察游戏内地图上方的路线图虚像。\n当前虚像是否准确对齐？\n\n选择“是”后，该布局和当前分辨率以后将直接复用此 scale。",
+            "请观察游戏内地图上方的路线图虚像。\n当前虚像是否准确对齐？\n\n选择“是”后，该布局以后将复用此次确认的 scale。",
             title=f"确认虚像对齐 · {map_id} · scale={scale:.4f}",
             yes_text="是，固定此 SCALE",
             no_text=f"否，探索后再按 {hotkey}",
@@ -11211,7 +11471,10 @@ class GameMapIdentifierGUI(tk.Tk):
                     scale,
                 )
             else:
-                save_semantic_cv_confirmed_scale(self._confirmed_semantic_cv_scale_path(), map_id, roi_size, scale)
+                save_semantic_cv_confirmed_scale(
+                    self._confirmed_semantic_cv_scale_path(), map_id, roi_size, scale,
+                    provenance=pending.get("scale_provenance"),
+                )
         except Exception as exc:
             LOGGER.exception("failed to persist semantic CV scale")
             self.status_var.set(f"保存确认 scale 失败：{exc}")
@@ -11327,6 +11590,10 @@ class GameMapIdentifierGUI(tk.Tk):
         footer: str,
     ) -> None:
         """Append the scale-search row only while this layout's overlay is visible."""
+        if bool(getattr(self, "_suppress_semantic_cv_location_sheet", False)):
+            self.cheatsheet.hide()
+            diagnostic_event("cheatsheet_suppressed", map_id=map_id, title=title)
+            return
         context = self._overlay_scale_research_context
         if (
             self._route_overlay_dismiss_armed
@@ -11341,8 +11608,13 @@ class GameMapIdentifierGUI(tk.Tk):
                 button_text="重新搜索 SCALE",
                 on_click=self._research_active_overlay_scale,
             )
-            return
-        self.cheatsheet.show_image(image, title=title, footer=footer, compact_footer=True)
+        else:
+            self.cheatsheet.show_image(image, title=title, footer=footer, compact_footer=True)
+        browse=getattr(self.cheatsheet,'enable_floor_browsing',None)
+        if callable(browse):
+            floor=next((f for f in self.recognition_profile.floors if map_id.endswith('_'+f)),self._active_floor_suffix)
+            browse('misfortune',self.recognition_profile.key,map_id,floor,
+                getattr(self,'_last_recognition_start_time',0),getattr(self,'_route_overlay_request_id',0))
 
     def _research_active_overlay_scale(self) -> None:
         """Re-run the first-use scale search while the already-open game map remains visible."""
@@ -11409,18 +11681,39 @@ class GameMapIdentifierGUI(tk.Tk):
             self.update_idletasks()
         auto_detect_floor = floor_suffix is None
         capture_label = "自动楼层" if auto_detect_floor else floor_suffix
+        if auto_detect_floor:
+            self._last_auto_floor_detection = None
         _capture, alignment_roi = self._capture_alignment_roi(f"{capture_label} CV定位截图成功")
         capture = _capture
         floor_detection_debug: Optional[dict[str, Any]] = None
         floor_detection_strip: Optional[np.ndarray] = None
         deferred_diagnostic_writers: list[Callable[[], None]] = []
+        # Geometry belongs to this capture; only the search hint persists.
+        from .misfortune_floor import locate_misfortune_floor_layout
+        floor_position_cache = self.__dict__.setdefault('_misfortune_floor_position_cache', {})
+        floor_exclusion_strip = None
+        if not auto_detect_floor:
+            try:
+                floor_exclusion_strip, _ = locate_misfortune_floor_layout(
+                    alignment_roi, self.project_config.app, self.recognition_profile.key,
+                    position_cache=floor_position_cache,
+                    capture_size=capture.target_size,
+                )
+            except ValueError:
+                pass  # Manual floor: protect the narrow full column below.
         if auto_detect_floor:
             previous_floor = self._active_floor_suffix
             floor_detector_details: dict[str, Any] = {}
-            floor_search_roi = floor_detection_search_roi_for_profile(
+            floor_search_roi, floor_tab_boxes = locate_misfortune_floor_layout(
+                alignment_roi,
                 self.project_config.app,
                 self.recognition_profile.key,
+                debug_details=floor_detector_details,
+                position_cache=floor_position_cache,
+                capture_size=capture.target_size,
             )
+            floor_exclusion_strip = floor_search_roi
+            floor_detector_details['layout'] = f'misfortune_{self.recognition_profile.key}_adaptive_column_20261109'
             floor_suffix, floor_confidence, first_score, second_score = detect_open_map_floor(
                 alignment_roi,
                 minimum_margin=float(
@@ -11429,6 +11722,7 @@ class GameMapIdentifierGUI(tk.Tk):
                 search_roi_normalized=floor_search_roi,
                 available_floors=tuple(self.recognition_profile.floors),
                 debug_details=floor_detector_details,
+                tab_boxes_normalized=floor_tab_boxes,
             )
             diagnostic_event(
                 "floor_detected",
@@ -11440,16 +11734,16 @@ class GameMapIdentifierGUI(tk.Tk):
                 capture_roi=capture.roi,
                 target_size=capture.target_size,
             )
-            if floor_suffix != previous_floor and {floor_suffix, previous_floor} in (
-                {"b1", "1st"},
-                {"1st", "2nd"},
-            ):
+            if floor_suffix != previous_floor and semantic_cv_floor_transition_key(previous_floor, floor_suffix) is not None:
                 self._floor_transition_constraint_source = previous_floor
             else:
                 self._floor_transition_constraint_source = None
             if floor_suffix == "2nd" and previous_floor == "1st":
                 self._second_floor_transition_constraint_active = True
+            if floor_suffix != previous_floor:
+                self._semantic_cv_temporal_session_generation = self.__dict__.get("_semantic_cv_temporal_session_generation", 0) + 1
             self._active_floor_suffix = floor_suffix
+            self._last_auto_floor_detection = floor_suffix
             require_scale_confirmation = semantic_cv_requires_initial_scale_confirmation(
                 self._semantic_cv_initial_location_floors,
                 self._semantic_cv_scale_retry_floors,
@@ -11534,14 +11828,19 @@ class GameMapIdentifierGUI(tk.Tk):
         if not (processed_dir / map_id).exists():
             raise RuntimeError(f"缺少 CV 预处理模板：{processed_dir / map_id}，请先预处理该楼层模板")
 
-        if floor_detection_debug is not None and floor_detection_strip is not None:
+        if (
+            floor_detection_debug is not None and floor_detection_strip is not None
+            and debug_artifacts_enabled(self.project_config.app)
+            and self.project_config.app.get("semantic_cv_save_floor_detection_debug", True)
+        ):
             debug_payload = dict(floor_detection_debug)
             debug_strip = floor_detection_strip
 
             def save_floor_detection_debug() -> None:
                 try:
                     ensure_dir(call_dir)
-                    imwrite_unicode(call_dir / "floor_tabs.png", debug_strip)
+                    if debug_artifacts_enabled(self.project_config.app):
+                        imwrite_unicode(call_dir / "floor_tabs.png", debug_strip)
                     (call_dir / "floor_detection.json").write_text(
                         json.dumps(debug_payload, ensure_ascii=False, indent=2),
                         encoding="utf-8",
@@ -11553,12 +11852,27 @@ class GameMapIdentifierGUI(tk.Tk):
                 deferred_diagnostic_writers.append(save_floor_detection_debug)
 
         cfg = self._load_semantic_cv_config(localizer_root)
+        known_background_evidence_enabled = bool(
+            self.project_config.app.get("semantic_cv_known_background_evidence_enabled", False)
+            or self.project_config.app.get("semantic_cv_semantic_bg_candidate_filter_enabled", False)
+            or self.project_config.app.get("semantic_cv_save_full_debug_images", False)
+            or self.project_config.app.get("semantic_cv_save_debug_images", False)
+        )
+        if known_background_evidence_enabled and bool(
+            self.project_config.app.get("semantic_cv_force_fog_background_v7", False)
+        ):
+            cfg["segmentation_mode"] = "v7"
+            cfg["enable_fog_background_v7"] = True
+            v7_cfg = cfg.get("fog_background_v7")
+            if isinstance(v7_cfg, dict):
+                v7_cfg["enabled"] = True
         h, w = alignment_roi.shape[:2]
         raw_roi_size = (int(w), int(h))
         cfg["map_roi"] = [0, 0, int(w), int(h)]
         cfg["processed_template_dir"] = str(processed_dir)
         cfg["output_dir"] = str(call_dir)
         cfg["output_dir_direct"] = True
+        affine_mapping = None
         particle_filter_enabled = bool(self.project_config.app.get("semantic_cv_enable_particle_filter", True))
         initial_location_floors = getattr(self, "_semantic_cv_initial_location_floors", set())
         attempted_floors = getattr(self, "_semantic_cv_location_attempted_floors", None)
@@ -11582,42 +11896,69 @@ class GameMapIdentifierGUI(tk.Tk):
             and transition_source_floor != floor_suffix
             and floor_suffix not in initial_location_floors
         )
-        first_second_floor_location = (
-            floor_suffix == "2nd"
-            and transition_source_floor == "1st"
-            and "2nd" not in initial_location_floors
+        transition_key = (
+            semantic_cv_floor_transition_key(transition_source_floor, floor_suffix)
+            if floor_transition_location
+            else None
         )
+        first_second_floor_location = transition_key == "1st_2nd"
+        second_to_first_floor_location = (
+            first_second_floor_location
+            and transition_source_floor == "2nd"
+            and floor_suffix == "1st"
+        )
+        b1_first_floor_location = transition_key == "b1_1st"
         first_basement_location = (
             not force_scale_research
             and not floor_already_attempted
             and floor_suffix == "b1"
         )
-        b1_to_first_floor_location = (
-            floor_transition_location
-            and transition_source_floor == "b1"
-            and floor_suffix == "1st"
-        )
-        bound_transition_match_location = (
-            first_second_floor_location
-            or b1_to_first_floor_location
-            or (
-                floor_transition_location
-                and {transition_source_floor, floor_suffix} == {"1st", "2nd"}
-            )
-        )
+        b1_floor_constraint_requested = first_basement_location or b1_first_floor_location
+        bound_transition_match_location = first_second_floor_location
+        replay_constraint_mode = callable(getattr(self, "_replay_alignment_roi_provider", None))
+        if replay_constraint_mode:
+            # The simulator evaluates every selected ROI independently. Unlike
+            # the live app, it must not depend on prior-floor/first-use state.
+            first_first_floor_location = floor_suffix == self.recognition_profile.entry_floor
+            first_entry_floor_location = first_first_floor_location
+            first_basement_location = floor_suffix == "b1"
+            b1_first_floor_location = floor_suffix in {"b1", "1st"} and "b1" in self.recognition_profile.floors
+            b1_floor_constraint_requested = floor_suffix == "b1"
+            first_second_floor_location = floor_suffix == "2nd"
+            second_to_first_floor_location = False
+            bound_transition_match_location = floor_suffix in {"1st", "2nd"}
         first_floor_side_door_allowed_points: list[list[float]] = []
-        side_door_constraint_requested = (
-            first_entry_floor_location
-            if self.recognition_profile.key == "nightmare"
-            else first_first_floor_location
-        )
+        first_floor_side_door_allowed_radii: list[float | None] = []
+        first_floor_side_door_allowed_regions: list[dict] = []
+        if replay_constraint_mode:
+            # The simulator first detects the ROI floor, then enables only the
+            # constraint family that can exist on that floor. Nightmare has no
+            # first-floor side door, so its side-door constraint is second-floor
+            # only here; the live-app first-entry behavior is left unchanged.
+            side_door_constraint_requested = (
+                floor_suffix == "2nd"
+                if self.recognition_profile.key == "nightmare"
+                else floor_suffix == self.recognition_profile.entry_floor
+            )
+        else:
+            side_door_constraint_requested = (
+                first_entry_floor_location
+                if self.recognition_profile.key == "nightmare"
+                else first_first_floor_location
+            )
         if side_door_constraint_requested and bool(self.project_config.app.get("semantic_cv_first_f1_match_only_side_doors", True)):
             first_floor_side_door_allowed_points = self._semantic_cv_side_door_entry_points(map_id)
+            first_floor_side_door_allowed_radii = self._semantic_cv_side_door_entry_point_radii(map_id)
+            first_floor_side_door_allowed_regions = self._semantic_cv_side_door_entry_regions(map_id)
             if first_floor_side_door_allowed_points:
                 cfg["allowed_player_template_points"] = first_floor_side_door_allowed_points
                 cfg["allowed_player_template_radius"] = float(
                     self.project_config.app.get("semantic_cv_first_f1_side_door_match_radius", 110.0)
                 )
+                if first_floor_side_door_allowed_radii:
+                    cfg["allowed_player_template_radii"] = first_floor_side_door_allowed_radii
+                if first_floor_side_door_allowed_regions:
+                    cfg["allowed_player_template_regions"] = first_floor_side_door_allowed_regions
                 cfg["allowed_player_constraint_semantic_component_max"] = max(
                     0,
                     int(
@@ -11628,32 +11969,46 @@ class GameMapIdentifierGUI(tk.Tk):
                     ),
                 )
         first_basement_allowed_points: list[list[float]] = []
-        if first_basement_location and bool(
+        first_basement_allowed_radii: list[float | None] = []
+        first_basement_allowed_regions: list[dict] = []
+        if b1_floor_constraint_requested and bool(
             self.project_config.app.get("semantic_cv_first_b1_match_only_bound_transitions", True)
         ):
-            # A first B1 view can originate at either a bound inter-floor
-            # passage or its layout-specific teleport point. Later B1
-            # relocalizations deliberately remain unconstrained.
-            for item in self._semantic_cv_floor_transitions(map_id):
-                point = item.get("b1")
-                if (
-                    isinstance(point, list)
-                    and len(point) >= 2
-                    and isinstance(point[0], (int, float))
-                    and isinstance(point[1], (int, float))
-                ):
-                    first_basement_allowed_points.append([float(point[0]), float(point[1])])
-            first_basement_allowed_points.extend(self._semantic_cv_basement_tp_points(map_id))
+            # B1/1F transitions use only the bound pair between these two
+            # floors.  When the target floor is B1, include its TP point too.
+            for item in self._semantic_cv_floor_transitions(map_id, "b1_1st"):
+                point, radius = self._transition_endpoint_point_and_radius(item, floor_suffix)
+                if point is not None:
+                    first_basement_allowed_points.append(point)
+                    first_basement_allowed_radii.append(radius)
+                    first_basement_allowed_regions.extend(self._constraint_regions_from_transition(item, floor_suffix))
+            if floor_suffix == "b1":
+                tp_points = self._semantic_cv_basement_tp_points(map_id)
+                tp_radii = self._semantic_cv_basement_tp_point_radii(map_id)
+                first_basement_allowed_points.extend(tp_points)
+                first_basement_allowed_radii.extend(tp_radii)
+                first_basement_allowed_regions.extend(self._semantic_cv_basement_tp_point_regions(map_id))
             unique_points: list[list[float]] = []
-            for point in first_basement_allowed_points:
-                if point not in unique_points:
-                    unique_points.append(point)
+            unique_radii: list[float | None] = []
+            seen_points: set[tuple[float, float]] = set()
+            for point, radius in zip(first_basement_allowed_points, first_basement_allowed_radii):
+                key = (float(point[0]), float(point[1]))
+                if key in seen_points:
+                    continue
+                seen_points.add(key)
+                unique_points.append(point)
+                unique_radii.append(radius)
             first_basement_allowed_points = unique_points
+            first_basement_allowed_radii = unique_radii
             if first_basement_allowed_points:
                 cfg["allowed_player_template_points"] = first_basement_allowed_points
                 cfg["allowed_player_template_radius"] = float(
                     self.project_config.app.get("semantic_cv_first_b1_match_radius", 110.0)
                 )
+                if first_basement_allowed_radii:
+                    cfg["allowed_player_template_radii"] = first_basement_allowed_radii
+                if first_basement_allowed_regions:
+                    cfg["allowed_player_template_regions"] = first_basement_allowed_regions
                 cfg["allowed_player_constraint_semantic_component_max"] = max(
                     0,
                     int(
@@ -11664,21 +12019,24 @@ class GameMapIdentifierGUI(tk.Tk):
                     ),
                 )
         first_second_floor_allowed_points: list[list[float]] = []
+        first_second_floor_allowed_radii: list[float | None] = []
+        first_second_floor_allowed_regions: list[dict] = []
         if bound_transition_match_location and bool(self.project_config.app.get("semantic_cv_first_second_floor_match_only_bound_transitions", True)):
-            for item in self._semantic_cv_floor_transitions(map_id):
-                second = item.get(floor_suffix)
-                if (
-                    isinstance(second, list)
-                    and len(second) >= 2
-                    and isinstance(second[0], (int, float))
-                    and isinstance(second[1], (int, float))
-                ):
-                    first_second_floor_allowed_points.append([float(second[0]), float(second[1])])
+            for item in self._semantic_cv_floor_transitions(map_id, "1st_2nd"):
+                point, radius = self._transition_endpoint_point_and_radius(item, floor_suffix)
+                if point is not None:
+                    first_second_floor_allowed_points.append(point)
+                    first_second_floor_allowed_radii.append(radius)
+                    first_second_floor_allowed_regions.extend(self._constraint_regions_from_transition(item, floor_suffix))
             if first_second_floor_allowed_points:
                 cfg["allowed_player_template_points"] = first_second_floor_allowed_points
                 cfg["allowed_player_template_radius"] = float(
                     self.project_config.app.get("semantic_cv_first_second_floor_match_radius", 220.0)
                 )
+                if first_second_floor_allowed_radii:
+                    cfg["allowed_player_template_radii"] = first_second_floor_allowed_radii
+                if first_second_floor_allowed_regions:
+                    cfg["allowed_player_template_regions"] = first_second_floor_allowed_regions
                 cfg["allowed_player_constraint_semantic_component_max"] = max(
                     0,
                     int(
@@ -11688,6 +12046,177 @@ class GameMapIdentifierGUI(tk.Tk):
                         )
                     ),
                 )
+        first_floor_front_door_allowed_points: list[list[float]] = []
+        first_floor_front_door_allowed_radii: list[float | None] = []
+        first_floor_front_door_allowed_regions: list[dict] = []
+        front_door_constraint_requested = (
+            self.recognition_profile.key == "nightmare"
+            and floor_suffix == "1st"
+            and bool(self.project_config.app.get("semantic_cv_first_f1_front_door_match_enabled", True))
+            and (
+                replay_constraint_mode
+                or (
+                    first_first_floor_location
+                    and transition_source_floor == self.recognition_profile.entry_floor
+                )
+                or second_to_first_floor_location
+            )
+        )
+        if front_door_constraint_requested:
+            first_floor_front_door_allowed_points = self._semantic_cv_front_door_entry_points(map_id)
+            first_floor_front_door_allowed_radii = self._semantic_cv_front_door_entry_point_radii(map_id)
+            first_floor_front_door_allowed_regions = self._semantic_cv_front_door_entry_regions(map_id)
+            if first_floor_front_door_allowed_points or first_floor_front_door_allowed_regions:
+                cfg["allowed_player_template_points"] = first_floor_front_door_allowed_points
+                cfg["allowed_player_template_radius"] = float(
+                    self.project_config.app.get("semantic_cv_first_f1_front_door_match_radius", 110.0)
+                )
+                if first_floor_front_door_allowed_radii:
+                    cfg["allowed_player_template_radii"] = first_floor_front_door_allowed_radii
+                if first_floor_front_door_allowed_regions:
+                    cfg["allowed_player_template_regions"] = first_floor_front_door_allowed_regions
+                cfg["allowed_player_constraint_semantic_component_max"] = max(
+                    0,
+                    int(
+                        self.project_config.app.get(
+                            "semantic_cv_first_f1_front_door_constraint_semantic_component_max",
+                            2,
+                        )
+                    ),
+                )
+        simulator_constraint_labels: list[str] = []
+        if not replay_constraint_mode:
+            combined_points: list[list[float]] = []
+            combined_radii: list[float | None] = []
+            combined_regions: list[dict] = []
+            combined_max_components: list[int] = []
+
+            def add_runtime_constraints(
+                points: list[list[float]],
+                radii: list[float | None],
+                regions: list[dict],
+                max_components: int,
+                default_radius: float,
+            ) -> None:
+                if not points and not regions:
+                    return
+                combined_points.extend(points)
+                combined_radii.extend(
+                    radii[index] if index < len(radii) and radii[index] is not None else float(default_radius)
+                    for index in range(len(points))
+                )
+                combined_regions.extend(regions)
+                combined_max_components.append(max(0, int(max_components)))
+
+            if side_door_constraint_requested:
+                add_runtime_constraints(
+                    first_floor_side_door_allowed_points,
+                    first_floor_side_door_allowed_radii,
+                    first_floor_side_door_allowed_regions,
+                    int(self.project_config.app.get("semantic_cv_first_f1_constraint_semantic_component_max", 2)),
+                    float(self.project_config.app.get("semantic_cv_first_f1_side_door_match_radius", 110.0)),
+                )
+            if b1_floor_constraint_requested:
+                add_runtime_constraints(
+                    first_basement_allowed_points,
+                    first_basement_allowed_radii,
+                    first_basement_allowed_regions,
+                    int(self.project_config.app.get("semantic_cv_first_b1_constraint_semantic_component_max", 2)),
+                    float(self.project_config.app.get("semantic_cv_first_b1_match_radius", 110.0)),
+                )
+            if bound_transition_match_location:
+                add_runtime_constraints(
+                    first_second_floor_allowed_points,
+                    first_second_floor_allowed_radii,
+                    first_second_floor_allowed_regions,
+                    int(self.project_config.app.get("semantic_cv_first_second_floor_constraint_semantic_component_max", 2)),
+                    float(self.project_config.app.get("semantic_cv_first_second_floor_match_radius", 75.0)),
+                )
+            if front_door_constraint_requested:
+                add_runtime_constraints(
+                    first_floor_front_door_allowed_points,
+                    first_floor_front_door_allowed_radii,
+                    first_floor_front_door_allowed_regions,
+                    int(self.project_config.app.get("semantic_cv_first_f1_front_door_constraint_semantic_component_max", 2)),
+                    float(self.project_config.app.get("semantic_cv_first_f1_front_door_match_radius", 110.0)),
+                )
+            if combined_points or combined_regions:
+                cfg["allowed_player_template_points"] = combined_points
+                cfg["allowed_player_template_radii"] = combined_radii
+                cfg["allowed_player_template_regions"] = combined_regions
+                cfg["allowed_player_constraint_semantic_component_max"] = min(combined_max_components or [2])
+        if replay_constraint_mode:
+            combined_points: list[list[float]] = []
+            combined_radii: list[float | None] = []
+            combined_regions: list[dict] = []
+
+            def add_simulator_constraints(
+                points: list[list[float]],
+                radii: list[float | None],
+                regions: list[dict],
+                default_radius: float,
+            ) -> None:
+                combined_points.extend(points)
+                combined_radii.extend(
+                    radii[index] if index < len(radii) and radii[index] is not None else float(default_radius)
+                    for index in range(len(points))
+                )
+                combined_regions.extend(regions)
+
+            if floor_suffix == "1st":
+                if side_door_constraint_requested:
+                    simulator_constraint_labels.append("一楼侧门约束")
+                    add_simulator_constraints(
+                        first_floor_side_door_allowed_points,
+                        first_floor_side_door_allowed_radii,
+                        first_floor_side_door_allowed_regions,
+                        float(self.project_config.app.get("semantic_cv_first_f1_side_door_match_radius", 110.0)),
+                    )
+                if front_door_constraint_requested:
+                    simulator_constraint_labels.append("一楼正门约束")
+                    add_simulator_constraints(
+                        first_floor_front_door_allowed_points,
+                        first_floor_front_door_allowed_radii,
+                        first_floor_front_door_allowed_regions,
+                        float(self.project_config.app.get("semantic_cv_first_f1_front_door_match_radius", 110.0)),
+                    )
+                simulator_constraint_labels.extend(("二楼到一楼通道约束", "负一楼到一楼通道约束"))
+                add_simulator_constraints(
+                    first_second_floor_allowed_points,
+                    first_second_floor_allowed_radii,
+                    first_second_floor_allowed_regions,
+                    float(self.project_config.app.get("semantic_cv_first_second_floor_match_radius", 75.0)),
+                )
+            elif floor_suffix == "2nd":
+                if side_door_constraint_requested:
+                    simulator_constraint_labels.append("二楼侧门约束")
+                    add_simulator_constraints(
+                        first_floor_side_door_allowed_points,
+                        first_floor_side_door_allowed_radii,
+                        first_floor_side_door_allowed_regions,
+                        float(self.project_config.app.get("semantic_cv_first_f1_side_door_match_radius", 110.0)),
+                    )
+                simulator_constraint_labels.append("一楼到二楼通道约束")
+                add_simulator_constraints(
+                    first_second_floor_allowed_points,
+                    first_second_floor_allowed_radii,
+                    first_second_floor_allowed_regions,
+                    float(self.project_config.app.get("semantic_cv_first_second_floor_match_radius", 75.0)),
+                )
+            elif floor_suffix == "b1" and "b1" in self.recognition_profile.floors:
+                simulator_constraint_labels.extend(("负一楼TP点约束", "一楼到地下室通道约束"))
+                add_simulator_constraints(
+                    first_basement_allowed_points,
+                    first_basement_allowed_radii,
+                    first_basement_allowed_regions,
+                    float(self.project_config.app.get("semantic_cv_first_b1_match_radius", 110.0)),
+                )
+
+            if combined_points or combined_regions:
+                cfg["allowed_player_template_points"] = combined_points
+                cfg["allowed_player_template_radii"] = combined_radii
+                cfg["allowed_player_template_regions"] = combined_regions
+                cfg["allowed_player_constraint_semantic_component_max"] = 2
         if floor_transition_location:
             self._floor_transition_constraint_source = None
         if first_second_floor_location:
@@ -11697,41 +12226,70 @@ class GameMapIdentifierGUI(tk.Tk):
             int(cfg.get("top_k", 8)),
             int(self.project_config.app.get("semantic_cv_candidate_pool_size", 48)),
         )
+        debug_candidate_count = max(0, int(self.project_config.app.get("semantic_cv_debug_candidate_count", 0)))
+        if debug_candidate_count:
+            cfg["top_k"] = max(int(cfg.get("top_k", 8)), debug_candidate_count)
+            cfg["candidate_pool_size"] = max(int(cfg.get("candidate_pool_size", 48)), debug_candidate_count)
         cfg["candidate_border_padding"] = max(
             0,
             int(self.project_config.app.get("semantic_cv_candidate_border_padding", 8)),
         )
-        cfg["geometric_review_enabled"] = semantic_cv_geometric_review_enabled_for_map(
-            self.project_config.app,
-            map_id,
+        from .shared_cv_options import apply_runtime_options
+        apply_runtime_options(cfg, self.project_config.app)
+        from .misfortune_floor import apply_misfortune_floor_ignore
+        apply_misfortune_floor_ignore(
+            cfg, self.project_config.app, self.recognition_profile.key,
+            detected_strip=floor_exclusion_strip,
         )
-        for config_key, default in (
-            ("geometric_review_candidate_count", 32),
-            ("geometric_review_sparse_semantic_only_enabled", True),
-            ("geometric_review_sparse_semantic_component_max", 2),
-            ("geometric_review_semantic_component_min_area", 60),
-            ("geometric_review_sparse_semantic_min_stage1_margin", 0.01),
-            ("geometric_review_strength", 0.50),
-            ("geometric_review_semantic_weight", 0.55),
-            ("geometric_review_directional_weight", 0.45),
-            ("geometric_review_forward_weight", 0.60),
-            ("geometric_review_trim_ratio", 0.15),
-            ("geometric_review_hit_distance", 3.0),
-            ("geometric_review_max_distance", 20.0),
-            ("geometric_review_valid_erosion", 3),
-            ("geometric_review_edge_support_radius", 4),
-        ):
-            cfg[config_key] = self.project_config.app.get(f"semantic_cv_{config_key}", default)
+        cfg["temporal_alignment_session_key"] = f"{os.getpid()}:{self.__dict__.get('_semantic_cv_temporal_session_generation', 0)}:{self.recognition_profile.key}"
+        cfg.setdefault("preprocess", {})["roi_pre_crop_resegment_enabled"] = bool(
+            self.project_config.app.get(
+                "semantic_cv_roi_pre_crop_resegment_enabled",
+                cfg.get("preprocess", {}).get("roi_pre_crop_resegment_enabled", False),
+            )
+        )
+        cfg.setdefault("preprocess", {})["lightweight_roi_pre_crop_enabled"] = bool(
+            self.project_config.app.get(
+                "semantic_cv_lightweight_roi_pre_crop_enabled",
+                cfg.get("preprocess", {}).get("lightweight_roi_pre_crop_enabled", True),
+            )
+        )
+        capture_target_size = capture.target_size
+        if capture_target_size is None:
+            _screen_left, _screen_top, screen_width, screen_height = primary_screen_bounds()
+            capture_target_size = (screen_width, screen_height)
         scale_app_config = self._scale_storage_app_config()
+        scale_manager_record = None if force_scale_research else semantic_cv_scale_manager_record_for_map(
+            self.project_config.root_dir,
+            scale_app_config,
+            map_id,
+            raw_roi_size,
+            capture_target_size,
+        )
+        scale_manager_runtime = (
+            semantic_cv_scale_manager_runtime(scale_app_config, raw_roi_size, scale_manager_record)
+            if scale_manager_record is not None else None
+        )
+        scale_manager_source_rejected = scale_manager_record is not None and scale_manager_runtime is None
+        if scale_manager_source_rejected:
+            scale_manager_record = None
+        scale_manager_fixed_scale = (
+            float(scale_manager_runtime["fixed_scale"])
+            if scale_manager_runtime is not None else None
+        )
         base_scale = semantic_cv_reference_scale_for_map(
             scale_app_config,
             map_id,
             self.project_config.root_dir,
         )
+        if scale_manager_runtime is not None:
+            base_scale = scale_manager_runtime["reference_scale"]
+        elif scale_manager_source_rejected:
+            base_scale = None
         roi_size = raw_roi_size
         scale_cache_key = semantic_cv_scale_cache_key(map_id, roi_size)
         persistent_confirmed_scale = None
-        if not force_scale_research:
+        if not force_scale_research and scale_manager_fixed_scale is None:
             persistent_confirmed_scale = semantic_cv_confirmed_scale_for_map(
                 self._confirmed_semantic_cv_scale_path(),
                 map_id,
@@ -11740,13 +12298,33 @@ class GameMapIdentifierGUI(tk.Tk):
             if persistent_confirmed_scale is not None:
                 self._semantic_cv_scale_cache[scale_cache_key] = persistent_confirmed_scale
         saved_current_roi_scale = persistent_confirmed_scale
-        if saved_current_roi_scale is None and not force_scale_research:
+        if saved_current_roi_scale is None and not force_scale_research and scale_manager_fixed_scale is None:
             saved_current_roi_scale = self._semantic_cv_scale_cache.get(scale_cache_key)
-        reference_roi_normalization = semantic_cv_reference_roi_normalization(
-            scale_app_config,
-            raw_roi_size,
-            base_scale,
-            force_scale_research=force_scale_research or saved_current_roi_scale is not None,
+        reference_roi_size = semantic_cv_reference_map_roi_size(scale_app_config)
+        if (
+            not force_scale_research and base_scale is None
+            and saved_current_roi_scale is None and reference_roi_size is not None
+        ):
+            # Initial searches cache a scale in the reference pixel space.
+            base_scale = self._semantic_cv_scale_cache.get(
+                semantic_cv_scale_cache_key(map_id, reference_roi_size)
+            )
+        unknown_reference_search = bool(
+            not force_scale_research
+            and scale_manager_fixed_scale is None and saved_current_roi_scale is None
+            and base_scale is None and reference_roi_size is not None
+            and scale_app_config.get("semantic_cv_reference_roi_normalization_enabled", True)
+        )
+        reference_roi_normalization = (
+            scale_manager_runtime["reference_roi_normalization"]
+            if scale_manager_runtime is not None
+            else semantic_cv_reference_roi_normalization(
+                scale_app_config,
+                raw_roi_size,
+                base_scale,
+                force_scale_research=force_scale_research or saved_current_roi_scale is not None,
+                allow_unknown_scale=unknown_reference_search,
+            )
         )
         localization_roi = alignment_roi
         if reference_roi_normalization is not None:
@@ -11757,10 +12335,9 @@ class GameMapIdentifierGUI(tk.Tk):
                 interpolation=cv2.INTER_LINEAR,
             )
             cfg["map_roi"] = [0, 0, int(reference_width), int(reference_height)]
-        capture_target_size = capture.target_size
-        if capture_target_size is None:
-            _screen_left, _screen_top, screen_width, screen_height = primary_screen_bounds()
-            capture_target_size = (screen_width, screen_height)
+        cv_input_roi_size = (int(localization_roi.shape[1]), int(localization_roi.shape[0]))
+        scale_storage_roi_size = reference_roi_size if unknown_reference_search else roi_size
+        scale_cache_key = semantic_cv_scale_cache_key(map_id, scale_storage_roi_size)
         screen_width, screen_height = capture_target_size
         reference_base_scale_active = semantic_cv_uses_reference_screen_base_scale(
             scale_app_config,
@@ -11776,9 +12353,11 @@ class GameMapIdentifierGUI(tk.Tk):
             # Deliberately bypass every stored value. This is the same broad
             # first-use range used when a scale is absent for this client ROI.
             cached_scale = None
+        elif scale_manager_fixed_scale is not None:
+            cached_scale = float(scale_manager_fixed_scale)
         elif saved_current_roi_scale is not None:
             cached_scale = float(saved_current_roi_scale)
-        elif reference_roi_normalization is not None:
+        elif reference_roi_normalization is not None and base_scale is not None:
             cached_scale = float(base_scale)
         elif reference_base_scale_active:
             cached_scale = float(base_scale)
@@ -11789,8 +12368,9 @@ class GameMapIdentifierGUI(tk.Tk):
             force_scale_research
             or (
                 require_scale_confirmation
+                and scale_manager_fixed_scale is None
                 and not reference_base_scale_active
-                and reference_roi_normalization is None
+                and (reference_roi_normalization is None or unknown_reference_search)
                 and persistent_confirmed_scale is None
             )
         )
@@ -11801,17 +12381,23 @@ class GameMapIdentifierGUI(tk.Tk):
             "map_id": map_id,
             "floor": floor_suffix,
             "roi_size": [roi_size[0], roi_size[1]],
+            "cv_input_roi_size": list(cv_input_roi_size),
+            "scale_storage_roi_size": list(scale_storage_roi_size),
+            "unknown_reference_search": unknown_reference_search,
+            "cv_input_space": "reference_roi" if reference_roi_normalization is not None or unknown_reference_search else "current_roi",
             "cache_key": [scale_cache_key[0], scale_cache_key[1], scale_cache_key[2]],
             "base_scale": base_scale,
             "screen_size": [screen_width, screen_height],
             "reference_base_scale_active": reference_base_scale_active,
             "reference_roi_normalization": reference_roi_normalization,
+            "scale_manager_runtime": scale_manager_runtime,
+            "scale_manager_source_rejected": scale_manager_source_rejected,
         }
         estimated_layout_scale_window = semantic_cv_estimated_scale_window_for_map(
             self.project_config.root_dir,
             scale_app_config,
             map_id,
-            roi_size,
+            cv_input_roi_size,
         )
         # The GUI owns the session-specific scale. Prevent localize_frame.py
         # from replacing it with the old per-layout value a second time.
@@ -11878,8 +12464,6 @@ class GameMapIdentifierGUI(tk.Tk):
                 scale_min, scale_max, scale_step, resolution_multiplier = estimated_layout_scale_window
                 search_range_source = "layout_geometry_estimate"
             else:
-                if bool(scale_app_config.get("semantic_cv_estimated_scale_ranges_required", False)):
-                    raise RuntimeError(f"缺少 {map_id} 的专属 SCALE 搜索范围配置")
                 scale_min, scale_max, resolution_multiplier = semantic_cv_unconfigured_scale_window(
                     scale_app_config,
                     roi_size,
@@ -11891,7 +12475,8 @@ class GameMapIdentifierGUI(tk.Tk):
             cfg["scale_max"] = scale_max
             cfg["scale_step"] = max(1e-4, scale_step)
             cfg["adaptive_scale_wide_fallback_enabled"] = False
-            cfg["adaptive_scale_refine_enabled"] = adaptive_scale_enabled
+            fallback_coarse_only = search_range_source == "floor_fallback"
+            cfg["adaptive_scale_refine_enabled"] = adaptive_scale_enabled and not fallback_coarse_only
             cfg["adaptive_scale_refine_relative_radius"] = float(
                 self.project_config.app.get("semantic_cv_initial_scale_fine_relative_radius", 0.025)
             )
@@ -11914,6 +12499,7 @@ class GameMapIdentifierGUI(tk.Tk):
                     "coarse_scale_min": scale_min,
                     "coarse_scale_max": scale_max,
                     "coarse_scale_step": cfg["scale_step"],
+                    "coarse_only": fallback_coarse_only,
                     "fine_relative_radius": cfg["adaptive_scale_refine_relative_radius"],
                     "fine_scale_step": cfg["adaptive_scale_refine_step"],
                 }
@@ -11930,6 +12516,9 @@ class GameMapIdentifierGUI(tk.Tk):
             scale_runtime.update(
                 {
                     "mode": (
+                        "scale_manager_fixed"
+                        if scale_manager_record is not None
+                        else
                         "reference_roi_normalized_fixed"
                         if reference_roi_normalization is not None
                         else
@@ -11944,6 +12533,17 @@ class GameMapIdentifierGUI(tk.Tk):
                     "persistently_confirmed": persistent_confirmed_scale is not None,
                 }
             )
+            if scale_manager_record is not None:
+                scale_runtime.update(
+                    {
+                        "scale_manager_kind": scale_manager_record.kind,
+                        "scale_manager_resolution": scale_manager_record.resolution,
+                        "scale_manager_client_resolution": scale_client_resolution(
+                            scale_app_config,
+                            scale_manager_record,
+                        ),
+                    }
+                )
         elif adaptive_scale_enabled and base_scale is not None:
             learned_multiplier = self._semantic_cv_device_multiplier_cache.get(device_multiplier_key)
             if floor_suffix == "2nd" and learned_multiplier is not None:
@@ -12041,11 +12641,9 @@ class GameMapIdentifierGUI(tk.Tk):
                 scale_min, scale_max, scale_step, resolution_multiplier = estimated_layout_scale_window
                 search_range_source = "layout_geometry_estimate"
             else:
-                if bool(scale_app_config.get("semantic_cv_estimated_scale_ranges_required", False)):
-                    raise RuntimeError(f"缺少 {map_id} 的专属 SCALE 搜索范围配置")
                 scale_min, scale_max, resolution_multiplier = semantic_cv_unconfigured_scale_window(
                     scale_app_config,
-                    roi_size,
+                    cv_input_roi_size,
                     floor_suffix,
                 )
                 scale_step = semantic_cv_unconfigured_scale_step(scale_app_config, floor_suffix)
@@ -12053,7 +12651,8 @@ class GameMapIdentifierGUI(tk.Tk):
             cfg["scale_min"] = scale_min
             cfg["scale_max"] = scale_max
             cfg["scale_step"] = max(1e-4, scale_step)
-            cfg["adaptive_scale_refine_enabled"] = adaptive_scale_enabled
+            fallback_coarse_only = search_range_source == "floor_fallback"
+            cfg["adaptive_scale_refine_enabled"] = adaptive_scale_enabled and not fallback_coarse_only
             cfg["adaptive_scale_refine_relative_radius"] = float(
                 self.project_config.app.get("semantic_cv_initial_scale_fine_relative_radius", 0.025)
             )
@@ -12074,15 +12673,29 @@ class GameMapIdentifierGUI(tk.Tk):
                     "coarse_scale_min": scale_min,
                     "coarse_scale_max": scale_max,
                     "coarse_scale_step": cfg["scale_step"],
+                    "coarse_only": fallback_coarse_only,
                     "fine_relative_radius": cfg["adaptive_scale_refine_relative_radius"],
                     "fine_scale_step": cfg["adaptive_scale_refine_step"],
                 }
             )
-        if bool(self.project_config.app.get("semantic_cv_geometric_review_every_location_enabled", True)):
-            enforce_semantic_cv_geometric_review(cfg)
-            scale_runtime["geometric_review_scope"] = "every_location"
         cfg["scale_runtime"] = scale_runtime
         cfg.update(semantic_cv_weight_overrides_for_map(self.project_config.app, map_id))
+        semantic_bg_candidate_filter_requested = bool(cfg.get("semantic_bg_candidate_filter_enabled", False))
+        semantic_bg_candidate_filter_active = semantic_bg_candidate_filter_requested and (
+            first_first_floor_location or first_basement_location
+        )
+        cfg["semantic_bg_candidate_filter_enabled"] = semantic_bg_candidate_filter_active
+        cfg["semantic_bg_candidate_filter_requested_enabled"] = semantic_bg_candidate_filter_requested
+        cfg["semantic_bg_candidate_filter_trigger_floor"] = (
+            "1st" if first_first_floor_location else "b1" if first_basement_location else None
+        )
+        cfg["semantic_bg_candidate_filter_trigger_reason"] = (
+            "first_first_floor_location"
+            if first_first_floor_location
+            else "first_basement_location"
+            if first_basement_location
+            else None
+        )
         cfg["enable_particle_filter"] = bool(self.project_config.app.get("semantic_cv_enable_particle_filter", True))
         cfg["save_full_debug_images"] = bool(
             self.project_config.app.get("semantic_cv_save_full_debug_images", False)
@@ -12104,7 +12717,8 @@ class GameMapIdentifierGUI(tk.Tk):
                 try:
                     ensure_dir(call_dir)
                     if not development_capture_enabled:
-                        imwrite_unicode(image_path, debug_roi)
+                        if debug_artifacts_enabled(self.project_config.app):
+                            imwrite_unicode(image_path, debug_roi)
                     config_path.write_text(
                         json.dumps(debug_config, ensure_ascii=False, indent=2),
                         encoding="utf-8",
@@ -12145,6 +12759,7 @@ class GameMapIdentifierGUI(tk.Tk):
                     result_data=structure_result,
                     processed_dir=processed_dir,
                     output_path=call_dir / f"route_overlay_early_{phase}.png",
+                    phase=phase,
                 )
             except Exception:
                 shown = False
@@ -12152,6 +12767,7 @@ class GameMapIdentifierGUI(tk.Tk):
             event = {
                 "phase": phase,
                 "shown": bool(shown),
+                "debug_dir": str(call_dir),
                 "response_ms": round(received_ms, 3),
                 "overlay_render_ms": round((time.perf_counter() - overlay_started) * 1000.0, 3),
                 "overlay_visible_ms": round((time.perf_counter() - worker_started) * 1000.0, 3),
@@ -12164,7 +12780,7 @@ class GameMapIdentifierGUI(tk.Tk):
                 shown=bool(shown),
                 response_ms=event["response_ms"],
                 overlay_visible_ms=event["overlay_visible_ms"],
-                overlay_screen_roi=self._semantic_cv_last_overlay_screen_roi,
+                overlay_screen_roi=getattr(self, "_semantic_cv_last_overlay_screen_roi", None),
                 visible_request_id=self._route_overlay_visible_request_id,
             )
             aligned_observer = getattr(self, "_aligned_overlay_rendered_observer", None)
@@ -12175,7 +12791,11 @@ class GameMapIdentifierGUI(tk.Tk):
                             **event,
                             "map_id": map_id,
                             "visible_request_id": self._route_overlay_visible_request_id,
-                            "overlay_screen_roi": self._semantic_cv_last_overlay_screen_roi,
+                            "overlay_screen_roi": getattr(
+                                self,
+                                "_semantic_cv_last_overlay_screen_roi",
+                                None,
+                            ),
                         }
                     )
                 except Exception:
@@ -12231,7 +12851,8 @@ class GameMapIdentifierGUI(tk.Tk):
                     "CV localizer worker is required to guarantee that player detection starts only after the aligned overlay is visible"
                 )
             ensure_dir(call_dir)
-            imwrite_unicode(image_path, localization_roi)
+            if debug_artifacts_enabled(self.project_config.app):
+                imwrite_unicode(image_path, localization_roi)
             config_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
             cmd = self._semantic_cv_command(localizer_root, config_path, image_path, map_id)
             creationflags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
@@ -12266,6 +12887,10 @@ class GameMapIdentifierGUI(tk.Tk):
                 result_data = json.load(f)
         if isinstance(result_data, dict) and reference_roi_normalization is not None:
             result_data["reference_roi_normalization"] = reference_roi_normalization
+        affine_mode = bool(
+            isinstance(result_data, dict)
+            and str(result_data.get("mapping_mode", "")).strip().lower() == "affine"
+        )
         if bool(self.project_config.app.get("semantic_cv_development_roi_capture_enabled", False)):
             ensure_dir(call_dir)
             scale_audit = {
@@ -12282,14 +12907,18 @@ class GameMapIdentifierGUI(tk.Tk):
                 json.dumps(scale_audit, ensure_ascii=False, indent=2),
                 encoding="utf-8",
             )
-        best_scale_value = result_data.get("best_scale") if isinstance(result_data, dict) else None
+        best_scale_value = (
+            None
+            if affine_mode
+            else result_data.get("best_scale") if isinstance(result_data, dict) else None
+        )
         top_candidates_for_scale = result_data.get("top_k_candidates") if isinstance(result_data, dict) else None
         best_score_for_scale = None
         if isinstance(top_candidates_for_scale, list) and top_candidates_for_scale:
             candidate = top_candidates_for_scale[0]
             if isinstance(candidate, dict) and isinstance(candidate.get("score"), (int, float)):
                 best_score_for_scale = float(candidate["score"])
-        if scale_runtime.get("mode") in {"adaptive_initial", "unconfigured_search", "manual_overlay_research"}:
+        if not affine_mode and scale_runtime.get("mode") in {"adaptive_initial", "unconfigured_search", "manual_overlay_research"}:
             minimum_cache_score = float(
                 self.project_config.app.get("semantic_cv_adaptive_scale_min_cache_score", 0.30)
             )
@@ -12314,11 +12943,12 @@ class GameMapIdentifierGUI(tk.Tk):
                     "awaiting_user_confirmation": bool(cache_accepted and confirmation_required_for_run),
                 }
             )
-        elif scale_runtime.get("mode") in {
+        elif not affine_mode and scale_runtime.get("mode") in {
             "cached",
             "confirmed_persistent",
             "reference_base_fixed",
             "reference_roi_normalized_fixed",
+            "scale_manager_fixed",
         }:
             scale_runtime.update(
                 {
@@ -12328,6 +12958,8 @@ class GameMapIdentifierGUI(tk.Tk):
                 }
             )
         if (
+            not affine_mode
+            and
             confirmation_required_for_run
             and isinstance(best_scale_value, (int, float))
             and float(best_scale_value) > 0
@@ -12336,7 +12968,14 @@ class GameMapIdentifierGUI(tk.Tk):
             self._semantic_cv_scale_confirmation_pending = {
                 "map_id": map_id,
                 "floor": floor_suffix,
-                "roi_size": [roi_size[0], roi_size[1]],
+                "roi_size": list(scale_storage_roi_size),
+                "scale_provenance": {
+                    "source_client_size": list(capture_target_size),
+                    "source_roi_size": list(raw_roi_size),
+                    "cv_input_roi_size": list(cv_input_roi_size),
+                    "cv_input_space": scale_runtime["cv_input_space"],
+                    "search_mode": scale_runtime.get("mode"),
+                },
                 "scale": float(best_scale_value),
                 "base_scale": base_scale,
                 "score": best_score_for_scale,
@@ -12346,7 +12985,7 @@ class GameMapIdentifierGUI(tk.Tk):
                     self._manual_scale_research_return_content if force_scale_research else None
                 ),
             }
-        elif require_scale_confirmation:
+        elif require_scale_confirmation or affine_mode:
             self._semantic_cv_scale_confirmation_pending = None
         scale_search_diagnostics = result_data.get("scale_search") if isinstance(result_data, dict) else None
         if isinstance(scale_search_diagnostics, dict):
@@ -12356,13 +12995,15 @@ class GameMapIdentifierGUI(tk.Tk):
             )
         result_data["scale_runtime"] = scale_runtime
         result_data["early_overlay_runtime"] = early_overlay_runtime
+        self._last_semantic_cv_result_data = result_data
         diagnostic_event(
             "semantic_cv_result_received",
             map_id=map_id,
             overlay_shown=bool(early_overlay_runtime.get("shown", False)),
+            early_overlay_shown=bool(early_overlay_runtime.get("shown", False)),
             timings=result_data.get("timings"),
         )
-        if first_first_floor_location:
+        if side_door_constraint_requested:
             component_review = result_data.get("semantic_component_review", {})
             constraint_applied = bool(
                 isinstance(component_review, dict)
@@ -12383,8 +13024,35 @@ class GameMapIdentifierGUI(tk.Tk):
                     component_review.get("total_components") if isinstance(component_review, dict) else None
                 ),
                 "points": first_floor_side_door_allowed_points,
+                "regions": first_floor_side_door_allowed_regions,
             }
-        if first_basement_location:
+        if front_door_constraint_requested:
+            component_review = result_data.get("semantic_component_review", {})
+            constraint_applied = bool(
+                isinstance(component_review, dict)
+                and component_review.get("structure_constraint_applied", False)
+            )
+            front_door_points_or_regions_requested = bool(
+                first_floor_front_door_allowed_points or first_floor_front_door_allowed_regions
+            )
+            result_data["first_f1_front_door_match_constraint"] = {
+                "requested": front_door_points_or_regions_requested,
+                "enabled": front_door_points_or_regions_requested and constraint_applied,
+                "nightmare_only": True,
+                "radius": float(self.project_config.app.get("semantic_cv_first_f1_front_door_match_radius", 110.0)),
+                "maximum_components": int(
+                    self.project_config.app.get(
+                        "semantic_cv_first_f1_front_door_constraint_semantic_component_max",
+                        2,
+                    )
+                ),
+                "total_components": (
+                    component_review.get("total_components") if isinstance(component_review, dict) else None
+                ),
+                "points": first_floor_front_door_allowed_points,
+                "regions": first_floor_front_door_allowed_regions,
+            }
+        if b1_floor_constraint_requested:
             component_review = result_data.get("semantic_component_review", {})
             constraint_applied = bool(
                 isinstance(component_review, dict)
@@ -12393,6 +13061,10 @@ class GameMapIdentifierGUI(tk.Tk):
             result_data["first_b1_tp_match_constraint"] = {
                 "requested": bool(first_basement_allowed_points),
                 "enabled": constraint_applied,
+                "transition_source_floor": transition_source_floor,
+                "target_floor": floor_suffix,
+                "transition_pair": "b1_1st",
+                "tp_included": floor_suffix == "b1",
                 "only_bound_transitions_and_tp": bool(
                     self.project_config.app.get("semantic_cv_first_b1_match_only_bound_transitions", True)
                 ),
@@ -12404,12 +13076,13 @@ class GameMapIdentifierGUI(tk.Tk):
                     )
                 ),
                 "points": first_basement_allowed_points,
+                "regions": first_basement_allowed_regions,
                 "tp_points": self._semantic_cv_basement_tp_points(map_id),
                 "total_components": (
                     component_review.get("total_components") if isinstance(component_review, dict) else None
                 ),
             }
-        if first_second_floor_location:
+        if bound_transition_match_location:
             component_review = result_data.get("semantic_component_review", {})
             constraint_applied = bool(
                 isinstance(component_review, dict)
@@ -12417,11 +13090,15 @@ class GameMapIdentifierGUI(tk.Tk):
             )
             result_data["first_second_floor_match_constraint"] = {
                 "enabled": constraint_applied,
+                "transition_source_floor": transition_source_floor,
+                "target_floor": floor_suffix,
+                "transition_pair": "1st_2nd",
                 "only_bound_transitions": bool(
                     self.project_config.app.get("semantic_cv_first_second_floor_match_only_bound_transitions", True)
                 ),
                 "radius": cfg.get("allowed_player_template_radius") if constraint_applied else None,
                 "points": first_second_floor_allowed_points,
+                "regions": first_second_floor_allowed_regions,
                 "total_components": component_review.get("total_components") if isinstance(component_review, dict) else None,
                 "maximum_components": (
                     component_review.get("structure_constraint_maximum_components")
@@ -12429,18 +13106,58 @@ class GameMapIdentifierGUI(tk.Tk):
                     else None
                 ),
             }
-        overlay_shown = bool(early_overlay_runtime.get("shown", False))
-        if not overlay_shown:
+        if replay_constraint_mode:
+            component_review = result_data.get("semantic_component_review", {})
+            result_data["simulator_match_constraints"] = {
+                "labels": simulator_constraint_labels,
+                "requested": bool(
+                    cfg.get("allowed_player_template_points")
+                    or cfg.get("allowed_player_template_regions")
+                ),
+                "enabled": bool(
+                    isinstance(component_review, dict)
+                    and component_review.get("structure_constraint_applied", False)
+                ),
+                "total_components": (
+                    component_review.get("total_components")
+                    if isinstance(component_review, dict)
+                    else None
+                ),
+                "maximum_components": 2,
+            }
+        constraint_result_observer = getattr(self, "_semantic_cv_constraint_result_observer", None)
+        if callable(constraint_result_observer):
             try:
-                overlay_shown = self._show_semantic_cv_route_overlay(
-                    map_id=map_id,
-                    result_data=result_data,
-                    processed_dir=processed_dir,
-                    output_path=call_dir / "route_overlay_on_screen.png",
-                )
+                constraint_result_observer(result_data)
             except Exception:
-                overlay_shown = False
-                LOGGER.exception("failed to render route overlay for %s", map_id)
+                LOGGER.exception("semantic CV constraint-result observer failed")
+        # The aligned callback is a pre-player-detection preview. It may use
+        # an intermediate result and must never suppress the final refresh.
+        # In particular, the simulator can leave this preview visible while
+        # the worker is still writing debug artifacts and completing player
+        # detection.
+        early_overlay_shown = bool(early_overlay_runtime.get("shown", False))
+        final_overlay_shown = False
+        try:
+            final_overlay_shown = self._show_semantic_cv_route_overlay(
+                map_id=map_id,
+                result_data=result_data,
+                processed_dir=processed_dir,
+                output_path=call_dir / "route_overlay_on_screen.png",
+                phase="final",
+            )
+        except Exception:
+            LOGGER.exception("failed to render final route overlay for %s", map_id)
+        overlay_shown = bool(final_overlay_shown or early_overlay_shown)
+        diagnostic_event(
+            "semantic_cv_final_overlay_refresh",
+            map_id=map_id,
+            early_overlay_shown=early_overlay_shown,
+            final_overlay_shown=bool(final_overlay_shown),
+            replaced_early_overlay=bool(final_overlay_shown and early_overlay_shown),
+            visible_request_id=self._route_overlay_visible_request_id,
+            overlay_screen_roi=getattr(self, "_semantic_cv_last_overlay_screen_roi", None),
+        )
         if not overlay_shown:
             self.route_overlay.hide()
 
@@ -12522,11 +13239,13 @@ class GameMapIdentifierGUI(tk.Tk):
                 display_image = dual_route_image
                 route_title = f"{base_map_id_from_alignment(map_id)}  双图"
                 if save_rendered_debug:
-                    imwrite_unicode(call_dir / "dual_route_player_map.png", display_image)
+                    if debug_artifacts_enabled(self.project_config.app):
+                        imwrite_unicode(call_dir / "dual_route_player_map.png", display_image)
             elif route_only:
                 display_image = route_image
                 if save_rendered_debug:
-                    imwrite_unicode(call_dir / "route_only_player_map.png", display_image)
+                    if debug_artifacts_enabled(self.project_config.app):
+                        imwrite_unicode(call_dir / "route_only_player_map.png", display_image)
             else:
                 display_image = self._make_semantic_cv_display_sheet(
                     route_image,
@@ -12535,12 +13254,17 @@ class GameMapIdentifierGUI(tk.Tk):
                     template_title="定位模板玩家位置",
                 )
                 if save_rendered_debug:
-                    imwrite_unicode(call_dir / "route_and_template_player_map.png", display_image)
+                    if debug_artifacts_enabled(self.project_config.app):
+                        imwrite_unicode(call_dir / "route_and_template_player_map.png", display_image)
         elif clean_template_image is not None:
             display_image = clean_template_image
             if save_rendered_debug:
-                imwrite_unicode(call_dir / "clean_template_only_player_map.png", display_image)
-        if self._is_nightmare_mode() and not self._uses_nightmare_route_maps():
+                if debug_artifacts_enabled(self.project_config.app):
+                    imwrite_unicode(call_dir / "clean_template_only_player_map.png", display_image)
+        if self._is_nightmare_mode() and (
+            not self._uses_nightmare_route_maps()
+            or nightmare_clean_template_only(self.project_config.app, map_id)
+        ):
             nightmare_image = self._nightmare_cheatsheet_image(
                 map_id,
                 floor_suffix,
@@ -12550,10 +13274,15 @@ class GameMapIdentifierGUI(tk.Tk):
                 display_image = nightmare_image
                 route_title = (
                     f"{base_map_id_from_alignment(map_id)}  三图"
-                    if nightmare_three_cheatsheet_enabled(self.project_config.app)
+                    if nightmare_three_cheatsheet_for_map(self.project_config.app, map_id)
                     else f"{map_id}  单图"
                 )
 
+        from .custom_routes import nightmare_sheet
+        custom_display=nightmare_sheet(self,map_id,floor_suffix,route_render[0] if route_render else None)
+        if custom_display is not None:
+            display_image=custom_display
+            route_title='自定义路线 · '+map_id
         score = None
         top_candidates = result_data.get("top_k_candidates") if isinstance(result_data, dict) else None
         if isinstance(top_candidates, list) and top_candidates:
@@ -12686,11 +13415,13 @@ class GameMapIdentifierGUI(tk.Tk):
                         display_image = dual_route_image
                         route_title = f"{base_map_id_from_alignment(map_id)}  双图"
                         if save_rendered_debug:
-                            imwrite_unicode(call_dir / "dual_route_player_map.png", display_image)
+                            if debug_artifacts_enabled(self.project_config.app):
+                                imwrite_unicode(call_dir / "dual_route_player_map.png", display_image)
                     elif route_only:
                         display_image = route_image
                         if save_rendered_debug:
-                            imwrite_unicode(call_dir / "route_only_player_map.png", display_image)
+                            if debug_artifacts_enabled(self.project_config.app):
+                                imwrite_unicode(call_dir / "route_only_player_map.png", display_image)
                     else:
                         display_image = self._make_semantic_cv_display_sheet(
                             route_image,
@@ -12699,12 +13430,17 @@ class GameMapIdentifierGUI(tk.Tk):
                             template_title="定位模板玩家位置",
                         )
                         if save_rendered_debug:
-                            imwrite_unicode(call_dir / "route_and_template_player_map.png", display_image)
+                            if debug_artifacts_enabled(self.project_config.app):
+                                imwrite_unicode(call_dir / "route_and_template_player_map.png", display_image)
                 elif clean_template_image is not None:
                     display_image = clean_template_image
                     if save_rendered_debug:
-                        imwrite_unicode(call_dir / "clean_template_only_player_map.png", display_image)
-                if self._is_nightmare_mode() and not self._uses_nightmare_route_maps():
+                        if debug_artifacts_enabled(self.project_config.app):
+                            imwrite_unicode(call_dir / "clean_template_only_player_map.png", display_image)
+                if self._is_nightmare_mode() and (
+                    not self._uses_nightmare_route_maps()
+                    or nightmare_clean_template_only(self.project_config.app, map_id)
+                ):
                     nightmare_image = self._nightmare_cheatsheet_image(
                         map_id,
                         floor_suffix,
@@ -12714,9 +13450,14 @@ class GameMapIdentifierGUI(tk.Tk):
                         display_image = nightmare_image
                         route_title = (
                             f"{base_map_id_from_alignment(map_id)}  三图"
-                            if nightmare_three_cheatsheet_enabled(self.project_config.app)
+                            if nightmare_three_cheatsheet_for_map(self.project_config.app, map_id)
                             else f"{map_id}  单图"
                         )
+                from .custom_routes import nightmare_sheet
+                custom_display=nightmare_sheet(self,map_id,floor_suffix,route_render[0] if route_render else None)
+                if custom_display is not None:
+                    display_image=custom_display
+                    route_title='自定义路线 · '+map_id
                 completed.put(((display_image, route_title), None))
                 diagnostic_event(
                     "cheatsheet_render_complete",
@@ -12797,14 +13538,20 @@ class GameMapIdentifierGUI(tk.Tk):
         self.last_structure_result = result
         self._confirmed_alignment_map_id = map_id
         self._pending_alignment_map_id = map_id
-        debug_dir = ensure_dir(self.project_config.root_dir / "assets" / "debug" / "structure_registration")
+        debug_dir = debug_output_dir(self.project_config.app, self.project_config.root_dir / "assets" / "debug" / "structure_registration")
         ts = timestamp()
-        imwrite_unicode(debug_dir / f"{ts}_{map_id}_raw_roi.png", alignment_roi)
-        imwrite_unicode(debug_dir / f"{ts}_{map_id}_overlay.png", result.overlay)
-        imwrite_unicode(debug_dir / f"{ts}_{map_id}_unknown_edges.png", result.unknown_edges)
-        imwrite_unicode(debug_dir / f"{ts}_{map_id}_template_edges.png", result.template_edges)
-        imwrite_unicode(debug_dir / f"{ts}_{map_id}_unknown_skel.png", result.unknown_skeleton)
-        imwrite_unicode(debug_dir / f"{ts}_{map_id}_template_skel.png", result.template_skeleton)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(debug_dir / f"{ts}_{map_id}_raw_roi.png", alignment_roi)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(debug_dir / f"{ts}_{map_id}_overlay.png", result.overlay)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(debug_dir / f"{ts}_{map_id}_unknown_edges.png", result.unknown_edges)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(debug_dir / f"{ts}_{map_id}_template_edges.png", result.template_edges)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(debug_dir / f"{ts}_{map_id}_unknown_skel.png", result.unknown_skeleton)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(debug_dir / f"{ts}_{map_id}_template_skel.png", result.template_skeleton)
         transform = result.transform
         result_json = {
             "map_id": map_id,
@@ -12832,7 +13579,8 @@ class GameMapIdentifierGUI(tk.Tk):
                 for candidate in result.candidates[:8]
             ],
         }
-        (debug_dir / f"{ts}_{map_id}_result.json").write_text(json.dumps(result_json, ensure_ascii=False, indent=2), encoding="utf-8")
+        if debug_artifacts_enabled(self.project_config.app):
+            (debug_dir / f"{ts}_{map_id}_result.json").write_text(json.dumps(result_json, ensure_ascii=False, indent=2), encoding="utf-8")
         ambiguous_text = "（候选接近，建议多探索后重试）" if transform.is_ambiguous else ""
         self.result_var.set(f"结构配准完成：{map_id} score={transform.score:.3f} scale={transform.scale:.3f}{ambiguous_text}")
         LOGGER.info(
@@ -12868,14 +13616,20 @@ class GameMapIdentifierGUI(tk.Tk):
             enable_affine_refine=bool(app.get("second_floor_structure_registration_enable_affine_refine", app.get("structure_registration_enable_affine_refine", True))),
         )
         self.last_structure_result = result
-        debug_dir = ensure_dir(self.project_config.root_dir / "assets" / "debug" / "second_floor_structure_registration")
+        debug_dir = debug_output_dir(self.project_config.app, self.project_config.root_dir / "assets" / "debug" / "second_floor_structure_registration")
         ts = timestamp()
-        imwrite_unicode(debug_dir / f"{ts}_{map_id}_raw_roi.png", alignment_roi)
-        imwrite_unicode(debug_dir / f"{ts}_{map_id}_overlay.png", result.overlay)
-        imwrite_unicode(debug_dir / f"{ts}_{map_id}_unknown_edges.png", result.unknown_edges)
-        imwrite_unicode(debug_dir / f"{ts}_{map_id}_template_edges.png", result.template_edges)
-        imwrite_unicode(debug_dir / f"{ts}_{map_id}_unknown_skel.png", result.unknown_skeleton)
-        imwrite_unicode(debug_dir / f"{ts}_{map_id}_template_skel.png", result.template_skeleton)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(debug_dir / f"{ts}_{map_id}_raw_roi.png", alignment_roi)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(debug_dir / f"{ts}_{map_id}_overlay.png", result.overlay)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(debug_dir / f"{ts}_{map_id}_unknown_edges.png", result.unknown_edges)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(debug_dir / f"{ts}_{map_id}_template_edges.png", result.template_edges)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(debug_dir / f"{ts}_{map_id}_unknown_skel.png", result.unknown_skeleton)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(debug_dir / f"{ts}_{map_id}_template_skel.png", result.template_skeleton)
         result_json = {
             "map_id": map_id,
             "floor": "2nd",
@@ -12904,7 +13658,8 @@ class GameMapIdentifierGUI(tk.Tk):
                 for candidate in result.candidates[:8]
             ],
         }
-        (debug_dir / f"{ts}_{map_id}_result.json").write_text(json.dumps(result_json, ensure_ascii=False, indent=2), encoding="utf-8")
+        if debug_artifacts_enabled(self.project_config.app):
+            (debug_dir / f"{ts}_{map_id}_result.json").write_text(json.dumps(result_json, ensure_ascii=False, indent=2), encoding="utf-8")
         self.result_var.set(
             f"二楼拓扑定位完成：{map_id} score={result.transform.score:.3f} "
             f"scale={result.transform.scale:.3f}"
@@ -12920,15 +13675,14 @@ class GameMapIdentifierGUI(tk.Tk):
         )
         self._render_structure_player_location(result, alignment_roi, debug_dir, timestamp_value=ts)
 
-    def _load_roi_affine_matrix(
+    def _load_roi_affine_transform_item(
         self,
         *,
         map_id: Optional[str] = None,
         config_key: str = "roi_to_template_transform_path",
         default_path: str = "config/roi_to_template_transform.json",
         fallback_map_id: Optional[str] = None,
-        return_key: bool = False,
-    ) -> np.ndarray | tuple[np.ndarray, str]:
+    ) -> tuple[np.ndarray, dict[str, Any], str]:
         app = self.project_config.app
         transform_path = resolve_config_path(
             self.project_config.root_dir,
@@ -12961,9 +13715,135 @@ class GameMapIdentifierGUI(tk.Tk):
         matrix = np.array(item.get("matrix"), dtype=np.float32)
         if matrix.shape != (2, 3):
             raise RuntimeError(f"全局仿射矩阵格式无效：{transform_path}")
+        return matrix, item, used_key
+
+    def _load_roi_affine_matrix(
+        self,
+        *,
+        map_id: Optional[str] = None,
+        config_key: str = "roi_to_template_transform_path",
+        default_path: str = "config/roi_to_template_transform.json",
+        fallback_map_id: Optional[str] = None,
+        return_key: bool = False,
+    ) -> np.ndarray | tuple[np.ndarray, str]:
+        matrix, _item, used_key = self._load_roi_affine_transform_item(
+            map_id=map_id,
+            config_key=config_key,
+            default_path=default_path,
+            fallback_map_id=fallback_map_id,
+        )
         if return_key:
             return matrix, used_key
         return matrix
+
+    def _load_roi_affine_reference_size(
+        self,
+        *,
+        map_id: Optional[str] = None,
+        config_key: str = "roi_to_template_transform_path",
+        default_path: str = "config/roi_to_template_transform.json",
+        fallback_map_id: Optional[str] = None,
+    ) -> Optional[tuple[int, int]]:
+        _matrix, item, _used_key = self._load_roi_affine_transform_item(
+            map_id=map_id,
+            config_key=config_key,
+            default_path=default_path,
+            fallback_map_id=fallback_map_id,
+        )
+        source_size = item.get("source_size")
+        if isinstance(source_size, (list, tuple)) and len(source_size) >= 2:
+            try:
+                width, height = int(source_size[0]), int(source_size[1])
+            except (TypeError, ValueError):
+                width = height = 0
+            if width > 0 and height > 0:
+                return width, height
+        unknown_image = item.get("unknown_image")
+        if isinstance(unknown_image, str) and unknown_image.strip():
+            path = Path(unknown_image)
+            if not path.is_absolute():
+                path = resolve_config_path(self.project_config.root_dir, unknown_image)
+            image = imread_unicode(path)
+            if image is not None and image.shape[1] > 0 and image.shape[0] > 0:
+                return int(image.shape[1]), int(image.shape[0])
+        return None
+
+    def _load_semantic_cv_roi_affine_mapping(
+        self,
+        map_id: str,
+        fallback_size: tuple[int, int],
+    ) -> Optional[dict[str, Any]]:
+        """Load the exact semantic-CV ROI-to-template matrix, if present."""
+        candidates: list[tuple[str, str]] = []
+        if str(map_id).endswith("_2nd"):
+            candidates.append(
+                (
+                    "second_floor_roi_to_template_transform_path",
+                    "config/second_floor_roi_to_template_transform.json",
+                )
+            )
+        candidates.append(("roi_to_template_transform_path", "config/roi_to_template_transform.json"))
+        if not str(map_id).endswith("_2nd"):
+            candidates.append(
+                (
+                    "second_floor_roi_to_template_transform_path",
+                    "config/second_floor_roi_to_template_transform.json",
+                )
+            )
+
+        seen_paths: set[str] = set()
+        for config_key, default_path in candidates:
+            try:
+                path = resolve_config_path(
+                    self.project_config.root_dir,
+                    str(self.project_config.app.get(config_key, default_path)),
+                )
+                path_key = str(path.resolve())
+                if path_key in seen_paths:
+                    continue
+                seen_paths.add(path_key)
+                matrix, item, used_key = self._load_roi_affine_transform_item(
+                    map_id=map_id,
+                    config_key=config_key,
+                    default_path=default_path,
+                    fallback_map_id=None,
+                )
+            except (OSError, TypeError, ValueError, RuntimeError, json.JSONDecodeError):
+                continue
+            matrix = np.asarray(matrix, dtype=np.float32)
+            if matrix.shape != (2, 3) or not np.isfinite(matrix).all():
+                continue
+            source_size = item.get("source_size") if isinstance(item, dict) else None
+            normalized_size: Optional[tuple[int, int]] = None
+            if isinstance(source_size, (list, tuple)) and len(source_size) >= 2:
+                try:
+                    width, height = int(source_size[0]), int(source_size[1])
+                except (TypeError, ValueError):
+                    width = height = 0
+                if width > 0 and height > 0:
+                    normalized_size = (width, height)
+            if normalized_size is None:
+                normalized_size = tuple(int(value) for value in fallback_size[:2])
+            if normalized_size[0] <= 0 or normalized_size[1] <= 0:
+                continue
+            return {
+                "matrix": matrix,
+                "source_size": normalized_size,
+                "key": used_key,
+                "config_key": config_key,
+                "path": str(path),
+                "item": item,
+            }
+        return None
+
+    @staticmethod
+    def _normalize_roi_for_affine(roi: np.ndarray, reference_size: Optional[tuple[int, int]]) -> np.ndarray:
+        if reference_size is None:
+            return roi
+        ref_w, ref_h = int(reference_size[0]), int(reference_size[1])
+        if ref_w <= 0 or ref_h <= 0 or roi.shape[1] == ref_w and roi.shape[0] == ref_h:
+            return roi
+        return cv2.resize(roi, (ref_w, ref_h), interpolation=cv2.INTER_LINEAR)
 
     def _capture_and_run_roi_affine_location(self) -> None:
         if not self._pending_alignment_map_id and self._confirmed_alignment_map_id is None:
@@ -12972,7 +13852,9 @@ class GameMapIdentifierGUI(tk.Tk):
         if map_id is None:
             raise RuntimeError("缺少 CNN 已确认地图编号")
         _capture, alignment_roi = self._capture_alignment_roi("全局仿射定位截图成功")
-        matrix = self._load_roi_affine_matrix()
+        matrix, used_key = self._load_roi_affine_matrix(map_id=map_id, fallback_map_id="global", return_key=True)
+        reference_size = self._load_roi_affine_reference_size(map_id=map_id, fallback_map_id="global")
+        normalized_roi = self._normalize_roi_for_affine(alignment_roi, reference_size)
         templates_dir = resolve_config_path(
             self.project_config.root_dir,
             str(self.project_config.app.get("structure_registration_templates_dir", r"C:\Users\LD\Desktop\摸金工具\地图合集\一楼")),
@@ -12983,17 +13865,30 @@ class GameMapIdentifierGUI(tk.Tk):
             raise RuntimeError(f"无法读取模板地图：{template_path}")
         self._confirmed_alignment_map_id = map_id
         self._pending_alignment_map_id = map_id
-        debug_dir = ensure_dir(self.project_config.root_dir / "assets" / "debug" / "roi_affine_location")
+        debug_dir = debug_output_dir(self.project_config.app, self.project_config.root_dir / "assets" / "debug" / "roi_affine_location")
         ts = timestamp()
-        imwrite_unicode(debug_dir / f"{ts}_{map_id}_raw_roi.png", alignment_roi)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(debug_dir / f"{ts}_{map_id}_raw_roi.png", alignment_roi)
+        if reference_size is not None and (alignment_roi.shape[1], alignment_roi.shape[0]) != reference_size:
+            if debug_artifacts_enabled(self.project_config.app):
+                imwrite_unicode(debug_dir / f"{ts}_{map_id}_normalized_roi.png", normalized_roi)
         self._render_roi_affine_player_location(
             map_id=map_id,
             template_image=template_image,
-            alignment_roi=alignment_roi,
+            alignment_roi=normalized_roi,
             matrix=matrix,
             debug_dir=debug_dir,
             timestamp_value=ts,
         )
+        if used_key != map_id:
+            suffix = ""
+            if reference_size is not None and (alignment_roi.shape[1], alignment_roi.shape[0]) != reference_size:
+                suffix = f"，ROI 已归一化到 {reference_size[0]}×{reference_size[1]}"
+            self.status_var.set(f"全局仿射定位完成：{map_id}，使用 fallback 矩阵 {used_key}{suffix}")
+        elif reference_size is not None and (alignment_roi.shape[1], alignment_roi.shape[0]) != reference_size:
+            self.status_var.set(
+                f"全局仿射定位完成：{map_id}，ROI 已归一化到 {reference_size[0]}×{reference_size[1]} 后应用矩阵"
+            )
 
     def _capture_and_run_second_floor_roi_affine_location(self) -> None:
         map_id = self._second_floor_map_id()
@@ -13006,25 +13901,43 @@ class GameMapIdentifierGUI(tk.Tk):
             fallback_map_id=fallback_map_id,
             return_key=True,
         )
+        reference_size = self._load_roi_affine_reference_size(
+            map_id=map_id,
+            config_key="second_floor_roi_to_template_transform_path",
+            default_path="config/second_floor_roi_to_template_transform.json",
+            fallback_map_id=fallback_map_id,
+        )
+        normalized_roi = self._normalize_roi_for_affine(alignment_roi, reference_size)
         template_path = resolve_floor_template_path(self.project_config.app, map_id, "2nd")
         if template_path is None:
             raise RuntimeError(f"无法找到二楼模板地图：{map_id}")
         template_image = imread_unicode(template_path)
         if template_image is None:
             raise RuntimeError(f"无法读取二楼模板地图：{template_path}")
-        debug_dir = ensure_dir(self.project_config.root_dir / "assets" / "debug" / "second_floor_roi_affine_location")
+        debug_dir = debug_output_dir(self.project_config.app, self.project_config.root_dir / "assets" / "debug" / "second_floor_roi_affine_location")
         ts = timestamp()
-        imwrite_unicode(debug_dir / f"{ts}_{map_id}_raw_roi.png", alignment_roi)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(debug_dir / f"{ts}_{map_id}_raw_roi.png", alignment_roi)
+        if reference_size is not None and (alignment_roi.shape[1], alignment_roi.shape[0]) != reference_size:
+            if debug_artifacts_enabled(self.project_config.app):
+                imwrite_unicode(debug_dir / f"{ts}_{map_id}_normalized_roi.png", normalized_roi)
         self._render_roi_affine_player_location(
             map_id=map_id,
             template_image=template_image,
-            alignment_roi=alignment_roi,
+            alignment_roi=normalized_roi,
             matrix=matrix,
             debug_dir=debug_dir,
             timestamp_value=ts,
         )
         if used_key != map_id:
-            self.status_var.set(f"二楼仿射定位完成：{map_id}，使用 fallback 矩阵 {used_key}")
+            suffix = ""
+            if reference_size is not None and (alignment_roi.shape[1], alignment_roi.shape[0]) != reference_size:
+                suffix = f"，ROI 已归一化到 {reference_size[0]}×{reference_size[1]}"
+            self.status_var.set(f"二楼仿射定位完成：{map_id}，使用 fallback 矩阵 {used_key}{suffix}")
+        elif reference_size is not None and (alignment_roi.shape[1], alignment_roi.shape[0]) != reference_size:
+            self.status_var.set(
+                f"二楼仿射定位完成：{map_id}，ROI 已归一化到 {reference_size[0]}×{reference_size[1]} 后应用矩阵"
+            )
 
     def _render_player_location(
         self,
@@ -13067,10 +13980,13 @@ class GameMapIdentifierGUI(tk.Tk):
         player_path = debug_dir / f"{ts}_{result.transform.map_id}_player.png"
         marker_debug_path = debug_dir / f"{ts}_{result.transform.map_id}_player_candidates.png"
         mask_path = debug_dir / f"{ts}_{result.transform.map_id}_player_mask.png"
-        imwrite_unicode(player_path, player_map)
-        imwrite_unicode(marker_debug_path, marker_debug)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(player_path, player_map)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(marker_debug_path, marker_debug)
         if self._last_player_marker_mask is not None:
-            imwrite_unicode(mask_path, self._last_player_marker_mask)
+            if debug_artifacts_enabled(self.project_config.app):
+                imwrite_unicode(mask_path, self._last_player_marker_mask)
         if player_point is not None:
             LOGGER.info(
                 "player located map=%s screenshot_point=(%.1f, %.1f) template_point=(%.1f, %.1f) "
@@ -13126,10 +14042,13 @@ class GameMapIdentifierGUI(tk.Tk):
         player_path = debug_dir / f"{ts}_{result.transform.map_id}_player.png"
         marker_debug_path = debug_dir / f"{ts}_{result.transform.map_id}_player_candidates.png"
         mask_path = debug_dir / f"{ts}_{result.transform.map_id}_player_mask.png"
-        imwrite_unicode(player_path, player_map)
-        imwrite_unicode(marker_debug_path, marker_debug)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(player_path, player_map)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(marker_debug_path, marker_debug)
         if self._last_player_marker_mask is not None:
-            imwrite_unicode(mask_path, self._last_player_marker_mask)
+            if debug_artifacts_enabled(self.project_config.app):
+                imwrite_unicode(mask_path, self._last_player_marker_mask)
         if player_point is not None:
             self.status_var.set(
                 f"结构配准玩家定位完成：score={result.transform.score:.3f} "
@@ -13184,11 +14103,15 @@ class GameMapIdentifierGUI(tk.Tk):
         marker_debug_path = debug_dir / f"{ts}_{map_id}_player_candidates.png"
         mask_path = debug_dir / f"{ts}_{map_id}_player_mask.png"
         result_path = debug_dir / f"{ts}_{map_id}_result.json"
-        imwrite_unicode(player_path, player_map)
-        imwrite_unicode(marker_debug_path, marker_debug)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(player_path, player_map)
+        if debug_artifacts_enabled(self.project_config.app):
+            imwrite_unicode(marker_debug_path, marker_debug)
         if self._last_player_marker_mask is not None:
-            imwrite_unicode(mask_path, self._last_player_marker_mask)
-        result_path.write_text(json.dumps(result_data, ensure_ascii=False, indent=2), encoding="utf-8")
+            if debug_artifacts_enabled(self.project_config.app):
+                imwrite_unicode(mask_path, self._last_player_marker_mask)
+        if debug_artifacts_enabled(self.project_config.app):
+            result_path.write_text(json.dumps(result_data, ensure_ascii=False, indent=2), encoding="utf-8")
         if player_point is not None:
             self.result_var.set(f"全局仿射定位完成：{map_id}")
             self.status_var.set(f"全局仿射玩家定位完成：{player_text}")
@@ -13368,7 +14291,8 @@ class GameMapIdentifierGUI(tk.Tk):
         if failed_files:
             message += f"；{failed_files} 个文件正在使用，未清理"
         self.status_var.set(message)
-        messagebox.showinfo("识别缓存清理", message)
+        if self._presentation_mode != "qt":
+            self._notify_user('info', "识别缓存清理", message)
 
     def _debug_cleanup_interval_ms(self) -> int:
         minutes = float(self.project_config.app.get("debug_auto_cleanup_interval_minutes", 10.0))
@@ -13466,12 +14390,14 @@ class GameMapIdentifierGUI(tk.Tk):
         return deleted_files, deleted_bytes
 
     def save_debug_images(self, silent: bool = False) -> None:
+        if not debug_artifacts_enabled(self.project_config.app):
+            return
         if self.last_capture is None or self.last_current_roi is None or self.last_summary is None:
             if not silent:
-                messagebox.showinfo("没有调试图像", "请先执行一次识别。")
+                self._notify_user('info', "没有调试图像", "请先执行一次识别。")
             return
         ts = timestamp()
-        debug_dir = ensure_dir(self.project_config.root_dir / "assets" / "debug")
+        debug_dir = debug_output_dir(self.project_config.app, self.project_config.root_dir / "assets" / "debug")
         summary = self.last_summary
         best_template = None
         if summary.best is not None and summary.best.source in {"sample", "sample_map"}:
@@ -13494,9 +14420,10 @@ class GameMapIdentifierGUI(tk.Tk):
         files[f"{ts}_top5_color_contact_sheet.png"] = make_top_candidate_contact_sheet(self.last_current_roi, summary, self.map_db, self.sample_db)
 
         for name, image in files.items():
-            imwrite_unicode(debug_dir / name, image)
+            if debug_artifacts_enabled(self.project_config.app):
+                imwrite_unicode(debug_dir / name, image)
         if not silent:
             self.status_var.set(f"调试图像已保存：{debug_dir}")
-            messagebox.showinfo("保存成功", f"调试图像已保存到：\n{debug_dir}")
+            self._notify_user('info', "保存成功", f"调试图像已保存到：\n{debug_dir}")
 
 

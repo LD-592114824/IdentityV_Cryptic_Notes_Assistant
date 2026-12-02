@@ -1,0 +1,44 @@
+dataset:
+  annotation_root: D:/IVH/fog_background_annotation_dataset
+  output_root: D:/IVH/fog_background_multitask_dataset
+  samples_roots:
+    - D:/IVH/fog_background_annotation_precropped_crop_only
+    - D:/IVH/fog_background_annotation_precropped_samples
+  reports_dir: D:/IVH/python-opencv-16-1-16-16/game_map_localizer/reports
+  folds: 5
+  seed: 20260831
+
+input:
+  channels: 5
+  width: 960
+  height: 576
+  distance_clip: 64.0
+  rgb_mean: [0.485, 0.456, 0.406]
+  rgb_std: [0.229, 0.224, 0.225]
+
+model:
+  backbone: nvidia/mit-b0
+  decoder_hidden_size: 256
+  pretrained: true
+
+loss:
+  semantic_class_weights: [1.0, 2.0]
+  visibility_class_weights: [1.0, 2.0, 3.0]
+  semantic_focal_gamma: 2.0
+  visibility_focal_gamma: 2.0
+  known_bg_weight: 0.5
+  transition_weight: 180
+  ignore_index: 255
+
+train:
+  epochs: 80
+  batch_size: 2
+  grad_accum_steps: 4
+  num_workers: 2
+  lr_encoder: 0.000006
+  lr_decoder: 0.00006
+  weight_decay: 0.01
+  amp: true
+  max_grad_norm: 1.0
+  patience: 15
+  output_dir: D:/IVH/python-opencv-16-1-16-16/game_map_localizer/runs/segformer_b0_multitask_5ch

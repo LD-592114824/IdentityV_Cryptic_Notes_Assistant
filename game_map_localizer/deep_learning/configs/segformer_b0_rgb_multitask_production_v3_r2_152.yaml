@@ -1,0 +1,79 @@
+experiment:
+  name: segformer_b0_rgb_multitask_production_v3_r2_152
+  base_version: production_v3_r1_seed42
+  seeds: [42]
+
+data:
+  output_root: D:/IVH/multitask_dataset_v3_rgb152
+  split_csv: D:/IVH/python-opencv-16-1-16-16/game_map_localizer/reports/production_v3_rgb152/development_test_split.csv
+  folds_csv: D:/IVH/python-opencv-16-1-16-16/game_map_localizer/reports/production_v3_rgb152/fold_assignments.csv
+  manifest: D:/IVH/python-opencv-16-1-16-16/game_map_localizer/reports/production_v3_rgb152/dataset_manifest.csv
+  num_folds: 5
+
+input:
+  channels: 3
+  width: 960
+  height: 576
+
+model:
+  backbone: nvidia/mit-b0
+  decoder_hidden_size: 256
+  pretrained: true
+  head_style: production
+
+loss:
+  semantic_class_weights: [1.0, 1.0]
+  visibility_class_weights: [1.0, 1.4, 1.5]
+  semantic_focal_gamma: 2.0
+  visibility_focal_gamma: 2.0
+  semantic_loss_weight: 0.30
+  visibility_loss_weight: 0.30
+  known_bg_weight: 0.25
+  known_bg_loss_type: gated_risk
+  known_bg_negative_gamma: 2.0
+  clear_nonclear_loss_weight: 0.15
+  ignore_index: 255
+
+sampling:
+  fog_rich: true
+  target_mix: [0.40, 0.30, 0.20, 0.10]
+
+train:
+  epochs: 30
+  batch_size: 4
+  grad_accum_steps: 2
+  num_workers: 0
+  lr_encoder: 0.00001
+  lr_decoder: 0.00005
+  lr_semantic_head: 0.00005
+  lr_visibility_head: 0.00010
+  semantic_head_warmup_epochs: 5
+  semantic_head_warmup_lr: 0.00001
+  weight_decay: 0.0001
+  amp: true
+  ema_decay: 0.999
+  max_grad_norm: 1.0
+  patience: 8
+  min_delta: 0.0
+  use_scheduler: true
+  warmup_epochs: 1
+  output_dir: D:/IVH/python-opencv-16-1-16-16/game_map_localizer/runs/production_v3_rgb152_r2
+
+calibration:
+  dual_threshold_search:
+    bg_min: 0.85
+    bg_max: 0.995
+    clear_min: 0.85
+    clear_max: 0.995
+    step: 0.005
+  joint_known_bg_search:
+    min: 0.70
+    max: 0.995
+    step: 0.005
+
+evaluation:
+  risk_targets:
+    structure_to_known_bg_fpr_max: 0.003
+    fog_to_known_bg_fpr_max: 0.005
+    transition_to_known_bg_fpr_max: 0.008
+    known_bg_precision_min: 0.990

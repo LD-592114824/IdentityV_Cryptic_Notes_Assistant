@@ -225,7 +225,7 @@ def main() -> int:
         "source_component_bbox": list(cv2.boundingRect(source_filled)),
         "observed_component_bbox": list(cv2.boundingRect(observed)),
         "review_best_position": list(review_position),
-        "review_score": review.get("top_k_candidates", [{}])[0].get("score"),
+        "alignment_score": review.get("top_k_candidates", [{}])[0].get("score"),
     }
     (DEBUG / "repair_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     review_payload = dict(review)

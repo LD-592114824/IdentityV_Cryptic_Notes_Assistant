@@ -1,0 +1,17 @@
+﻿第三方组件与源代码信息
+
+本软件包含未修改的 Python、Qt for Python/PySide6、Qt、OpenCV、NumPy、Pillow、mss、cryptography、cffi 等组件。对应许可证全文和组件版本见本目录及 inventory.json；OpenCV 的第三方许可证也保留在 _internal/cv2 中。
+
+Qt/PySide6 社区组件按其 LGPL v3 选项使用。它们以独立 DLL 和 Python 扩展的形式安装，未静态链接；用户可替换这些组件以调试修改后的库。本软件不限制为调试这类库修改而进行的必要逆向工程。软件不使用并已移除 Qt PDF 和 Virtual Keyboard 插件。
+Qt/PySide6 对应源码：
+https://download.qt.io/official_releases/qt/6.11/6.11.2/submodules/
+https://code.qt.io/cgit/pyside/pyside-setup.git/tag/?h=v6.11.2
+Qt 开源许可说明：https://www.qt.io/development/open-source-lgpl-obligations
+PySide6 包信息：https://pypi.org/project/PySide6/6.11.2/
+
+Python 3.12.10 源码及许可证：https://www.python.org/downloads/release/python-31210/
+OpenCV 5.0.0 源码：https://github.com/opencv/opencv/tree/5.0.0
+opencv-python 打包源码：https://github.com/opencv/opencv-python
+其他项目的源码地址见 inventory.json 中 Project-URL。
+
+程序包含的地图图片、游戏截图衍生素材和模型数据并不因这些第三方组件许可证自动获得权利授权。现有程序内“版权与开放声明”仍适用；公开发行前需由发布者确认这些素材的发行权限。

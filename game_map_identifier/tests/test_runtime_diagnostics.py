@@ -48,3 +48,19 @@ def test_runtime_diagnostics_leaves_running_marker_after_abrupt_exit(tmp_path: P
     assert latest["status"] == "running"
     events = "".join(path.read_text(encoding="utf-8") for path in tmp_path.glob("events_*.jsonl"))
     assert '"event":"before_native_exit"' in events
+
+
+def test_user_release_keeps_bounded_error_log_without_event_archive(tmp_path):
+    result = _run_diagnostic_process(
+        tmp_path,
+        "import logging; from src import distribution; distribution.installed=lambda: True; "
+        "from src.runtime_diagnostics import initialize_runtime_diagnostics, diagnostic_event; "
+        "initialize_runtime_diagnostics(); "
+        "[diagnostic_event('location', request=i) for i in range(1000)]; "
+        "logging.info('ordinary location'); logging.warning('test fault'); "
+        "h=logging.getLogger().handlers[0]; assert h.maxBytes==1048576 and h.backupCount==2",
+    )
+    assert result.returncode == 0, result.stderr
+    assert not list(tmp_path.glob("events_*.jsonl"))
+    text = (tmp_path / "application.log").read_text(encoding="utf-8")
+    assert "test fault" in text and "ordinary location" not in text

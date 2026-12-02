@@ -1,0 +1,1221 @@
+{
+  "schema_version": 1,
+  "game_mode": "phosphorosis",
+  "difficulty": "nightmare",
+  "variant": "default-with-background",
+  "source_package": "磷光症-噩梦2026-11-05",
+  "source_to_game_floor": {
+    "4": -1,
+    "3": -2,
+    "2": -3,
+    "1": -4
+  },
+  "missing_map_ids": [],
+  "maps": [
+    {
+      "map_id": "01",
+      "source_directory": "2026-11-05/01/default-with-background",
+      "floors": [
+        {
+          "file": "templates/01/default-with-background/floor-4.png",
+          "sha256": "c1535f46af29f5c0e86c435723c0269b8e937edfcddb96b14b6b61b1eededa8f",
+          "bytes": 262984,
+          "width": 1440,
+          "height": 1980,
+          "source_floor": 4,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/01/default-with-background/floor-3.png",
+          "sha256": "3a4e0ed519c83a3297b88bfe99e97154ad1281491398f836f85203ab7f95e595",
+          "bytes": 513510,
+          "width": 2040,
+          "height": 1980,
+          "source_floor": 3,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/01/default-with-background/floor-2.png",
+          "sha256": "44b68814bd4fe91ba1e4af7945eecbbbc225b4b2bae1bd6964a1aa7dd1ec16a3",
+          "bytes": 443288,
+          "width": 1560,
+          "height": 2520,
+          "source_floor": 2,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/01/default-with-background/floor-1.png",
+          "sha256": "2236aa0eeebf07b6a10e582ef3a527920c82ba4d3947ff59616f1179877303df",
+          "bytes": 106275,
+          "width": 420,
+          "height": 540,
+          "source_floor": 1,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/01/default-with-background/floors-horizontal.png",
+          "sha256": "938c6a77fcb649e615f55f4bdadc1813e7ad973296f973c758fbb4c823d8138a",
+          "bytes": 1320807,
+          "width": 5460,
+          "height": 2520,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/01/default-with-background/floors-vertical.png",
+          "sha256": "108dbaf4a65db20ee0363aa32bdc2a1e281c8d4ae8e7e0c5eb25fa0bd5dac2ba",
+          "bytes": 1371396,
+          "width": 2040,
+          "height": 7020,
+          "role": "source_overview_only"
+        }
+      ]
+    },
+    {
+      "map_id": "02",
+      "source_directory": "2026-11-05/02/default-with-background",
+      "floors": [
+        {
+          "file": "templates/02/default-with-background/floor-4.png",
+          "sha256": "d5442da0dad187eaa71b8a1e2f1036647b9c54ea60b80f15b0063a0d0443aed3",
+          "bytes": 261402,
+          "width": 1440,
+          "height": 1980,
+          "source_floor": 4,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/02/default-with-background/floor-3.png",
+          "sha256": "ae4de8b92a8ea5f486bbfd5841162f7a8f208bbc60599a2975d42757ccc9a081",
+          "bytes": 549196,
+          "width": 2100,
+          "height": 2040,
+          "source_floor": 3,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/02/default-with-background/floor-2.png",
+          "sha256": "251a9fad74b2869e04ca3a8f19b4095b779e02fae8de3fb1d9574e9abb7b300c",
+          "bytes": 463175,
+          "width": 1920,
+          "height": 2520,
+          "source_floor": 2,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/02/default-with-background/floor-1.png",
+          "sha256": "2236aa0eeebf07b6a10e582ef3a527920c82ba4d3947ff59616f1179877303df",
+          "bytes": 106275,
+          "width": 420,
+          "height": 540,
+          "source_floor": 1,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/02/default-with-background/floors-horizontal.png",
+          "sha256": "fcdc14f50fd5f3aef8755df1a2dba67793600bc6e89117a2a79c2ca0c4e3c2d8",
+          "bytes": 1406996,
+          "width": 5880,
+          "height": 2520,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/02/default-with-background/floors-vertical.png",
+          "sha256": "da08ecfbe9b9e28ba6b4c16f8ce8f3ef9b844f41fe1cf1916aac8036004519d4",
+          "bytes": 1421433,
+          "width": 2100,
+          "height": 7080,
+          "role": "source_overview_only"
+        }
+      ]
+    },
+    {
+      "map_id": "03",
+      "source_directory": "2026-11-05/03/default-with-background",
+      "floors": [
+        {
+          "file": "templates/03/default-with-background/floor-4.png",
+          "sha256": "7f0effcea4e6bfaab7a0acbc144f3294f7a5562eb11371aba3954fff5968bc11",
+          "bytes": 241543,
+          "width": 1200,
+          "height": 1980,
+          "source_floor": 4,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/03/default-with-background/floor-3.png",
+          "sha256": "3f02b152099a0400d85a05dfb340d9453e7a176b2ce48aa63a8a1ed3feb271c7",
+          "bytes": 490112,
+          "width": 2160,
+          "height": 1980,
+          "source_floor": 3,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/03/default-with-background/floor-2.png",
+          "sha256": "b2733d3cd2a63c8fff78b3681b2ed7bd03967bb302e77313298f76f89a6c89a7",
+          "bytes": 441179,
+          "width": 1680,
+          "height": 2340,
+          "source_floor": 2,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/03/default-with-background/floor-1.png",
+          "sha256": "2236aa0eeebf07b6a10e582ef3a527920c82ba4d3947ff59616f1179877303df",
+          "bytes": 106275,
+          "width": 420,
+          "height": 540,
+          "source_floor": 1,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/03/default-with-background/floors-horizontal.png",
+          "sha256": "3dbef1677133f1e24e09c302988c4c5f2e84d96fddcffcd80eeb967ee84c88b9",
+          "bytes": 1257443,
+          "width": 5460,
+          "height": 2340,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/03/default-with-background/floors-vertical.png",
+          "sha256": "eb109896c16ac14e7a8b46da13c4e78cb4b9296703b38188c0d46e374b1e9009",
+          "bytes": 1333474,
+          "width": 2160,
+          "height": 6840,
+          "role": "source_overview_only"
+        }
+      ]
+    },
+    {
+      "map_id": "04",
+      "source_directory": "2026-11-05/04/default-with-background",
+      "floors": [
+        {
+          "file": "templates/04/default-with-background/floor-4.png",
+          "sha256": "08f022a1a480bec2b59f7b29f2f122b259982ffbdce834b7944e7fe48832dc16",
+          "bytes": 220456,
+          "width": 1380,
+          "height": 1560,
+          "source_floor": 4,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/04/default-with-background/floor-3.png",
+          "sha256": "c7f1d1c372f1868161981d3e5e8bf975156f41a6f790071f09b59121cbb4d37c",
+          "bytes": 501155,
+          "width": 2100,
+          "height": 2160,
+          "source_floor": 3,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/04/default-with-background/floor-2.png",
+          "sha256": "3175a865532f625a8a41c172b17f4e0ad09a2b2d96342a5ea8546a8c37cacf05",
+          "bytes": 451674,
+          "width": 2160,
+          "height": 2100,
+          "source_floor": 2,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/04/default-with-background/floor-1.png",
+          "sha256": "3468a4bea66b85b930231cae905a458391803da24bfab8ded47acba90b4de56b",
+          "bytes": 105013,
+          "width": 540,
+          "height": 420,
+          "source_floor": 1,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/04/default-with-background/floors-horizontal.png",
+          "sha256": "d8abd9241c44840d18d076147026fd9d11f2b54609edb3990d42fb196691cc55",
+          "bytes": 1315089,
+          "width": 6180,
+          "height": 2160,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/04/default-with-background/floors-vertical.png",
+          "sha256": "518448b525122951122aa808b46fc007c5eb8f018c92c146e51a63bc62bd50b3",
+          "bytes": 1307984,
+          "width": 2160,
+          "height": 6240,
+          "role": "source_overview_only"
+        }
+      ]
+    },
+    {
+      "map_id": "05",
+      "source_directory": "2026-11-05/05/default-with-background",
+      "floors": [
+        {
+          "file": "templates/05/default-with-background/floor-4.png",
+          "sha256": "65b97df8f1896e906dfd5d7e8b1bfdff3a911ebcff191aa6666948ec66fd2bce",
+          "bytes": 218297,
+          "width": 1380,
+          "height": 1560,
+          "source_floor": 4,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/05/default-with-background/floor-3.png",
+          "sha256": "c78e337062c24dcbb47563b7723fc66cb424fbf9cee1d45f959cca1d2675446d",
+          "bytes": 419316,
+          "width": 1740,
+          "height": 2100,
+          "source_floor": 3,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/05/default-with-background/floor-2.png",
+          "sha256": "d0bfb0a0f697683a39f2b901d362964f4f3fe5de856b4d922651395bf0cf8d34",
+          "bytes": 422185,
+          "width": 1920,
+          "height": 2100,
+          "source_floor": 2,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/05/default-with-background/floor-1.png",
+          "sha256": "3468a4bea66b85b930231cae905a458391803da24bfab8ded47acba90b4de56b",
+          "bytes": 105013,
+          "width": 540,
+          "height": 420,
+          "source_floor": 1,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/05/default-with-background/floors-horizontal.png",
+          "sha256": "d9557cb35e7d980d04da73255c5d4fdbad3993549e32bcf55b41a068c0904ca5",
+          "bytes": 1154384,
+          "width": 5580,
+          "height": 2100,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/05/default-with-background/floors-vertical.png",
+          "sha256": "971b390a21ebf2be89bb4ac2b094237e3dc9c528821ae08786c563dca671a6b0",
+          "bytes": 1189158,
+          "width": 1920,
+          "height": 6180,
+          "role": "source_overview_only"
+        }
+      ]
+    },
+    {
+      "map_id": "06",
+      "source_directory": "2026-11-05/06/default-with-background",
+      "floors": [
+        {
+          "file": "templates/06/default-with-background/floor-4.png",
+          "sha256": "f7a3a76a7170ff1f65b51514ee83bdff03c29cdb0235fc9906b6d1177ec14903",
+          "bytes": 214055,
+          "width": 1320,
+          "height": 1560,
+          "source_floor": 4,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/06/default-with-background/floor-3.png",
+          "sha256": "aad244bbe1209923023d9e66c66c714fee98ae03ef44422a29b240ba9ab4a259",
+          "bytes": 469991,
+          "width": 2100,
+          "height": 1920,
+          "source_floor": 3,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/06/default-with-background/floor-2.png",
+          "sha256": "554cb37d679861ceaeea1b3b7bcb78ffc0081d57270077a8eb2111284cbe9b32",
+          "bytes": 436657,
+          "width": 1740,
+          "height": 2040,
+          "source_floor": 2,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/06/default-with-background/floor-1.png",
+          "sha256": "2236aa0eeebf07b6a10e582ef3a527920c82ba4d3947ff59616f1179877303df",
+          "bytes": 106275,
+          "width": 420,
+          "height": 540,
+          "source_floor": 1,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/06/default-with-background/floors-horizontal.png",
+          "sha256": "d93d7dcbb26497c7bd89901c92eb14e24494d588922ada274c7ca37fed767981",
+          "bytes": 1218728,
+          "width": 5580,
+          "height": 2040,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/06/default-with-background/floors-vertical.png",
+          "sha256": "f35f6ce45e8dddb98966c8d3ee15baca1053b090abab3caa16ee0c0016346882",
+          "bytes": 1271110,
+          "width": 2100,
+          "height": 6060,
+          "role": "source_overview_only"
+        }
+      ]
+    },
+    {
+      "map_id": "07",
+      "source_directory": "2026-11-05/07/default-with-background",
+      "floors": [
+        {
+          "file": "templates/07/default-with-background/floor-4.png",
+          "sha256": "1a089f91d2b8ff2d05612f11163bdf769fb753d7115426d454813dce6ba550f9",
+          "bytes": 251094,
+          "width": 1440,
+          "height": 1980,
+          "source_floor": 4,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/07/default-with-background/floor-3.png",
+          "sha256": "85e0db398f897edf59def5c73781de59c4be523d2ddd645d96664b39043d8b9b",
+          "bytes": 529330,
+          "width": 2040,
+          "height": 2220,
+          "source_floor": 3,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/07/default-with-background/floor-2.png",
+          "sha256": "d9cd99a613399de884dcd019bac9136ee778193c9c7fe7eaa110d7dbba7b14ab",
+          "bytes": 438097,
+          "width": 1740,
+          "height": 2520,
+          "source_floor": 2,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/07/default-with-background/floor-1.png",
+          "sha256": "2236aa0eeebf07b6a10e582ef3a527920c82ba4d3947ff59616f1179877303df",
+          "bytes": 106275,
+          "width": 420,
+          "height": 540,
+          "source_floor": 1,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/07/default-with-background/floors-horizontal.png",
+          "sha256": "ef8b9c3a91c51773abf14bbcd847d53088c51a783cde00b52c7f4e7278d734d3",
+          "bytes": 1359189,
+          "width": 5640,
+          "height": 2520,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/07/default-with-background/floors-vertical.png",
+          "sha256": "c30f615f30cf740cfc0327bff68818868a2859c2fd6d6093df21c6e1ef64146e",
+          "bytes": 1363847,
+          "width": 2040,
+          "height": 7260,
+          "role": "source_overview_only"
+        }
+      ]
+    },
+    {
+      "map_id": "08",
+      "source_directory": "2026-11-05/08/default-with-background",
+      "floors": [
+        {
+          "file": "templates/08/default-with-background/floor-4.png",
+          "sha256": "f24ccbe6a7102b07722ff6d09d9dfdd0f2983401e5a665c1df52787ad976d8ef",
+          "bytes": 232573,
+          "width": 1260,
+          "height": 1560,
+          "source_floor": 4,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/08/default-with-background/floor-3.png",
+          "sha256": "cd7e5fa300e0c2b23a83f911b5038c66c5050d139e63cb843c023a68ba9d1222",
+          "bytes": 449202,
+          "width": 2040,
+          "height": 1860,
+          "source_floor": 3,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/08/default-with-background/floor-2.png",
+          "sha256": "ef4fc8770298c48d294426170d5ea88924826b86c4193c05d22b653560a2e93d",
+          "bytes": 474694,
+          "width": 1800,
+          "height": 2040,
+          "source_floor": 2,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/08/default-with-background/floor-1.png",
+          "sha256": "2236aa0eeebf07b6a10e582ef3a527920c82ba4d3947ff59616f1179877303df",
+          "bytes": 106275,
+          "width": 420,
+          "height": 540,
+          "source_floor": 1,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/08/default-with-background/floors-horizontal.png",
+          "sha256": "9bf408dbcd12b77808a9a9d02df2118f50be3f340951d53fb75dd0ec3dcb4dc9",
+          "bytes": 1297036,
+          "width": 5520,
+          "height": 2040,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/08/default-with-background/floors-vertical.png",
+          "sha256": "6b46eb5631fc06761085abb93e337690077ebd8cf230dc323eec2d322488f5ea",
+          "bytes": 1302662,
+          "width": 2040,
+          "height": 6000,
+          "role": "source_overview_only"
+        }
+      ]
+    },
+    {
+      "map_id": "09",
+      "source_directory": "2026-11-05/09/default-with-background",
+      "floors": [
+        {
+          "file": "templates/09/default-with-background/floor-4.png",
+          "sha256": "e6f886d78b03fabecd5f5f3a442c3c9f3f045bf1613cdf9fb767128e0bddb4f7",
+          "bytes": 247759,
+          "width": 1620,
+          "height": 1560,
+          "source_floor": 4,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/09/default-with-background/floor-3.png",
+          "sha256": "b60e4d65f7b9c0ba11a985079e0cdde1356c4b50037ea78e44137901341e41bc",
+          "bytes": 432938,
+          "width": 2100,
+          "height": 1920,
+          "source_floor": 3,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/09/default-with-background/floor-2.png",
+          "sha256": "023e9b3943124168d42f9a83e1d08a2e722d5a09e176fbdb96db00bd17ff9e30",
+          "bytes": 441174,
+          "width": 2160,
+          "height": 2040,
+          "source_floor": 2,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/09/default-with-background/floor-1.png",
+          "sha256": "2236aa0eeebf07b6a10e582ef3a527920c82ba4d3947ff59616f1179877303df",
+          "bytes": 106275,
+          "width": 420,
+          "height": 540,
+          "source_floor": 1,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/09/default-with-background/floors-horizontal.png",
+          "sha256": "7f68d0969574b9cfa1c83a48ae5915ce3d2a0323e735f8ab70a2a2f428680f5b",
+          "bytes": 1237337,
+          "width": 6300,
+          "height": 2040,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/09/default-with-background/floors-vertical.png",
+          "sha256": "9dbb2d57767a24281a93988c1e131920b36073b29d2bf48cb0e09285c9349dac",
+          "bytes": 1259458,
+          "width": 2160,
+          "height": 6060,
+          "role": "source_overview_only"
+        }
+      ]
+    },
+    {
+      "map_id": "10",
+      "source_directory": "2026-11-05/10/default-with-background",
+      "floors": [
+        {
+          "file": "templates/10/default-with-background/floor-4.png",
+          "sha256": "9a100d8e08213b313de2d54d6910752380a7e0eaa879597903063865c82f9170",
+          "bytes": 264964,
+          "width": 1500,
+          "height": 1980,
+          "source_floor": 4,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/10/default-with-background/floor-3.png",
+          "sha256": "1cce77a98833d317f1bdbb2c0605323c367fcda5378b08bf6349d2acc409692c",
+          "bytes": 499632,
+          "width": 1860,
+          "height": 2220,
+          "source_floor": 3,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/10/default-with-background/floor-2.png",
+          "sha256": "80f48fb16db7d1a627faf3a888a3265e5f36312ee23f11302839c8706631948b",
+          "bytes": 474806,
+          "width": 1740,
+          "height": 2520,
+          "source_floor": 2,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/10/default-with-background/floor-1.png",
+          "sha256": "2236aa0eeebf07b6a10e582ef3a527920c82ba4d3947ff59616f1179877303df",
+          "bytes": 106275,
+          "width": 420,
+          "height": 540,
+          "source_floor": 1,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/10/default-with-background/floors-horizontal.png",
+          "sha256": "176360070d71b0166c81353cb4eafb92ce484791cdcbd33bcca4be1339e52ffc",
+          "bytes": 1378163,
+          "width": 5520,
+          "height": 2520,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/10/default-with-background/floors-vertical.png",
+          "sha256": "5d6aa2da1949803caa167d617cd2825226ac8521adb44ef7b7281e0622045b3e",
+          "bytes": 1371569,
+          "width": 1860,
+          "height": 7260,
+          "role": "source_overview_only"
+        }
+      ]
+    },
+    {
+      "map_id": "11",
+      "source_directory": "2026-11-05/11/default-with-background",
+      "floors": [
+        {
+          "file": "templates/11/default-with-background/floor-4.png",
+          "sha256": "dda3013c628ca32f15473b14880caa58fc5df8aba37f4d7e7399a2e0c837d3c8",
+          "bytes": 229280,
+          "width": 1380,
+          "height": 1560,
+          "source_floor": 4,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/11/default-with-background/floor-3.png",
+          "sha256": "88591c032fda38d67988e75f69687517ac2c5810aad88cca019c8ff608eaef6c",
+          "bytes": 455545,
+          "width": 1800,
+          "height": 2100,
+          "source_floor": 3,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/11/default-with-background/floor-2.png",
+          "sha256": "43864c4dd6a4e23ad3f812dc76ba0ba60c2157b95a6f6db8a08ef123a11a24f9",
+          "bytes": 434346,
+          "width": 1740,
+          "height": 2100,
+          "source_floor": 2,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/11/default-with-background/floor-1.png",
+          "sha256": "3468a4bea66b85b930231cae905a458391803da24bfab8ded47acba90b4de56b",
+          "bytes": 105013,
+          "width": 540,
+          "height": 420,
+          "source_floor": 1,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/11/default-with-background/floors-horizontal.png",
+          "sha256": "335f35567c1f2e7ea666b50c9e61bc9a1a6a4195ebe07a6a7767d787b09a3293",
+          "bytes": 1191767,
+          "width": 5460,
+          "height": 2100,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/11/default-with-background/floors-vertical.png",
+          "sha256": "bdb2ad4006e64daa76de84e1e716cb48d45b840a34f38fff99c8c4c214b2d1dc",
+          "bytes": 1243713,
+          "width": 1800,
+          "height": 6180,
+          "role": "source_overview_only"
+        }
+      ]
+    },
+    {
+      "map_id": "12",
+      "source_directory": "2026-11-05/12/default-with-background",
+      "floors": [
+        {
+          "file": "templates/12/default-with-background/floor-4.png",
+          "sha256": "9e5228c02717673c796645293f266c88df21d648c61246c1c741237c39bada06",
+          "bytes": 223647,
+          "width": 1380,
+          "height": 1560,
+          "source_floor": 4,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/12/default-with-background/floor-3.png",
+          "sha256": "086a9e4ab4cfac4834d04b4a6c7960a4c18fbc7d1d2596541bbf5dce37fa5b3e",
+          "bytes": 439719,
+          "width": 1980,
+          "height": 1920,
+          "source_floor": 3,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/12/default-with-background/floor-2.png",
+          "sha256": "d7d85b61c228a39f92e313eca8348857e5866b981dbad0e6ac37263fceca6ba7",
+          "bytes": 415541,
+          "width": 1860,
+          "height": 2100,
+          "source_floor": 2,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/12/default-with-background/floor-1.png",
+          "sha256": "3468a4bea66b85b930231cae905a458391803da24bfab8ded47acba90b4de56b",
+          "bytes": 105013,
+          "width": 540,
+          "height": 420,
+          "source_floor": 1,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/12/default-with-background/floors-horizontal.png",
+          "sha256": "0025e2bbb208963647ffc623ca76258b5c7a9804ac3c71ea2e4bf2b5fce68048",
+          "bytes": 1215360,
+          "width": 5760,
+          "height": 2100,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/12/default-with-background/floors-vertical.png",
+          "sha256": "f6b7dba5df535e31ff64030fa223c801a557e8d1b09a5b5a8628850c84516fef",
+          "bytes": 1208681,
+          "width": 1980,
+          "height": 6000,
+          "role": "source_overview_only"
+        }
+      ]
+    },
+    {
+      "map_id": "13",
+      "source_directory": "2026-11-05/13/default-with-background",
+      "floors": [
+        {
+          "file": "templates/13/default-with-background/floor-4.png",
+          "sha256": "ee44b93ae1b4279432672b8ce6e79c5017791e55004b28f2099fd8208d618084",
+          "bytes": 252386,
+          "width": 1320,
+          "height": 1560,
+          "source_floor": 4,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/13/default-with-background/floor-3.png",
+          "sha256": "05b5fba63af3345a6b10bdc819796540c915aee156935db324e73e4de7e530bf",
+          "bytes": 444410,
+          "width": 1680,
+          "height": 2100,
+          "source_floor": 3,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/13/default-with-background/floor-2.png",
+          "sha256": "932baa5e89949447733861b64e8fd17ef05049b0cf20b47b1c0457facff20840",
+          "bytes": 444314,
+          "width": 1800,
+          "height": 2280,
+          "source_floor": 2,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/13/default-with-background/floor-1.png",
+          "sha256": "3468a4bea66b85b930231cae905a458391803da24bfab8ded47acba90b4de56b",
+          "bytes": 105013,
+          "width": 540,
+          "height": 420,
+          "source_floor": 1,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/13/default-with-background/floors-horizontal.png",
+          "sha256": "8a10909bffc221fcc6fc77f8d34ee2cf31293d4b547ce4cce4e850431db564cf",
+          "bytes": 1284407,
+          "width": 5340,
+          "height": 2280,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/13/default-with-background/floors-vertical.png",
+          "sha256": "e0afe120d0373bb6c70e983d74cab31263c11ab5e5720418f89a85fa80112b0a",
+          "bytes": 1269330,
+          "width": 1800,
+          "height": 6360,
+          "role": "source_overview_only"
+        }
+      ]
+    },
+    {
+      "map_id": "14",
+      "source_directory": "2026-11-05/14/default-with-background",
+      "floors": [
+        {
+          "file": "templates/14/default-with-background/floor-4.png",
+          "sha256": "023368d70d6fa0abc24f917977a8fe66e24aba133d610c29c32f781c44c0c5b7",
+          "bytes": 236112,
+          "width": 1260,
+          "height": 1560,
+          "source_floor": 4,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/14/default-with-background/floor-3.png",
+          "sha256": "9a317ff5ea07ae92614323f8652537577fc9a305a7cc7523b1dab0ddd8683b10",
+          "bytes": 453008,
+          "width": 2040,
+          "height": 1800,
+          "source_floor": 3,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/14/default-with-background/floor-2.png",
+          "sha256": "7fe7ba7afa12291a17fbcd828f48ce127e0c8a5b90b3b9d2ca1a06b964fa5b2e",
+          "bytes": 487879,
+          "width": 1980,
+          "height": 2040,
+          "source_floor": 2,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/14/default-with-background/floor-1.png",
+          "sha256": "2236aa0eeebf07b6a10e582ef3a527920c82ba4d3947ff59616f1179877303df",
+          "bytes": 106275,
+          "width": 420,
+          "height": 540,
+          "source_floor": 1,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/14/default-with-background/floors-horizontal.png",
+          "sha256": "b9aad2788b0445daad71f3ceede3dc0006dd762abd98982237730fee06036f05",
+          "bytes": 1286764,
+          "width": 5700,
+          "height": 2040,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/14/default-with-background/floors-vertical.png",
+          "sha256": "af63446867205a598e27a7bdb24ea865a2a5b8ede608a18c76da2eeee643cac7",
+          "bytes": 1319180,
+          "width": 2040,
+          "height": 5940,
+          "role": "source_overview_only"
+        }
+      ]
+    },
+    {
+      "map_id": "15",
+      "source_directory": "2026-11-05/15/default-with-background",
+      "floors": [
+        {
+          "file": "templates/15/default-with-background/floor-4.png",
+          "sha256": "1968ef8245a9379af3ad621e195998e35af28dbb22ed20e4ddf77c629d7fbfe9",
+          "bytes": 243858,
+          "width": 1320,
+          "height": 1560,
+          "source_floor": 4,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/15/default-with-background/floor-3.png",
+          "sha256": "3c7bad60da2372965e8b68cd68589969cc0f8d4bb5a4de08183e89d83269e725",
+          "bytes": 445903,
+          "width": 2100,
+          "height": 1800,
+          "source_floor": 3,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/15/default-with-background/floor-2.png",
+          "sha256": "a431f46991eb69761372f95d0f203fbe96da964dbecf7ce8561fd6b432c62a36",
+          "bytes": 434481,
+          "width": 2040,
+          "height": 2220,
+          "source_floor": 2,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/15/default-with-background/floor-1.png",
+          "sha256": "2236aa0eeebf07b6a10e582ef3a527920c82ba4d3947ff59616f1179877303df",
+          "bytes": 106275,
+          "width": 420,
+          "height": 540,
+          "source_floor": 1,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/15/default-with-background/floors-horizontal.png",
+          "sha256": "e3b55efa95aafd0e5762af3d8c0a3ef64133389ff50cda0ab7e4fb1d139c96de",
+          "bytes": 1249571,
+          "width": 5880,
+          "height": 2220,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/15/default-with-background/floors-vertical.png",
+          "sha256": "7f2a290407c67f6471308f5b2a9ce860a5dcf11e7b973c07df58e09371728824",
+          "bytes": 1268483,
+          "width": 2100,
+          "height": 6120,
+          "role": "source_overview_only"
+        }
+      ]
+    },
+    {
+      "map_id": "16",
+      "source_directory": "16/default",
+      "floors": [
+        {
+          "file": "templates/16/default/floor-1.png",
+          "sha256": "77b04900f3ed8d8de7f09870566253dceaba117d0c4ee843861d1c770ee93326",
+          "bytes": 191010,
+          "width": 1428,
+          "height": 1428,
+          "source_floor": 1,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/16/default/floor-2.png",
+          "sha256": "f736c52fa23f5815eb779a76295bdd206b2d1765fdc116049f95e9863cf45ffa",
+          "bytes": 241884,
+          "width": 1683,
+          "height": 1428,
+          "source_floor": 2,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/16/default/floor-3.png",
+          "sha256": "f28274f817263b894394f993026cf1ae68d1fa5f3ea30a248b9d2709aa234c09",
+          "bytes": 212889,
+          "width": 1479,
+          "height": 1581,
+          "source_floor": 3,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/16/default/floor-4.png",
+          "sha256": "3c6ec43ca117b4cd9ad59d01a5c57a59ef2a51f6a5ebfc67ece192cad04d3f80",
+          "bytes": 65731,
+          "width": 459,
+          "height": 357,
+          "source_floor": 4,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/16/default/floors-horizontal.png",
+          "sha256": "2eab8f95a4a6d6d3d66ff2c162fff5af464b703a0a98f5278bbb20df578f392b",
+          "bytes": 656619,
+          "width": 5202,
+          "height": 1581,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/16/default/floors-vertical.png",
+          "sha256": "dc942330ab566fbcc79f196fa9bf706c4d7c84aaefa752bfc5a507dcc2bddbad",
+          "bytes": 729364,
+          "width": 1683,
+          "height": 4794,
+          "role": "source_overview_only"
+        }
+      ],
+      "variant": "default"
+    },
+    {
+      "map_id": "17",
+      "source_directory": "17/default",
+      "floors": [
+        {
+          "file": "templates/17/default/floor-1.png",
+          "sha256": "4d3763997807db7416d82d13deb5cdfa5ac4122ef32b935b73c6eba974a0c6db",
+          "bytes": 218787,
+          "width": 1683,
+          "height": 1428,
+          "source_floor": 1,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/17/default/floor-2.png",
+          "sha256": "858a229330b899c37f3f29334e8ecfb37388992f385710e62d2ffdcb9ee34377",
+          "bytes": 237280,
+          "width": 1683,
+          "height": 1428,
+          "source_floor": 2,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/17/default/floor-3.png",
+          "sha256": "af333a2db54e81ace46ff4a6b90cabd2ed903338288e5a7e2e8ffcc7f98954b1",
+          "bytes": 192144,
+          "width": 1275,
+          "height": 1683,
+          "source_floor": 3,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/17/default/floor-4.png",
+          "sha256": "084593995140745836a23ac57ea1468d78a5428db322483f5a5be399e2667750",
+          "bytes": 67585,
+          "width": 357,
+          "height": 459,
+          "source_floor": 4,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/17/default/floors-horizontal.png",
+          "sha256": "0170d9eadd9119fe8be124f6a2683e2ffb6cddb41f57a4f887f94a249ad49832",
+          "bytes": 650789,
+          "width": 5151,
+          "height": 1683,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/17/default/floors-vertical.png",
+          "sha256": "8794b3520e5b331bbfc0650a606c5a9dd5d52443d8e3e16564fab5925a887f04",
+          "bytes": 736904,
+          "width": 1683,
+          "height": 4998,
+          "role": "source_overview_only"
+        }
+      ],
+      "variant": "default"
+    },
+    {
+      "map_id": "18",
+      "source_directory": "18/default",
+      "floors": [
+        {
+          "file": "templates/18/default/floor-1.png",
+          "sha256": "b734409d6afa82d344b0cc45157804e0e951a37eb3de6c971dfce86aead164eb",
+          "bytes": 166987,
+          "width": 1632,
+          "height": 1122,
+          "source_floor": 1,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/18/default/floor-2.png",
+          "sha256": "0e0594677a5e69b5ebf7ed2c91192edeb6d8c4cbd349a1e67bbfe5d3661dd712",
+          "bytes": 243822,
+          "width": 1734,
+          "height": 1581,
+          "source_floor": 2,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/18/default/floor-3.png",
+          "sha256": "dc8eb33ced3d9b04d9b42cecee7148544f5027dc3bf567520b0437dcb9e1ade0",
+          "bytes": 217017,
+          "width": 1938,
+          "height": 1683,
+          "source_floor": 3,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/18/default/floor-4.png",
+          "sha256": "3c6ec43ca117b4cd9ad59d01a5c57a59ef2a51f6a5ebfc67ece192cad04d3f80",
+          "bytes": 65731,
+          "width": 459,
+          "height": 357,
+          "source_floor": 4,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/18/default/floors-horizontal.png",
+          "sha256": "44b2b32771b2cd7316c96b31a1150410f32d7566ff62e989f8d6c59dd0749380",
+          "bytes": 700016,
+          "width": 5916,
+          "height": 1683,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/18/default/floors-vertical.png",
+          "sha256": "21e6583dbe076aff16e14bddc8aa95d26538dcc177fcb0476031a79c93cfa852",
+          "bytes": 709024,
+          "width": 1938,
+          "height": 4743,
+          "role": "source_overview_only"
+        }
+      ],
+      "variant": "default"
+    },
+    {
+      "map_id": "19",
+      "source_directory": "19/default",
+      "floors": [
+        {
+          "file": "templates/19/default/floor-1.png",
+          "sha256": "8557b64526f58a1061eedeff0cb45897f3c77e662c34c6b4cfebb9420f5695aa",
+          "bytes": 177561,
+          "width": 1479,
+          "height": 1224,
+          "source_floor": 1,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/19/default/floor-2.png",
+          "sha256": "3c3d00e9eb431c963c5502edb2c9b2835169b40a65adb5ee3b92fadea03c3769",
+          "bytes": 238507,
+          "width": 1581,
+          "height": 1377,
+          "source_floor": 2,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/19/default/floor-3.png",
+          "sha256": "a5b87cf6f4d5c9c2c76273b07e9cb4cf5cc868d61b24d18d03a85155531929dc",
+          "bytes": 217286,
+          "width": 1479,
+          "height": 1581,
+          "source_floor": 3,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/19/default/floor-4.png",
+          "sha256": "084593995140745836a23ac57ea1468d78a5428db322483f5a5be399e2667750",
+          "bytes": 67585,
+          "width": 357,
+          "height": 459,
+          "source_floor": 4,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/19/default/floors-horizontal.png",
+          "sha256": "b3ca2e0ec4cb3886bc391272136d90cd68e07243664001dd4c3116cac7f21f57",
+          "bytes": 686952,
+          "width": 5049,
+          "height": 1581,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/19/default/floors-vertical.png",
+          "sha256": "7b5ff5634ed24b17558cb6206070d652bf8d216e082293701f800d014cb0d6a9",
+          "bytes": 716881,
+          "width": 1581,
+          "height": 4641,
+          "role": "source_overview_only"
+        }
+      ],
+      "variant": "default"
+    },
+    {
+      "map_id": "20",
+      "source_directory": "20/default",
+      "floors": [
+        {
+          "file": "templates/20/default/floor-1.png",
+          "sha256": "9b1b32397236279c97741c343d29d873c32c3b7cee812bddeda1c85be77f5f12",
+          "bytes": 209353,
+          "width": 1479,
+          "height": 1632,
+          "source_floor": 1,
+          "game_floor": -1
+        },
+        {
+          "file": "templates/20/default/floor-2.png",
+          "sha256": "f6621a76b0f21aa260a2531972c1beaf90317e19470b23846f05692440e87897",
+          "bytes": 252326,
+          "width": 1530,
+          "height": 1632,
+          "source_floor": 2,
+          "game_floor": -2
+        },
+        {
+          "file": "templates/20/default/floor-3.png",
+          "sha256": "e82c35ab6c332cd5eb3379f640493b7f77220b24deba0c40c1ae381f59622251",
+          "bytes": 250280,
+          "width": 1581,
+          "height": 2040,
+          "source_floor": 3,
+          "game_floor": -3
+        },
+        {
+          "file": "templates/20/default/floor-4.png",
+          "sha256": "084593995140745836a23ac57ea1468d78a5428db322483f5a5be399e2667750",
+          "bytes": 67585,
+          "width": 357,
+          "height": 459,
+          "source_floor": 4,
+          "game_floor": -4
+        }
+      ],
+      "overviews": [
+        {
+          "file": "templates/20/default/floors-horizontal.png",
+          "sha256": "9e1eb7509144a66a5ae8b86f0d4f735344f2e87f17a28f7b076c3fc0f8cb36dc",
+          "bytes": 703732,
+          "width": 5100,
+          "height": 2040,
+          "role": "source_overview_only"
+        },
+        {
+          "file": "templates/20/default/floors-vertical.png",
+          "sha256": "d353e3a81b4e8f1c0f9431fced8ae6c9f1964a270d6da906599a973b79c90174",
+          "bytes": 796114,
+          "width": 1581,
+          "height": 5763,
+          "role": "source_overview_only"
+        }
+      ],
+      "variant": "default"
+    }
+  ]
+}

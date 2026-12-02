@@ -12,21 +12,34 @@
     "nightmare_10",
     "nightmare_11",
     "nightmare_12",
-    "nightmare_13"
+    "nightmare_13",
+    "nightmare_14",
+    "nightmare_15",
+    "nightmare_16",
+    "nightmare_17",
+    "nightmare_18",
+    "nightmare_19",
+    "nightmare_20",
+    "nightmare_21",
+    "nightmare_custom_01",
+    "nightmare_custom_02",
+    "nightmare_custom_03",
+    "nightmare_27",
+    "nightmare_28"
   ],
   "image_size": [
     192,
     128
   ],
   "mean": [
-    0.15739963948726654,
-    0.1917552947998047,
-    0.23571784794330597
+    0.1587127298116684,
+    0.19309678673744202,
+    0.2370186299085617
   ],
   "std": [
-    0.06856641173362732,
-    0.06245608255267143,
-    0.06192252039909363
+    0.06903931498527527,
+    0.0626005306839943,
+    0.0616934560239315
   ],
   "architecture": "resnet18",
   "best_val_per_label": {
@@ -42,9 +55,22 @@
     "nightmare_10": 1.0,
     "nightmare_11": 1.0,
     "nightmare_12": 1.0,
-    "nightmare_13": 1.0
+    "nightmare_13": 1.0,
+    "nightmare_14": 1.0,
+    "nightmare_15": 1.0,
+    "nightmare_16": 1.0,
+    "nightmare_17": 1.0,
+    "nightmare_18": 1.0,
+    "nightmare_19": 1.0,
+    "nightmare_20": 1.0,
+    "nightmare_21": 1.0,
+    "nightmare_custom_01": 1.0,
+    "nightmare_custom_02": 1.0,
+    "nightmare_custom_03": 1.0,
+    "nightmare_27": 1.0,
+    "nightmare_28": 1.0
   },
-  "sample_count": 5953,
+  "sample_count": 11280,
   "epochs": 35,
   "best_val_accuracy": 1.0,
   "best_val_top3_accuracy": 1.0,

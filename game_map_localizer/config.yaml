@@ -1,4 +1,4 @@
-template_dir: ../game_map_identifier/assets/clean_templates/second_floor
+template_dir: ../game_map_identifier/data/templates/second_floor
 processed_template_dir: templates_processed
 screenshot_dir: samples
 output_dir: outputs
@@ -22,12 +22,104 @@ scale_min: 0.60
 scale_max: 0.70
 scale_step: 0.01
 top_k: 8
-corridor_weight: 0.45
+segmentation_mode: v7
+enable_fog_background_v7: true
+fog_background_v7:
+  enabled: true
+  structure: {safe_dilate_kernel: 3, safe_dilate_iterations: 1}
+  preprocessing: {rgb_median_kernel: 3, feature_median_kernel: 5}
+  gradient: {small_sigma: 1.2, large_sigma: 4.0, sobel_kernel: 3, sobel_scale: 0.125, ratio_epsilon: 0.5}
+  gradient_occupancy: {active_threshold: 1.5, window: 15}
+  local_std: {window: 11}
+  fog_core:
+    seed: {S_direct_min: 92, S_joint_min: 88, C_min: 19.0, Boff_min: 14.5}
+    candidate: {S_min: 84, C_min: 17.5, Boff_min: 13.5}
+    dilation_iterations: 0
+  fog_blend:
+    seed: {Y_min: 50, V_min: 62, C_min: 18.5, Boff_min: 14.5, G1_min: 2.0, Rg_min: 0.46, Pg15_min: 0.22}
+    candidate: {Y_min: 47, V_min: 59, C_min: 17.0, Boff_min: 13.5, G1_min: 1.3, Rg_min: 0.36, Pg15_min: 0.15}
+  narrow_edge: {G1_min: 1.8, Rg_max: 0.42, Pg15_max: 0.20}
+  bg_core_seed: {distance_min: 1.0, distance_max: 18.0, S_max: 89, Y_max: 49, V_max: 61, C_max: 20.0, Boff_max: 16.0, G1_max: 2.4, Std11_max: 1.30, min_component_area: 12}
+  bg_stable_candidate: {S_max: 92, Y_max: 52, V_max: 64, C_max: 21.0, Boff_max: 16.5, G1_max: 3.2}
+  bg_edge_candidate: {distance_max: 6.0, S_max: 95, Y_max: 58, V_max: 70, C_max: 24.0, Boff_max: 19.0, min_ring_support: 0.30}
+  bg_ring_support: {outer_window: 15, inner_window: 5, hard_edge_min_fraction: 0.35}
+  bg_component_validation: {min_area: 24, min_core_seed_pixels: 12, structure_proximity_distance: 8.0, min_near_structure_pixels: 8}
+  bg_hard:
+    core: {S_max: 90, C_max: 20.0, Boff_max: 16.0}
+    edge: {min_ring_support: 0.35}
+  confidence: {bg_full: 0.55, bg_edge_hard: 0.75, bg_core_hard: 1.00}
+enable_fog_background_v6: false
+fog_background_v6:
+  enabled: false
+  structure_safe_dilate_kernel: 3
+  structure_safe_dilate_iterations: 1
+  rgb_median_kernel: 3
+  feature_median_kernel: 5
+  gradient_small_sigma: 1.2
+  gradient_large_sigma: 4.0
+  sobel_kernel: 3
+  sobel_scale: 0.125
+  gradient_ratio_epsilon: 0.5
+  gradient_active_threshold: 1.5
+  gradient_occupancy_window: 15
+  local_std_window: 11
+  fog_shell_hard_distance_max: 2.0
+  fog_shell_soft_distance_min: 2.0
+  fog_shell_soft_distance_max: 5.0
+  bg_anchor_distance_min: 4.0
+  bg_anchor_distance_max: 16.0
+  bg_anchor_min_component_area: 12
+  bg_component_min_area: 24
+  bg_component_min_anchor_pixels: 12
+  bg_hard_distance_min: 5.0
+  bg_conf_distance_zero: 3.0
+  bg_conf_distance_full: 8.0
+corridor_weight: 0.3
 room_weight: 0.3
-edge_weight: 0.2
+edge_weight: 0.4
+# A semantic channel must contain one connected component of this size in the
+# original cropped ROI before it is enlarged and sent to template matching.
+semantic_match_min_component_area: 200
 stair_weight: 0.0
 parallel_match_channels_enabled: true
+# Corridor and room masks are binary; use the algebraically equivalent
+# unmasked CCORR implementation instead of OpenCV's slower masked path.
+binary_semantic_match_enabled: true
+shared_preprocess_features_enabled: true
+temporal_alignment_enabled: true
+temporal_alignment_max_shift_px: 600.0
+temporal_alignment_max_scale_delta: 0.015
+temporal_alignment_search_radius_px: 30
+# Template-pixel radii; weak phase estimates retain the last reference transform.
+temporal_alignment_weak_search_radius_px: 60
+temporal_alignment_max_age_seconds: 60.0
+temporal_alignment_border_margin_px: 3
+temporal_alignment_single_candidate_min_score: 0.70
+temporal_alignment_min_phase_response: 0.08
+temporal_alignment_score_tolerance: 0.0
+temporal_alignment_min_score: 0.45
+temporal_alignment_min_confidence: 0.08
+temporal_alignment_state_min_score: 0.45
 pre_match_search_windows_enabled: true
+pre_match_sparse_response_enabled: true
+pre_match_window_margin_px: 12
+pre_match_window_max_coverage_ratio: 0.35
+pre_match_window_fallback_enabled: true
+pre_match_window_fallback_min_score: 0.10
+pre_match_window_fallback_min_confidence: 0.08
+pre_match_window_fallback_border_margin_px: 3
+pre_match_window_fallback_clear_constraints: true
+template_structure_response_windows_enabled: true
+template_structure_response_window_padding_px: 0
+template_structure_response_window_tile_px: 32
+template_structure_response_window_max_coverage_ratio: 0.995
+low_resolution_coarse_enabled: true
+low_resolution_coarse_factor: 0.5
+low_resolution_coarse_review_candidate_count: 8
+low_resolution_coarse_review_radius_px: 8
+low_resolution_coarse_min_response_area: 1500000
+low_resolution_coarse_result_fallback_enabled: true
+low_resolution_coarse_fallback_min_confidence: 0.08
 local_segmentation_static_ignore_crop_enabled: true
 opencv_threads: auto
 opencv_threads_max: 4
@@ -39,12 +131,13 @@ motion_noise: 18.0
 scale_noise: 0.006
 observation_noise: 45.0
 confidence_threshold: 0.08
-geometric_review_enabled: false
-geometric_review_candidate_count: 32
+stage1_semantic_channels_enabled: true
+geometric_review_enabled: true
+geometric_review_candidate_count: 16
 geometric_review_sparse_semantic_only_enabled: true
-geometric_review_sparse_semantic_component_max: 2
+geometric_review_sparse_semantic_component_max: 1
 geometric_review_semantic_component_min_area: 60
-geometric_review_sparse_semantic_min_stage1_margin: 0.01
+geometric_review_sparse_semantic_min_stage1_margin: 0.0
 geometric_review_strength: 0.50
 geometric_review_semantic_weight: 0.55
 geometric_review_directional_weight: 0.45
@@ -54,19 +147,211 @@ geometric_review_hit_distance: 3.0
 geometric_review_max_distance: 20.0
 geometric_review_valid_erosion: 3
 geometric_review_edge_support_radius: 4
+known_background_evidence_enabled: false
+semantic_bg_candidate_filter_enabled: false
+semantic_bg_filter_component_max: 2
+semantic_bg_conflict_pixel_threshold: 0
+semantic_bg_conflict_ratio_threshold: 0.12
+semantic_bg_conflict_min_pixels: 48
+semantic_bg_largest_component_ratio_threshold: 0.08
+semantic_bg_largest_component_min_pixels: 24
 preprocess:
-  crop_padding: 16
+  crop_padding: 48
   min_map_area: 300
-  edge_canny1: 45
-  edge_canny2: 135
+  # Main-program ROI preprocessing crop. Keep this tighter than the later
+  # matching observation padding so map-adjacent UI cannot survive.
+  roi_pre_crop_padding: 32
+  roi_pre_crop_min_area: 200
+  roi_pre_crop_keep_area_ratio: 0.03
+  roi_pre_crop_resegment_enabled: false
+  lightweight_roi_pre_crop_enabled: true
+  lightweight_roi_pre_crop_padding: 80
+  lightweight_roi_pre_crop_canny1: 30
+  lightweight_roi_pre_crop_canny2: 80
+  lightweight_roi_pre_crop_dilate_kernel: 7
+  lightweight_roi_pre_crop_open_kernel: 3
+  lightweight_roi_pre_crop_close_kernel: 7
+  lightweight_roi_pre_crop_min_area: 20
+  lightweight_roi_pre_crop_keep_area_ratio: 0.02
+  lightweight_roi_pre_crop_min_area_ratio: 0.04
+  # icon ignore -> inpaint -> HSV wall gate -> V-channel Canny
+  edge_mode: hsv_v_canny
+  edge_canny1: 20
+  edge_canny2: 68
+  edge_gate_neutral_s_max: 118
+  edge_gate_neutral_v_min: 58
+  edge_gate_warm_enabled: true
+  edge_gate_warm_h_min: 5
+  edge_gate_warm_h_max: 28
+  edge_gate_warm_s_min: 22
+  edge_gate_warm_s_max: 170
+  edge_gate_warm_v_min: 48
+  edge_gate_close_kernel: 1
+  edge_gate_dilate_kernel: 3
+  edge_gate_exclude_strong_yellow: false
+  edge_roi_content_support: true
+  edge_content_gray_min: 52
+  edge_content_v_min: 42
+  edge_content_s_min: 8
+  edge_content_open_kernel: 3
+  edge_content_open_iterations: 1
+  edge_content_close_kernel: 7
+  edge_content_close_iterations: 1
+  edge_content_dilate_kernel: 1
+  edge_candidate_band_radius: 4
+  edge_cleanup_kernel: 1
+  edge_cleanup_min_component_area: 4
+  edge_cleanup_min_component_span: 3
+  edge_ignore_guard_dilate: 0
+  edge_inpaint_guard_dilate: 0
+  edge_inpaint_radius: 5
+  edge_output_guard_dilate: 3
+  edge_filter_unknown_boundaries: false
   morph_kernel: 3
+  player_marker_ignore_dilate: 5
+  player_marker_ignore_min_circularity: 0.50
+  player_marker_ignore_min_extent: 0.40
+  sparse_teammate_player_marker_ignore_enabled: true
+  sparse_teammate_player_marker_ignore_max_components: 1
+  sparse_teammate_player_marker_ignore_ids: ["2", "3", "4"]
+  sparse_teammate_player_marker_ignore_padding: 0
+  sparse_teammate_player_marker_ignore_dilate: 1
+  teammate_marker_cv_core_dilate: 0
+  teammate_marker_cv_highlight_distance: 1
+  yellow_door_ignore_min_area: 6
+  yellow_door_ignore_max_area: 600
+  yellow_door_ignore_dilate: 5
+  exit_icon_ignore_min_area: 18
+  exit_icon_ignore_max_area: 500
+  exit_icon_ignore_max_side: 56
+  exit_icon_ignore_dilate: 3
+  monster_chest_ignore_min_area: 18
+  monster_chest_ignore_max_area: 600
+  monster_chest_ignore_dilate: 4
+  pale_chest_ignore_min_area: 180
+  pale_chest_ignore_max_area: 900
+  pale_chest_ignore_min_width: 18
+  pale_chest_ignore_max_width: 50
+  pale_chest_ignore_min_height: 14
+  pale_chest_ignore_max_height: 45
+  pale_chest_ignore_min_aspect: 0.70
+  pale_chest_ignore_max_aspect: 2.00
+  pale_chest_ignore_min_density: 0.25
+  gold_chest_ignore_min_area: 24
+  gold_chest_ignore_max_area: 700
+  gold_chest_ignore_min_width: 10
+  gold_chest_ignore_min_height: 7
+  gold_chest_ignore_max_side: 60
+  gold_chest_ignore_min_aspect: 1.0
+  gold_chest_ignore_max_aspect: 2.8
+  gold_chest_ignore_min_density: 0.18
+  gold_chest_ignore_dilate: 4
+  edge_unknown_boundary_guard: 2
+  edge_background_v_max: 55
+  edge_background_s_max: 88
+  edge_background_max_distance: 4
+  edge_background_min_area: 24
+  semantic_player_marker_fill_enabled: true
+  semantic_player_marker_fill_max_distance: 20
   known_background_max_distance: 16
+  suppress_fog_like_corridor_enabled: true
+  corridor_fog_like_min_component_area: 500
+  corridor_fog_like_v_max: 85
+  corridor_fog_like_v_std_max: 8.0
+  # Matching-only refinement: sparse brown-room scenes, after crop/priors.
+  sparse_room_corridor_enabled: true
+  sparse_room_corridor_component_min_area: 60
+  sparse_room_corridor_max_components: 2
+  sparse_room_corridor_room_fraction_min: 0.65
+  sparse_room_corridor_seed_min_area: 10
+  sparse_room_corridor_support_radius: 8
+  # Additional one-room scene: preserve up to two core-supported corridor
+  # components completely; remove isolated fragments only with local
+  # warm-room / blue-fog color-mixture evidence. Weak unsupported gray stays.
+  sparse_room_corridor_core_scene_enabled: true
+  sparse_room_corridor_core_max_components: 2
+  sparse_room_corridor_blend_radius: 32
+  sparse_room_corridor_blend_max_color_error: 12.0
+  sparse_room_corridor_blend_component_fraction_min: 0.65
   stairs:
     enabled: true
     line_min_length: 6
     edge_canny1: 50
     edge_canny2: 120
     template_anchor_radius: 38
+template_edge_profiles:
+  difficulty:
+    preprocess:
+      # Keep the historically validated clean-template crop. ROI cropping is
+      # intentionally wider and remains controlled by the global value above.
+      crop_padding: 16
+      edge_mode: hsv_v_canny
+      edge_canny1: 22
+      edge_canny2: 72
+      edge_gate_neutral_s_max: 88
+      edge_gate_neutral_v_min: 66
+      edge_gate_warm_enabled: false
+      edge_gate_close_kernel: 1
+      edge_gate_dilate_kernel: 3
+      edge_gate_exclude_strong_yellow: true
+      edge_roi_content_support: false
+      # Clean templates are static references. Their fixed map glyphs must
+      # not inpaint surrounding wall strokes; ROI icon masking stays enabled.
+      edge_ignore_icons_enabled: false
+      edge_cleanup_kernel: 1
+      edge_cleanup_min_component_area: 4
+      edge_cleanup_min_component_span: 0
+      clean_template_semantic_segmentation: false
+    colors:
+      corridor_hsv:
+      - [95, 10, 72, 128, 92, 215]
+      room_hsv:
+      - [6, 40, 45, 28, 230, 190]
+  nightmare:
+    preprocess:
+      disable_template_crop: true
+      edge_mode: hsv_v_canny
+      edge_canny1: 28
+      edge_canny2: 92
+      edge_gate_neutral_s_max: 105
+      edge_gate_neutral_v_min: 82
+      edge_gate_warm_enabled: true
+      edge_gate_warm_h_min: 5
+      edge_gate_warm_h_max: 26
+      edge_gate_warm_s_min: 28
+      edge_gate_warm_s_max: 155
+      edge_gate_warm_v_min: 72
+      edge_gate_close_kernel: 1
+      edge_gate_dilate_kernel: 3
+      edge_gate_exclude_strong_yellow: false
+      edge_ignore_icons_enabled: false
+      edge_roi_content_support: false
+      edge_clean_template_content_support: true
+      edge_content_gray_min: 32
+      edge_content_v_min: 35
+      edge_content_s_min: 8
+      edge_content_close_kernel: 5
+      edge_content_close_iterations: 2
+      edge_content_dilate_kernel: 3
+      edge_suppress_strong_yellow: true
+      edge_strong_yellow_h_min: 17
+      edge_strong_yellow_h_max: 35
+      edge_strong_yellow_s_min: 125
+      edge_strong_yellow_v_min: 135
+      edge_cleanup_kernel: 1
+      edge_cleanup_open_kernel: 3
+      edge_cleanup_close_kernel: 7
+      edge_cleanup_min_component_area: 4
+      edge_cleanup_min_component_span: 3
+      edge_cleanup_max_hole_area: 320
+      clean_template_semantic_segmentation: true
+      clean_template_value_min: 45
+      clean_template_corridor_h_min: 80
+      clean_template_corridor_h_max: 150
+      clean_template_room_s_min: 25
+      clean_template_room_h_max: 45
+      clean_template_max_hole_area: 1200
+      clean_template_background_lab_distance: 12.0
 colors:
   corridor_hsv:
   - - 95
@@ -89,6 +374,26 @@ colors:
     - 45
     - 255
     - 255
+  yellow_door_hsv:
+  - - 18
+    - 85
+    - 95
+    - 38
+    - 255
+    - 255
+  exit_icon_hsv:
+  - [0, 0, 145, 179, 85, 255]
+  monster_chest_icon_hsv:
+  - [0, 80, 60, 10, 255, 255]
+  - [170, 80, 60, 179, 255, 255]
+  - [15, 80, 100, 40, 255, 255]
+  pale_chest_icon_hsv:
+  # Pale purple-gray chest glyph used by the nightmare map overlay.
+  - [115, 15, 130, 150, 90, 255]
+  gold_chest_icon_hsv:
+  # Gold chest highlights are separated from the brown room by requiring
+  # higher saturation/value; the previous low-S/V gate merged the whole room.
+  - [14, 55, 135, 38, 255, 255]
   player_markers_hsv:
     "1":
     - - 15
@@ -178,7 +483,6 @@ player_detector:
   yolo_server_enabled: false
   yolo_server_host: 127.0.0.1
   yolo_server_port: 49285
-
 
 
 

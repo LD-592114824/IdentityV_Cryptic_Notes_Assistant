@@ -29,7 +29,8 @@ _EXIT_MARKED = False
 
 def runtime_root() -> Path:
     if bool(getattr(sys, "frozen", False)):
-        return Path(sys.executable).resolve().parent
+        from .distribution import runtime_root as installed_runtime_root
+        return installed_runtime_root()
     return Path(__file__).resolve().parents[1]
 
 
@@ -68,6 +69,8 @@ def _prune_old_sessions(directory: Path, keep: int = 20) -> None:
 
 
 def diagnostic_event(event: str, **details: Any) -> None:
+    if _EVENT_STREAM is None:
+        return
     payload = {
         "time": time.strftime("%Y-%m-%d %H:%M:%S"),
         "monotonic_ms": round((time.perf_counter() - _STARTED_AT) * 1000.0, 3) if _STARTED_AT else None,
@@ -147,26 +150,28 @@ def initialize_runtime_diagnostics(level: int = logging.INFO) -> Path:
             return diagnostic_directory()
 
         directory = diagnostic_directory()
-        _prune_old_sessions(directory)
+        from .distribution import installed
+        user_release = installed()
+        _prune_old_sessions(directory, keep=5 if user_release else 20)
         _SESSION_ID = time.strftime("%Y%m%d_%H%M%S") + f"_{os.getpid()}"
         _STARTED_AT = time.perf_counter()
         event_path = directory / f"events_{_SESSION_ID}.jsonl"
         fault_path = directory / f"native_fault_{_SESSION_ID}.log"
         _STATE_PATH = directory / f"session_{_SESSION_ID}.json"
-        _EVENT_STREAM = event_path.open("a", encoding="utf-8", buffering=1)
+        _EVENT_STREAM = None if user_release else event_path.open("a", encoding="utf-8", buffering=1)
         _FAULT_STREAM = fault_path.open("a", encoding="utf-8", buffering=1)
 
         file_handler = RotatingFileHandler(
             directory / "application.log",
-            maxBytes=5 * 1024 * 1024,
-            backupCount=4,
+            maxBytes=(1 if user_release else 5) * 1024 * 1024,
+            backupCount=2 if user_release else 4,
             encoding="utf-8",
         )
         handlers: list[logging.Handler] = [file_handler]
         if sys.stderr is not None:
             handlers.append(logging.StreamHandler(sys.stderr))
         logging.basicConfig(
-            level=level,
+            level=max(level, logging.WARNING) if user_release else level,
             format="%(asctime)s.%(msecs)03d [%(levelname)s] [%(threadName)s] %(name)s: %(message)s",
             datefmt="%Y-%m-%d %H:%M:%S",
             handlers=handlers,

@@ -16,6 +16,7 @@ from src.config import load_project_config
 from src.gui import GameMapIdentifierGUI
 from src.map_database import MapDatabase, create_orb_from_config
 from src.preprocess import preprocess_config_from_dict
+from src.recognition_profiles import get_recognition_profile
 from src.sample_database import ScreenshotSampleDatabase
 from src.utils import setup_logging
 from src.windows import enable_physical_pixel_coordinates
@@ -25,11 +26,12 @@ MAP_ID = "map_02"
 VARIANT_MAP_IDS = ("map_02", "map_27")
 GAME_CLIENT_SIZE = (2560, 1440)
 ALIGNMENT_ROI = (830, 41, 1474, 1332)
-SAMPLE_PATTERN = re.compile(r"^.*_map_02_(1st|2nd)$")
+SAMPLE_PATTERN = re.compile(r"^.*_((?:map|nightmare)_\d{1,2})_(b1|1st|2nd)$", re.IGNORECASE)
 
 
 class ReplaySample(NamedTuple):
     name: str
+    map_id: str
     floor: str
     image_path: Path
 
@@ -43,10 +45,21 @@ def discover_samples() -> list[ReplaySample]:
         match = SAMPLE_PATTERN.match(directory.name)
         image_path = directory / "input_roi.png"
         if match and image_path.is_file():
-            samples.append(ReplaySample(directory.name, match.group(1), image_path))
+            raw_map_id = match.group(1).lower()
+            prefix, number = raw_map_id.rsplit("_", 1)
+            samples.append(ReplaySample(directory.name, f"{prefix}_{int(number):02d}", match.group(2).lower(), image_path))
     if not samples:
-        raise RuntimeError(f"No {MAP_ID} replay samples found in {debug_root}")
+        raise RuntimeError(f"No assigned ROI replay samples found in {debug_root}")
     return samples
+
+
+def group_samples(samples: list[ReplaySample]) -> dict[str, list[ReplaySample]]:
+    groups: dict[str, list[ReplaySample]] = {}
+    for sample in samples:
+        groups.setdefault(sample.map_id, []).append(sample)
+    for group in groups.values():
+        group.sort(key=lambda item: item.name)
+    return dict(sorted(groups.items()))
 
 
 def create_app() -> GameMapIdentifierGUI:
@@ -57,6 +70,12 @@ def create_app() -> GameMapIdentifierGUI:
     map_db = MapDatabase(project_config.maps, preprocess_config, orb).load(strict=False)
     sample_db = ScreenshotSampleDatabase(project_config.root_dir, project_config.maps, preprocess_config)
     app = GameMapIdentifierGUI(project_config, preprocess_config, map_db, sample_db)
+
+    # This replay corpus only contains Difficulty-mode map_02 samples. The
+    # main development config can currently be set to Nightmare, whose scale
+    # store deliberately rejects map_02 ranges.
+    app.project_config.app["recognition_profile"] = "difficulty"
+    app.recognition_profile = get_recognition_profile("difficulty")
 
     # Reproduce the state after F8 recognition and side-door confirmation.
     # The current cheatsheet layout remains directly selectable with F1.

@@ -1,4 +1,3 @@
-import importlib.util
 from pathlib import Path
 import sys
 
@@ -9,17 +8,9 @@ import numpy as np
 LOCALIZER_ROOT = Path(__file__).resolve().parents[2] / "game_map_localizer"
 
 
-def _load_module(name: str, filename: str):
-    spec = importlib.util.spec_from_file_location(name, LOCALIZER_ROOT / "src" / filename)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-SEGMENTER = _load_module("game_map_localizer_color_segmenter", "color_segmenter.py")
-STAIR_SEMANTICS = _load_module("game_map_localizer_stair_semantics", "stair_semantics.py")
+sys.path.insert(0, str(LOCALIZER_ROOT.parent))
+from game_map_localizer.src import color_segmenter as SEGMENTER
+from game_map_localizer.src import stair_semantics as STAIR_SEMANTICS
 
 
 def test_stair_stripe_mask_keeps_directional_light_lines() -> None:

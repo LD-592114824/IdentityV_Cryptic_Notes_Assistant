@@ -34,8 +34,9 @@ def main() -> int:
         from src.cnn_classifier import TorchCNNClassifier
 
         classifier = TorchCNNClassifier(checkpoint_path, info_path, device=args.device)
-        if tuple(classifier.info.labels) != profile.labels:
-            raise RuntimeError(f"model labels do not match profile {profile.key!r}")
+        missing_profile_labels = [label for label in profile.labels if label not in classifier.info.labels]
+        if missing_profile_labels:
+            raise RuntimeError(f"model labels do not cover profile {profile.key!r}: missing {missing_profile_labels}")
     else:
         classifier = CNNRecognitionService(ROOT, profile, device=args.device).classifier
     for rank, (label, prob) in enumerate(classifier.predict_proba(image)[: max(1, args.top)], 1):

@@ -1,0 +1,360 @@
+{
+  "available": {
+    "imgFrame": {
+      "file": "available_imgFrame.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 975
+    },
+    "imgFrame1": {
+      "file": "available_imgFrame1.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 431
+    },
+    "imgFrame2": {
+      "file": "available_imgFrame2.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 1487
+    },
+    "imgFrame3": {
+      "file": "available_imgFrame3.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 463
+    },
+    "imgFrame4": {
+      "file": "available_imgFrame4.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 1487
+    },
+    "imgFrame5": {
+      "file": "available_imgFrame5.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 776
+    },
+    "imgFrame6": {
+      "file": "available_imgFrame6.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 964
+    },
+    "imgFrame7": {
+      "file": "available_imgFrame7.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 964
+    },
+    "imgFrame8": {
+      "file": "available_imgFrame8.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 776
+    }
+  },
+  "checking": {
+    "imgFrame": {
+      "file": "checking_imgFrame.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 975
+    },
+    "imgFrame1": {
+      "file": "checking_imgFrame1.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 431
+    },
+    "imgFrame2": {
+      "file": "checking_imgFrame2.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 1487
+    },
+    "imgFrame3": {
+      "file": "checking_imgFrame3.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 678
+    },
+    "imgFrame4": {
+      "file": "checking_imgFrame4.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 964
+    },
+    "imgFrame5": {
+      "file": "checking_imgFrame5.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 975
+    }
+  },
+  "latest": {
+    "imgFrame": {
+      "file": "latest_imgFrame.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 975
+    },
+    "imgFrame1": {
+      "file": "latest_imgFrame1.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 431
+    },
+    "imgFrame2": {
+      "file": "latest_imgFrame2.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 1487
+    },
+    "imgFrame3": {
+      "file": "latest_imgFrame3.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 758
+    },
+    "imgFrame4": {
+      "file": "latest_imgFrame4.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 1487
+    },
+    "imgFrame5": {
+      "file": "latest_imgFrame5.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 758
+    },
+    "imgFrame6": {
+      "file": "latest_imgFrame6.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 964
+    },
+    "imgFrame7": {
+      "file": "latest_imgFrame7.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 964
+    },
+    "imgFrame8": {
+      "file": "latest_imgFrame8.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 758
+    }
+  },
+  "downloading": {
+    "imgFrame": {
+      "file": "downloading_imgFrame.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 975
+    },
+    "imgFrame1": {
+      "file": "downloading_imgFrame1.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 431
+    },
+    "imgFrame2": {
+      "file": "downloading_imgFrame2.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 1487
+    },
+    "imgFrame3": {
+      "file": "downloading_imgFrame3.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 776
+    },
+    "imgFrame4": {
+      "file": "downloading_imgFrame4.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 463
+    },
+    "imgFrame5": {
+      "file": "downloading_imgFrame5.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 1487
+    },
+    "imgFrame6": {
+      "file": "downloading_imgFrame6.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 776
+    },
+    "imgFrame7": {
+      "file": "downloading_imgFrame7.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 964
+    }
+  },
+  "verifying": {
+    "imgFrame": {
+      "file": "verifying_imgFrame.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 975
+    },
+    "imgFrame1": {
+      "file": "verifying_imgFrame1.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 431
+    },
+    "imgFrame2": {
+      "file": "verifying_imgFrame2.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 1487
+    },
+    "imgFrame3": {
+      "file": "verifying_imgFrame3.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 964
+    },
+    "imgFrame4": {
+      "file": "verifying_imgFrame4.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 463
+    },
+    "imgFrame5": {
+      "file": "verifying_imgFrame5.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 1487
+    },
+    "imgFrame6": {
+      "file": "verifying_imgFrame6.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 776
+    },
+    "imgFrame7": {
+      "file": "verifying_imgFrame7.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 964
+    }
+  },
+  "offline": {
+    "imgFrame": {
+      "file": "offline_imgFrame.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 975
+    },
+    "imgFrame1": {
+      "file": "offline_imgFrame1.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 431
+    },
+    "imgFrame2": {
+      "file": "offline_imgFrame2.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 1487
+    },
+    "imgFrame3": {
+      "file": "offline_imgFrame3.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 865
+    },
+    "imgFrame4": {
+      "file": "offline_imgFrame4.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 975
+    },
+    "imgFrame5": {
+      "file": "offline_imgFrame5.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 975
+    }
+  },
+  "failed": {
+    "imgFrame": {
+      "file": "failed_imgFrame.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 975
+    },
+    "imgFrame1": {
+      "file": "failed_imgFrame1.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 431
+    },
+    "imgFrame2": {
+      "file": "failed_imgFrame2.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 1487
+    },
+    "imgFrame3": {
+      "file": "failed_imgFrame3.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 865
+    },
+    "imgFrame4": {
+      "file": "failed_imgFrame4.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 463
+    },
+    "imgFrame5": {
+      "file": "failed_imgFrame5.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 1487
+    },
+    "imgFrame6": {
+      "file": "failed_imgFrame6.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 776
+    },
+    "imgFrame7": {
+      "file": "failed_imgFrame7.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 964
+    },
+    "imgFrame8": {
+      "file": "failed_imgFrame8.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 776
+    }
+  },
+  "entry": {
+    "imgFrame": {
+      "file": "entry_imgFrame.svg",
+      "width": "20",
+      "height": "20",
+      "bytes": 1487
+    },
+    "img": {
+      "file": "entry_img.svg",
+      "width": "6",
+      "height": "6",
+      "bytes": 328
+    }
+  }
+}

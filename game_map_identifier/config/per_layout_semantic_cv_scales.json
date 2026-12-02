@@ -39,8 +39,8 @@
       "source": "reviewed_semantic"
     },
     "map_05_2nd": {
-      "scale": 0.6244999170303345,
-      "source": "confirmed_2560x1440"
+      "scale": 0.670947858201739,
+      "source": "uniform_scale_fit_from_manual_roi_to_template_affine_20260922_scale_only"
     },
     "map_06_1st": {
       "scale": 0.62430954,
@@ -119,16 +119,16 @@
       "source": "per_layout_report"
     },
     "map_16_2nd": {
-      "scale": 0.625037,
-      "source": "per_layout_report"
+      "scale": 0.6839118420741916,
+      "source": "uniform_scale_fit_from_manual_roi_to_template_affine_20260922_scale_only"
     },
     "map_17_1st": {
       "scale": 0.629,
       "source": "reviewed_semantic"
     },
     "map_17_2nd": {
-      "scale": 0.5774999260902405,
-      "source": "structure_review"
+      "scale": 0.5974638224127988,
+      "source": "uniform_scale_fit_from_manual_roi_to_template_affine_20260922_scale_only"
     },
     "map_18_1st": {
       "scale": 0.65677,

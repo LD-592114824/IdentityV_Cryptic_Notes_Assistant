@@ -1,0 +1,65 @@
+dataset:
+  annotation_root: D:/IVH/fog_background_annotation_dataset
+  output_root: D:/IVH/fog_background_multitask_production_v1_88
+  samples_roots:
+    - D:/IVH/fog_background_annotation_precropped_crop_only
+    - D:/IVH/fog_background_annotation_precropped_samples
+  reports_dir: D:/IVH/python-opencv-16-1-16-16/game_map_localizer/reports/production_v1_88
+  split_csv: D:/IVH/python-opencv-16-1-16-16/game_map_localizer/reports/production_v1_88/development_test_split.csv
+  folds_csv: D:/IVH/python-opencv-16-1-16-16/game_map_localizer/reports/production_v1_88/fold_assignments.csv
+  folds: 5
+  dev_samples: 72
+  test_samples: 16
+  split_seed: 20260831
+  train_seeds: [20260831, 20260832, 20260833]
+
+input:
+  channels: 5
+  width: 960
+  height: 576
+  distance_clip: 32.0
+  safe_dilate_iterations: 1
+  rgb_mean: [0.485, 0.456, 0.406]
+  rgb_std: [0.229, 0.224, 0.225]
+  structure_corruption_prob: 0.35
+
+model:
+  backbone: nvidia/mit-b0
+  decoder_hidden_size: 256
+  pretrained: true
+  head_style: production
+
+loss:
+  semantic_class_weights: [1.0, 1.0]
+  visibility_class_weights: [1.0, 1.5, 1.0]
+  semantic_focal_gamma: 2.0
+  visibility_focal_gamma: 2.0
+  semantic_loss_weight: 0.35
+  visibility_loss_weight: 0.35
+  known_bg_weight: 0.30
+  known_bg_tversky_alpha: 0.85
+  known_bg_tversky_beta: 0.15
+  transition_weight: 180
+  ignore_index: 255
+
+train:
+  epochs: 120
+  batch_size: 2
+  grad_accum_steps: 4
+  num_workers: 2
+  lr_encoder: 0.000006
+  lr_decoder: 0.00006
+  weight_decay: 0.01
+  amp: true
+  ema_decay: 0.999
+  max_grad_norm: 1.0
+  patience: 20
+  output_dir: D:/IVH/python-opencv-16-1-16-16/game_map_localizer/runs/production_v1_88
+
+calibration:
+  temperature_search: [0.7, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0]
+  known_bg_thresholds: [0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7]
+  target_known_bg_fpr: 0.05
+
+reports:
+  root: D:/IVH/python-opencv-16-1-16-16/game_map_localizer/reports/production_v1_88

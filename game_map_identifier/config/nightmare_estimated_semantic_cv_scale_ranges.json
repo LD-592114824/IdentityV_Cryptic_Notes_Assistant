@@ -421,10 +421,9 @@
       "max": 0.889,
       "step": 0.02,
       "margin_ratio": 0.08,
-      "source": "nightmare_14_replaces_removed_nightmare_13_template",
+      "source": "restored_native_nightmare_13_template_existing_estimate_pending_recalibration",
       "shared_room_component_rank": 2,
-      "shared_room_measurement_method": "complete_t_room_geometric_mean_side_ratio",
-      "replaced_map_id": "nightmare_14_1st"
+      "shared_room_measurement_method": "complete_t_room_geometric_mean_side_ratio"
     },
     "nightmare_13_2nd": {
       "estimated_scale": 0.9138470226733567,
@@ -432,10 +431,9 @@
       "max": 0.987,
       "step": 0.02,
       "margin_ratio": 0.08,
-      "source": "nightmare_14_replaces_removed_nightmare_13_template",
+      "source": "restored_native_nightmare_13_template_existing_estimate_pending_recalibration",
       "shared_room_component_rank": 1,
-      "shared_room_measurement_method": "dominant_square_side_excluding_connection",
-      "replaced_map_id": "nightmare_14_2nd"
+      "shared_room_measurement_method": "dominant_square_side_excluding_connection"
     },
     "nightmare_13_b1": {
       "estimated_scale": 1.7268089636094182,
@@ -444,10 +442,129 @@
       "step": 0.02,
       "margin_ratio": 0.08,
       "dominant_corridor_width_px": 62,
-      "source": "nightmare_14_replaces_removed_nightmare_13_template",
+      "source": "restored_native_nightmare_13_template_existing_estimate_pending_recalibration",
       "shared_room_component_rank": 0,
-      "shared_room_measurement_method": "rotation_invariant_area_sqrt_ratio",
-      "replaced_map_id": "nightmare_14_b1"
+      "shared_room_measurement_method": "rotation_invariant_area_sqrt_ratio"
+    },
+    "nightmare_14_b1": {
+      "estimated_scale": 1.7,
+      "min": 0.8,
+      "max": 2.6,
+      "step": 0.03,
+      "margin_ratio": null,
+      "source": "initial_wide_range_for_2026_09_10_new_nightmare_layouts"
+    },
+    "nightmare_14_1st": {
+      "estimated_scale": 0.9,
+      "min": 0.63,
+      "max": 1.8,
+      "step": 0.03,
+      "margin_ratio": null,
+      "source": "initial_wide_range_for_2026_09_10_new_nightmare_layouts"
+    },
+    "nightmare_14_2nd": {
+      "estimated_scale": 1.0,
+      "min": 0.55,
+      "max": 2.1,
+      "step": 0.03,
+      "margin_ratio": null,
+      "source": "initial_wide_range_for_2026_09_10_new_nightmare_layouts"
+    },
+    "nightmare_15_b1": {
+      "estimated_scale": 1.7,
+      "min": 0.8,
+      "max": 2.6,
+      "step": 0.03,
+      "margin_ratio": null,
+      "source": "initial_wide_range_for_2026_09_10_new_nightmare_layouts"
+    },
+    "nightmare_15_1st": {
+      "estimated_scale": 0.9,
+      "min": 0.63,
+      "max": 1.8,
+      "step": 0.03,
+      "margin_ratio": null,
+      "source": "initial_wide_range_for_2026_09_10_new_nightmare_layouts"
+    },
+    "nightmare_15_2nd": {
+      "estimated_scale": 1.0,
+      "min": 0.55,
+      "max": 2.1,
+      "step": 0.03,
+      "margin_ratio": null,
+      "source": "initial_wide_range_for_2026_09_10_new_nightmare_layouts"
+    },
+    "nightmare_16_b1": {
+      "estimated_scale": 1.7,
+      "min": 0.8,
+      "max": 2.6,
+      "step": 0.03,
+      "margin_ratio": null,
+      "source": "initial_wide_range_for_2026_09_10_new_nightmare_layouts"
+    },
+    "nightmare_16_1st": {
+      "estimated_scale": 0.9,
+      "min": 0.63,
+      "max": 1.8,
+      "step": 0.03,
+      "margin_ratio": null,
+      "source": "initial_wide_range_for_2026_09_10_new_nightmare_layouts"
+    },
+    "nightmare_16_2nd": {
+      "estimated_scale": 1.0,
+      "min": 0.55,
+      "max": 2.1,
+      "step": 0.03,
+      "margin_ratio": null,
+      "source": "initial_wide_range_for_2026_09_10_new_nightmare_layouts"
+    },
+    "nightmare_17_b1": {
+      "estimated_scale": 1.7,
+      "min": 0.8,
+      "max": 2.6,
+      "step": 0.03,
+      "margin_ratio": null,
+      "source": "initial_wide_range_for_2026_09_10_new_nightmare_layouts"
+    },
+    "nightmare_17_1st": {
+      "estimated_scale": 0.9,
+      "min": 0.63,
+      "max": 1.8,
+      "step": 0.03,
+      "margin_ratio": null,
+      "source": "initial_wide_range_for_2026_09_10_new_nightmare_layouts"
+    },
+    "nightmare_17_2nd": {
+      "estimated_scale": 1.0,
+      "min": 0.55,
+      "max": 2.1,
+      "step": 0.03,
+      "margin_ratio": null,
+      "source": "initial_wide_range_for_2026_09_10_new_nightmare_layouts"
+    },
+    "nightmare_18_b1": {
+      "estimated_scale": 1.7,
+      "min": 0.8,
+      "max": 2.6,
+      "step": 0.03,
+      "margin_ratio": null,
+      "source": "initial_wide_range_for_2026_09_10_new_nightmare_layouts"
+    },
+    "nightmare_18_1st": {
+      "estimated_scale": 0.9,
+      "min": 0.63,
+      "max": 1.8,
+      "step": 0.03,
+      "margin_ratio": null,
+      "source": "initial_wide_range_for_2026_09_10_new_nightmare_layouts"
+    },
+    "nightmare_18_2nd": {
+      "estimated_scale": 1.0,
+      "min": 0.55,
+      "max": 2.1,
+      "step": 0.03,
+      "margin_ratio": null,
+      "source": "initial_wide_range_for_2026_09_10_new_nightmare_layouts"
     }
   },
   "first_floor_estimation": {
@@ -575,11 +692,6 @@
         "excluded_geometry": "07 right-side spur; 09 upper stem"
       }
     }
-  },
-  "nightmare_13_replacement": {
-    "source_layout": "nightmare_14",
-    "target_runtime_label": "nightmare_13",
-    "reason": "layout 13 clean templates were removed and superseded by layout 14"
   },
   "nightmare_12_2nd_updated_template_estimation": {
     "reference_map_id": "nightmare_07_2nd",

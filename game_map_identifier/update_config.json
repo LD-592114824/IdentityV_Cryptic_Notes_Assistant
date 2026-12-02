@@ -1,0 +1,13 @@
+{
+  "feed_url": "https://feixialedi.com/updates/stable.json",
+  "allowed_hosts": [
+    "feixialedi.com",
+    "github.com",
+    "ld-592114824.github.io",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com",
+    "www.feixialedi.com"
+  ],
+  "public_key": "5nM5QSOkbFwihkT592sQCmWHmSIAuEkg7i07LOGxqfs=",
+  "allow_local_test": false
+}

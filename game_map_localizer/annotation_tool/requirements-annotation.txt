@@ -1,0 +1,7 @@
+numpy>=1.24
+opencv-python>=4.8
+Pillow>=10.0
+PyYAML>=6.0
+# Optional preferred backends. The application reports when fallbacks are used.
+scikit-image>=0.22
+scipy>=1.11
